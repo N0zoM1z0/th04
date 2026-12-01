@@ -44,7 +44,10 @@ def main():
     for n in ('target','hdi','resource-exe','dialog-exe','output-dir'):p.add_argument('--'+n,type=Path,required=True)
     a=p.parse_args();out=a.output_dir.resolve();out.mkdir(parents=True,exist_ok=False);root=Path(__file__).resolve().parents[1];manifest=source_manifest(root)[0];target=a.target.read_bytes()
     assert len(target)==156258 and sha(target)=='077440a3c4e9ab52e72e9bae411276c47edc11995b5c2b83dfc83fbc039dc58b'
-    assets=main_assets(a.hdi);script=assets['_DM06.TXT'];(out/'_DM06.TXT').write_bytes(script)
+    assets=main_assets(a.hdi)
+    scripts=('_DM06.TXT','_DM16.TXT')
+    for name in scripts:
+        (out/name).write_bytes(assets[name])
     rows=list(itertools.product(range(2),range(256)));fixtures=out/'resource-fixtures.txt';fixtures.write_text('\n'.join(f'{c} {n}' for c,n in rows)+'\n');first=None;scenes=[]
     for load in (0x1000,0x2000):
         o=Original(target,load);wanted=[]
@@ -60,23 +63,24 @@ def main():
             wanted.append(' '.join(map(str,[*o.read(0x188a,'B'),len(o.resources),*itertools.chain.from_iterable(o.resources)])))
         if first is None:first=wanted
         else:assert wanted==first,'Extra resource requests depend on load'
-        for held in (0,1):
+        for character,held in itertools.product(range(2),range(2)):
+            name=scripts[character];script=assets[name]
             o.reset();o.held=held;o.dialog_events=[];o.u.mem_write(0x90000,script+bytes(4));o.write(0x428c,'HH',0,0x9000)
             for i in range(3):o.scene()
-            actual=subprocess.run([str(a.dialog_exe.resolve()),'--trace',str(out/'_DM06.TXT'),str(held),'3'],capture_output=True,text=True,check=True).stdout.splitlines()
+            actual=subprocess.run([str(a.dialog_exe.resolve()),'--trace',str(out/name),str(held),'3'],capture_output=True,text=True,check=True).stdout.splitlines()
             assert actual==o.dialog_events,'Extra script requests or retained cursor differ'
-            trace='\n'.join(o.dialog_events)+'\n';(out/f'script-{load:04x}-{held}.txt').write_text(trace)
+            trace='\n'.join(o.dialog_events)+'\n';(out/f'script-{character}-{load:04x}-{held}.txt').write_text(trace)
             ends=[e for e in o.dialog_events if e.startswith('END ')]
-            assert [int(e.split()[1]) for e in ends]==[987,1736,1961],'Extra scene boundary differs'
-            scenes.append(dict(load=f'{load:04x}',held=held,scenes=3,events=len(actual),ends=ends,trace_sha256=sha(trace.encode())))
+            assert [int(e.split()[1]) for e in ends]==([987,1736,1961],[815,1481,1672])[character],'Extra scene boundary differs'
+            scenes.append(dict(character=character,load=f'{load:04x}',held=held,scenes=3,events=len(actual),ends=ends,trace_sha256=sha(trace.encode())))
     native=subprocess.run([str(a.resource_exe.resolve()),'--resource-vectors',str(fixtures)],capture_output=True,text=True,check=True).stdout.splitlines()
     for i,(want,got) in enumerate(itertools.zip_longest(first,native)):
         if want is None or got is None or want.split()!=got.split():
             (out/'resource-mismatch.json').write_text(json.dumps(dict(case=i,fixture=rows[i] if i<len(rows) else None,expected=want,actual=got),indent=2)+'\n');raise ValueError(f'Extra resource case{i} differs')
     trace='\n'.join(first)+'\n';(out/'resource-original.txt').write_text(trace)
-    for name in ('ST06.BB1','ST06.BB2','ST06.BB3','BSS6.CD2','BSS7.CD2','BSS8.CD2','_DM06.TXT','KAO0.CD2','KAO1.CD2','BB0.CDG','BB1.CDG'):
+    for name in ('ST06.BB1','ST06.BB2','ST06.BB3','BSS6.CD2','BSS7.CD2','BSS8.CD2',*scripts,'KAO0.CD2','KAO1.CD2','BB0.CDG','BB1.CDG'):
         assert name in assets
-    resources={name:dict(size=len(assets[name]),sha256=sha(assets[name])) for name in ('ST06.BB1','ST06.BB2','ST06.BB3','BSS6.CD2','BSS7.CD2','BSS8.CD2','_DM06.TXT','KAO0.CD2','KAO1.CD2','BB0.CDG','BB1.CDG')}
+    resources={name:dict(size=len(assets[name]),sha256=sha(assets[name])) for name in ('ST06.BB1','ST06.BB2','ST06.BB3','BSS6.CD2','BSS7.CD2','BSS8.CD2',*scripts,'KAO0.CD2','KAO1.CD2','BB0.CDG','BB1.CDG')}
     assert source_manifest(root)[0]==manifest
     receipt=dict(passed=True,resource_cases=len(rows),loads=['1000','2000'],scripts=scenes,resources=resources,resource_trace_sha256=sha(trace.encode()),fixture_sha256=sha(fixtures.read_bytes()),source_manifest=manifest,target_sha256=sha(target),hdi_sha256=sha(a.hdi.read_bytes()),resource_exe_sha256=sha(a.resource_exe.read_bytes()),dialog_exe_sha256=sha(a.dialog_exe.read_bytes()),callback_rejection_passed=True,utc=datetime.now(timezone.utc).isoformat(),scope=__doc__)
     (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps(receipt))

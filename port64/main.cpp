@@ -486,7 +486,7 @@ int main(int argc, char** argv) {
                 extra.stage_tiles=archive_member(game,"ST06.BFT");extra.transition=archive_member(game,"ST06.BB");
                 extra.backdrop=archive_member(game,"ST06BK.CDG");extra.boss_faces=archive_member(game,"BSS6.CD2");
                 extra.map_tiles=archive_member(game,"ST06.MPN");extra.map=archive_member(game,"ST06.MAP");extra.standard=archive_member(game,"ST06.STD");
-                extra.dialog_scripts[0]=extra.dialog_scripts[1]=archive_member(game,"_DM06.TXT");
+                extra.dialog_scripts={archive_member(game,"_DM06.TXT"),archive_member(game,"_DM16.TXT")};
                 main_assets.gengetsu_backdrop=archive_member(game,"ST06BK2.CDG");
                 main_assets.gengetsu_transition=archive_member(game,"ST06B.BB");
                 main_assets.extra_defeat_faces={archive_member(game,"BSS7.CD2"),archive_member(game,"BSS8.CD2")};
