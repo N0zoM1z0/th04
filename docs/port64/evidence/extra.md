@@ -95,7 +95,8 @@ and one one-up items. The field is not a portable kill threshold.
 `stagex.*` owns partial setup/reset and resource requests; `midbossx.*` owns
 the actor, shared RNG/bullet scratch and cached foreground geometry. ST06 has
 24 stage patterns at global128..151, no BMT, 64 MPN tiles, a384x192 backdrop,
-one128x128 portrait and the common `_DM06.TXT` dialog script. Private independent
+one128x128 portrait and a character-specific dialog script: `_DM06.TXT` for
+Reimu and `_DM16.TXT` for Marisa. The v1310 fixture loaded Reimu’s script. Private independent
 FAT/PAR input extraction records every used resource's size and digest in
 `.analysis/port64/extra-v1310/resource-manifest.json`. The dialog is loaded but
 not executed by this batch.

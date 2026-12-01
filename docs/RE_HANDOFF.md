@@ -6,6 +6,14 @@ hooks and temporary no-life-loss patches. Overall flow takes priority over
 original DOS pixel/timing identity; defer further UBSan work for this task.
 Keep English code/docs and gpt-6.1-sol: commits.
 
+## Portable Extra dialogue
+
+Extra now loads the selected character’s script. The first dialogue ends at
+offset 987 for Reimu and 815 for Marisa. All 48 muted Linux frontend fixtures
+pass the original script and resource comparisons, including the Extra clear
+and MAINE return routes. The Windows x64 build was cross-compiled. See the
+[Extra evidence and replay commands](port64/evidence/extra.md).
+
 ## Portable64 Windows release (2026-10-27)
 
 The repository README now opens with a release notice and the public

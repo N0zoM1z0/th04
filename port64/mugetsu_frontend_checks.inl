@@ -77,7 +77,7 @@ void run_mugetsu_checks(const PiImage& background,const CdgSheet& numerals,
                 if(boundary){++phases;capture("phase"+std::to_string(phase));}
             }
             if(!started) {
-                started=true;require_view(scene.dialog_offset()==987 && state.frames()==11197,"Extra first dialog lost its retained cursor or gate frame");
+                started=true;require_view(scene.dialog_offset()==(character ? 815u : 987u) && state.frames()==11197,"Extra first dialog lost its retained cursor or gate frame");
                 for(const auto& e:scene.completed_dialog_events()) {
                     trace<<"dialog "<<int(e.kind)<<' '<<e.a<<' '<<e.b<<' '<<e.c<<' '<<e.d<<' '<<(e.name.empty() ? "-" : e.name)<<'\n';
                 }
