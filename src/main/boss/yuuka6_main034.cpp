@@ -563,7 +563,7 @@ extern void pascal near yuuka6_bg_render(void);
 #pragma codeseg
 extern unsigned char yuuka6_pattern_prev;
 extern unsigned char yuuka6_aux_flag;
-extern unsigned char yuuka6_aux_state;
+extern unsigned char yuuka6_mirror_state;
 extern unsigned char bullet_clear_time;
 extern unsigned char bullet_zap;
 extern bool palette_changed;
@@ -601,7 +601,7 @@ void far yuuka6_update(void)
             stage_vm = nullfunc_far;
             midboss_frames_until = 0;
             yuuka6_aux_flag = 0;
-            yuuka6_aux_state = 0;
+            yuuka6_mirror_state = 0;
         }
         boss_hittest_shots_invincible();
         if(boss.phase_frame <= 128) {
@@ -743,7 +743,7 @@ void far yuuka6_update(void)
         boss.phase_frame = 0;
         yuuka6_anim_frame = 0;
         yuuka6_sprite_flag = Y6SF_ATTACK_PARASOL_BACK_CLOSED;
-        yuuka6_aux_state = 1;
+        yuuka6_mirror_state = 1;
         yuuka6_pattern_prev = 0xFF;
         break;
 
@@ -797,7 +797,7 @@ void far yuuka6_update(void)
         if(boss.phase == 9) {
             yuuka6_aux_flag = 1;
         }
-        yuuka6_aux_state = 0;
+        yuuka6_mirror_state = 0;
         break;
 
     phase_frame_only:
@@ -815,7 +815,7 @@ void far yuuka6_update(void)
         boss.phase_frame = 0;
         yuuka6_anim_frame = 0;
         yuuka6_sprite_flag = Y6SF_ATTACK_PARASOL_BACK_CLOSED;
-        yuuka6_aux_state = 1;
+        yuuka6_mirror_state = 1;
         break;
 
     case 14:

@@ -34,7 +34,7 @@ _gsENEMY   db 0EAh, 0EBh, 0ECh, 0, 0
 
 public _glEASY
 _glEASY db 0AEh, 0AAh, 0BCh, 0C2h, 2, 2, 2, 0
-; hud_put indexes four eight-byte rank rows. Bold capitals follow digits
+; hud_put indexes five eight-byte rank rows. Bold capitals follow digits
 ; in the maintained gaiji alphabet, beginning at A=AAh.
 HUD_ALPHA_A equ 0AAh
 db HUD_ALPHA_A + ('N'-'A'), HUD_ALPHA_A + ('O'-'A')
@@ -46,6 +46,9 @@ db HUD_ALPHA_A + ('L'-'A'), HUD_ALPHA_A + ('U'-'A')
 db HUD_ALPHA_A + ('N'-'A'), HUD_ALPHA_A + ('A'-'A')
 db HUD_ALPHA_A + ('T'-'A'), HUD_ALPHA_A + ('I'-'A')
 db HUD_ALPHA_A + ('C'-'A'), 0
+db HUD_ALPHA_A + ('E'-'A'), HUD_ALPHA_A + ('X'-'A')
+db HUD_ALPHA_A + ('T'-'A'), HUD_ALPHA_A + ('R'-'A')
+db HUD_ALPHA_A + ('A'-'A'), 2, 2, 0
 
 ; High-count HUD labels (Shift-JIS gaiji sequence, five two-byte glyphs).
 public _hud_lives_extra, _hud_bombs_extra

@@ -13,11 +13,11 @@ enum {
 };
 
 static const shiftjis_t BGM_CHOICE_FM86[] =
-	"XeIel¹¹";
+	"\203X\203e\203\214\203I\202e\202l\211\271\214\271";
 static const shiftjis_t BGM_CHOICE_FM26[] =
-	"@Wel¹¹@";
+	"\201@\225W\217\200\202e\202l\211\271\214\271\201@";
 static const shiftjis_t BGM_CHOICE_OFF[] =
-	"@@¹y³µ@@";
+	"\201@\201@\211\271\212y\226\263\202\265\201@\201@";
 
 extern "C" void far pascal graph_putsa_fx(
 	int left, int top, int col, const shiftjis_t far *str

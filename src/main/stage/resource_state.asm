@@ -74,9 +74,6 @@ _stage_faceset_count    dw ?
 _fp_23D90               dw ?
 _stage_invalidate       dw ?
 
-public _player_miss_animation_frame
-_player_miss_animation_frame db ?
-
 public _player_state_unknown_0, _player_state_unknown_1
 public _player_state_unknown_2, _player_state_unknown_3
 _player_state_unknown_0 dw ?

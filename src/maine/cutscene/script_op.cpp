@@ -12,7 +12,7 @@
 static const screen_x_t BOX_LEFT = 80;
 static const screen_y_t BOX_TOP = 320;
 static const screen_y_t BOX_BOTTOM = 384;
-static const screen_x_t CUTSCENE_PIC_LEFT = 0;
+static const screen_x_t CUTSCENE_PIC_LEFT = 160;
 static const screen_y_t CUTSCENE_PIC_TOP = 64;
 static const pixel_t CUTSCENE_PIC_W = 320;
 static const pixel_t CUTSCENE_PIC_H = 200;
