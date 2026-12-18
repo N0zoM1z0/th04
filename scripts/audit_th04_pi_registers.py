@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""Screen stable literals that feed an address use within a DOS code block."""
+"""Screen literals that reach an address use through registers.
+
+Only MOV/PUSH immediates without a fixup are followed. Each use is classified
+from the linked image: `index` if the using instruction's own displacement
+has a fixup, so the literal only selects an element; `patched` if a
+CS-relative store overwrites the immediate before use; otherwise `review`.
+"""
 
 from argparse import ArgumentParser
-from collections import defaultdict, deque
+from collections import Counter
 import json
 from pathlib import Path
 
-from capstone import Cs, CS_ARCH_X86, CS_MODE_16, CS_GRP_CALL, CS_GRP_IRET, CS_GRP_JUMP, CS_GRP_RET
-from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
+from capstone import CS_AC_WRITE, CS_GRP_CALL, CS_GRP_IRET, CS_GRP_JUMP, CS_GRP_RET
+from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_CS
 
-from audit_th04_dos_pi import EXES, PRIVATE, map_rows, sha
+from audit_th04_dos_pi import EXES, PRIVATE, TLINK, build_model, check, sha
+from lib.link_model import LinkModel, decode
+from lib.omf_link import read_library
 from lib.pc98 import parse_mz
 
 REGISTER_FAMILIES = {
@@ -24,19 +32,17 @@ ARITHMETIC = {"add", "sub", "and", "or", "shl", "shr", "sar", "inc", "dec", "neg
               "not", "adc", "sbb"}
 
 
-def stable_register_uses(code: list[bytes], origin: int) -> list[tuple]:
-    """Follow literal origins through register operations and adjacent PUSH/POP.
+def literal_uses(block: list, covered: set[int]) -> list[tuple]:
+    """Follow literals without a fixup to address uses inside one block.
 
-    Clear the local state at control transfers. The results are candidates
-    for source review, including possible inline data decoded as instructions.
+    Literals pass through register operations and adjacent PUSH/POP. The
+    local state is cleared at control transfers. Returns (literal instruction,
+    immediate offset, using instruction) triples.
     """
-    decoder = Cs(CS_ARCH_X86, CS_MODE_16)
-    decoder.detail = True
-    decoder.skipdata = True
     registers = {}
     pushed = ()
     hits = []
-    for instruction in decoder.disasm(code[0], origin):
+    for instruction in block:
         if not instruction.id:
             registers.clear()
             pushed = ()
@@ -55,11 +61,9 @@ def stable_register_uses(code: list[bytes], origin: int) -> list[tuple]:
         literal = ()
         if (mnemonic in {"mov", "push"} and operands[-1].type == X86_OP_IMM
                 and instruction.imm_size):
-            begin = instruction.address - origin + instruction.imm_offset
-            end = begin + instruction.imm_size
-            if all(body[begin:end] == code[0][begin:end] for body in code[1:]):
-                literal = ((instruction.address, operands[-1].imm,
-                            f"{mnemonic} {instruction.op_str}"),)
+            at = instruction.address + instruction.imm_offset
+            if at not in covered:
+                literal = ((at, f"{mnemonic} {instruction.op_str}"),)
 
         use = set()
         for operand in operands:
@@ -74,9 +78,7 @@ def stable_register_uses(code: list[bytes], origin: int) -> list[tuple]:
         if mnemonic == "pop" and operands[0].type == X86_OP_REG:
             if family(operands[0].reg) in SEGMENTS:
                 use.update(pushed)
-        for address, number, producer in sorted(use):
-            hits.append((address, number, producer, instruction.address,
-                         f"{mnemonic} {instruction.op_str}"))
+        hits.extend((*literal_use, instruction) for literal_use in sorted(use))
 
         result = ()
         if mnemonic == "mov" and operands[0].type == X86_OP_REG:
@@ -103,77 +105,74 @@ def stable_register_uses(code: list[bytes], origin: int) -> list[tuple]:
     return hits
 
 
-def scan(artifact: str, directories: list[Path]) -> dict:
-    maps, images, inputs = [], [], []
-    for directory in directories:
-        manifest = json.loads((directory / "build.json").read_bytes())
-        product = manifest["products"][artifact]
-        receipt_path = Path(product["build_receipt"]).resolve()
-        if not receipt_path.is_relative_to(PRIVATE):
-            raise ValueError("product link receipt is outside .analysis")
-        receipt = json.loads(receipt_path.read_bytes())
-        if receipt["artifact"] != f"th04-{artifact}":
-            raise ValueError(f"{artifact}: product receipt identity drift")
-        (map_path,) = (receipt_path.parent / "source").glob(f"obj/**/{artifact}-native.map")
-        map_digest = sha(map_path.read_bytes())
-        expected_map = receipt.get("link", {}).get("map_sha256")
-        if expected_map and map_digest != expected_map:
-            raise ValueError(f"{artifact}: linked MAP identity drift")
-        data = (directory / EXES[artifact]).read_bytes()
-        if sha(data) != product["sha256"] or len(data) != product["size"]:
-            raise ValueError(f"{artifact}: linked MZ identity drift")
-        parsed = parse_mz(data)
-        if not parsed.valid:
-            raise ValueError(f"{artifact}: invalid MZ")
-        maps.append(map_rows(map_path))
-        images.append(parsed.program_image)
-        inputs.append({"exe_sha256": sha(data), "map_sha256": map_digest,
-                       "build_receipt_sha256": sha(receipt_path.read_bytes())})
-    if len({source["exe_sha256"] for source in inputs}) != len(inputs):
-        raise ValueError(f"{artifact}: expected distinct baseline and shifted layouts")
-
-    other_owners = []
-    for rows in maps[1:]:
-        owners = defaultdict(deque)
-        for row in rows:
-            if row.size:
-                owners[row.owner].append(row)
-        other_owners.append(owners)
-
-    candidates, scanned = [], 0
-    for owner in maps[0]:
-        if not owner.size or owner.kind != "CODE":
+def patched_fields(model: LinkModel, image: bytes) -> set[int]:
+    """Load addresses written by direct CS-relative stores."""
+    fields = set()
+    for key, row in model.place.items():
+        if row.kind != "CODE" or not row.size:
             continue
-        # Product OMF modules have a source extension in the TLINK MAP.
-        if not owner.module.lower().endswith((".asm", ".c", ".cpp", ".inc")):
+        frame = model.frame_of(*key) * 16
+        for block in decode(model, image, key):
+            for instruction in block:
+                for operand in instruction.operands if instruction.id else ():
+                    if (operand.type == X86_OP_MEM and operand.mem.segment == X86_REG_CS
+                            and not operand.mem.base and not operand.mem.index
+                            and operand.access & CS_AC_WRITE):
+                        start = frame + (operand.mem.disp & 0xFFFF)
+                        fields.update(range(start, start + operand.size))
+    return fields
+
+
+def scan(artifact: str, baseline: Path, product: dict, libraries: dict) -> dict:
+    receipt_path = Path(product["build_receipt"]).resolve()
+    if not receipt_path.is_relative_to(PRIVATE):
+        raise ValueError("product link receipt is outside .analysis")
+    work = receipt_path.parent / "source"
+    (map_path,) = work.glob(f"obj/**/{artifact}-native.map")
+    (response,) = [path for path in work.glob("obj/**/*.@l") if path.parent == map_path.parent]
+    data = (baseline / EXES[artifact]).read_bytes()
+    if sha(data) != product["sha256"]:
+        raise ValueError(f"{artifact}: linked MZ identity drift")
+    linked = parse_mz(data)
+    objects = response.read_text(encoding="ascii").split(",", 1)[0].split()[4:]
+    model = build_model(work, objects, map_path, libraries)
+    check(model, linked)
+    image, patched = linked.program_image, patched_fields(model, linked.program_image)
+    counts, scanned, review = Counter(), 0, []
+    for key, row in model.place.items():
+        if row.kind != "CODE" or not row.size or key[0] >= model.product:
             continue
-        corresponding = [owner] + [rows[owner.owner].popleft() for rows in other_owners]
-        if any(row.size != owner.size for row in corresponding):
-            raise ValueError(f"{artifact}: contribution size changed for {owner.module}")
-        bodies = [image[row.start:row.start + row.size]
-                  for image, row in zip(images, corresponding, strict=True)]
-        scanned += owner.size
-        for ip, number, producer, sink_ip, sink in stable_register_uses(bodies, owner.offset):
-            candidates.append({"module": owner.module, "frame": f"{owner.frame:04X}", "ip": f"{ip:04X}",
-                               "number": number, "producer": producer, "sink_ip": f"{sink_ip:04X}",
-                               "sink": sink})
-    return {"inputs": inputs, "scanned_code_bytes": scanned, "candidates": candidates}
+        scanned += row.size
+        covered = model.covered[key]
+        for block in decode(model, image, key):
+            for at, producer, use in literal_uses(block, covered):
+                if row.start + at in patched:
+                    counts["patched"] += 1
+                elif use.disp_size == 2 and use.address + use.disp_offset in covered:
+                    counts["index"] += 1
+                else:
+                    counts["review"] += 1
+                    review.append({"module": row.module, "segment": row.name, "at": f"{use.address:04X}",
+                                   "literal": producer, "use": f"{use.mnemonic} {use.op_str}"})
+    return {"exe_sha256": sha(data), "scanned_code_bytes": scanned, "uses": dict(counts), "review": review}
 
 
 def main() -> None:
-    parser = ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--baseline", required=True, type=Path)
-    parser.add_argument("--shifted", required=True, nargs="+", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    inputs = [path.resolve() for path in [args.baseline, *args.shifted]]
-    output = args.output.resolve()
-    if output.exists() or not all(path.is_relative_to(PRIVATE) for path in [*inputs, output]):
-        parser.error("use private inputs and a fresh output below .analysis")
-    result = {artifact: scan(artifact, inputs) for artifact in EXES}
-    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    baseline, output = args.baseline.resolve(), args.output.resolve()
+    if output.exists() or not baseline.is_relative_to(PRIVATE) or not output.is_relative_to(PRIVATE):
+        parser.error("use a private build and a fresh output below .analysis")
+    libraries = {}
+    for name in ("CL", "MATHL", "EMU"):
+        libraries.update(read_library((TLINK.parents[1] / f"LIB/{name}.LIB").read_bytes()))
+    products = json.loads((baseline / "build.json").read_bytes())["products"]
+    result = {artifact: scan(artifact, baseline, products[artifact], libraries) for artifact in EXES}
+    output.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     for artifact, details in result.items():
-        print(artifact, details["scanned_code_bytes"], "code bytes,", len(details["candidates"]), "uses")
+        print(artifact, details["scanned_code_bytes"], "code bytes,", details["uses"])
 
 
 if __name__ == "__main__":
