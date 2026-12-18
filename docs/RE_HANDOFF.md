@@ -130,14 +130,25 @@ for the useful findings and next experiment.
 
 ## Working state
 
-OP, MAIN and MAINE passed three DOS PI relinks, including a change in
-alignment within paragraphs. The follow-up checked cross-branch literals,
-CS-relative stores and far pointers in initialized data. The baseline and
-the 32/16/64 layout matched all 15,988 boundaries in the four bundled demos.
-The baseline and 3/7/11 MAINE also saved identical score files in the
-seeded registration replay.
-The maintained DOS EXEs pass the local ReC98-style source criterion.
+The DOS MAIN, OP, MAINE and ZUN.COM meet TH08's position independence
+checks. Every linked reference is checked against its OMF fixup, and the
+programs were relinked with every module separated or in reverse order. On
+four whole-game routes and the bundled demos, the moved programs match the
+unmoved build frame for frame and match the original game state. The
+comparison with the original found eight reconstruction errors, now fixed:
+split shared variables for Yuuka's mirror image, the respawn timer and
+Reimu's afterimage, the Extra rank label, a bonus string, the ending picture
+position, the OP sound setup text, and EMS code linked into OP and MAINE.
+One open item: after about frame 83,376 of the Normal route, the original
+leaves bytes of off-playfield score popups at the right screen edge and the
+build does not; state and saves stay identical.
 [PI evidence](reconstruction/product/TH04_DOS_POSITION_INDEPENDENCE.md).
+
+The MAIN exact-unit replay still stops at `bullet/add.cpp`, which no longer
+compiles against the ReC98 scaffold headers (see
+`ev-th04-semantic-shots-exact-replay-blocked-v1239`). The shared-variable
+fixes change only the external names of seven units; code matching against
+the original confirms their instructions.
 
 Source and Git history replace old source capsules. Historical programs,
 captures, cleanup journals and their recovery aliases are disposable; use

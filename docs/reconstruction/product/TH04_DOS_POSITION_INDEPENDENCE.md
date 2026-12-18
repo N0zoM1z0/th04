@@ -1,181 +1,252 @@
 # DOS position independence
 
-The maintained DOS `MAIN.EXE`, `OP.EXE`, and `MAINE.EXE` passed three
-relinks that moved code and data within their frames. The unchanged-object
-control reproduced the complete executable and MAP for each artifact.
-The cold baseline used the product sources at `75ff6d2` and the pinned
-Borland toolchain. Every run used the same ZUN startup program.
-[ReC98 scope](../../REFERENCE_ANALYSIS.md#th04-position-independence).
+The maintained DOS `MAIN.EXE`, `OP.EXE`, `MAINE.EXE` and `ZUN.COM` are
+position independent by the four acceptance checks of TH08's
+[position independence standard](https://github.com/N0zoM1z0/th08/blob/main/docs/POSITION_INDEPENDENCE.md):
+references follow their symbols, shared storage keeps its identity, bulk
+operations stay inside their owners, and the programs behave the same after
+their code and data move. They also pass ReC98's source criterion
+([scope](../../REFERENCE_ANALYSIS.md#th04-position-independence)).
 
-## Link and source evidence
+The checks run on a cold build of the product sources with the pinned
+Borland toolchain. The relinked programs were played through every stage,
+the Extra Stage, the endings and score registration. They match the unmoved
+build frame for frame, and the original game's state and save files
+throughout. Comparing with the original also found eight reconstruction
+errors, now fixed; they are listed [below](#reconstruction-errors-found).
 
-The replay inserts public-segment contributions after an existing
-definition. It preserves the order and hashes of the original objects.
-The runs insert 16/32/48, 32/16/64, and 3/7/11 bytes of CODE/DATA/BSS
-respectively. The last run also changes alignment within paragraphs.
-Each real contribution retains its extent. The check maps MZ relocation
-sites back to those contributions and follows immediate far CALL/JMP
-targets to their code owners. The 2,666 relocation sites retain their
-order within the matched owners in all three runs. The table shows the
-minimum number of moved contributions over the three layouts.
+## References follow their symbols
 
-| DOS artifact | CODE / DATA / BSS contributions moved within frame | MZ relocation sites | Far transfers with matching destinations |
-| --- | ---: | ---: | ---: |
-| MAIN | 343 / 87 / 61 | 1,183 | 957 |
-| OP | 195 / 73 / 27 | 819 | 569 |
-| MAINE | 174 / 56 / 23 | 664 | 511 |
+`scripts/lib/omf_link.py` reads every FIXUPP of the product objects, C0L and
+the Borland library members that TLINK pulls in. `scripts/lib/link_model.py`
+places each segment on its MAP contribution and computes the one correct
+value of every fixed-up field from its symbol, addend and frame. The audit
+compares that value with the linked image, in the original layout and in each
+moved one. It does not compare one linked image with another.
 
-For the 185 MZ segment relocations in initialized data, the preceding
-offset word and relocated segment word resolve to the same owner and
-relative byte in all four images. This includes far string pointers and
-Borland startup and teardown callbacks.
-
-All layouts pass the existing IRQ-vector and self-modifying operand checks
-for all three executables, and both MAIN bullet switch checks. MAINE's SHARED
-paragraph frame is an alias within its larger link group. The far calls
-from the PAR and BGM interrupt owners still land at the same offsets in
-their respective destination owners. The MAINE negative controls kept
-the original layout, dropped a relocation, or restored a moved far call's
-old offset. The checker rejected all three.
-
-Capstone 5.0.6 screened 10,841 direct 16-bit CS/DS displacements that could
-name a mapped owner. Of 75 candidates flagged for review, 22 belong to
-maintained sources. In MAIN they fall in compiler switch keys and jump
-tables. In MAINE three fall in jump tables and one starts inside the
-displacement of a real instruction in `sub_bb81()`. OP has no maintained
-source candidates from this screen. The odd-byte layout flags the same
-75 baseline sites. The other 53 are in Borland runtime members. A separate
-source review covered direct numeric memory operands,
-absolute pointer construction, and emitted asm opcodes. The observed
-fixed addresses belong to PC-98 hardware, BIOS, and DOS interfaces.
-
-OP's resident counter follows its resident pointer from `0FF2:2626`
-to `1012:2676` in the alternate layout. MAINE's entry operand follows
-`CONG00.pi` from `0F3B:0111` to `0F61:0121`. The latter is the reference
-that ReC98 resolved to reach its TH04 PI milestone.
-[OP counter check](../../../scripts/probes/th04_product_surface.py),
-[ReC98 change](https://github.com/nmlgc/ReC98/commit/97f0c3b4f53a60caed48ffba1a7fa0817fd1dd0e).
-
-## Register-carried address review
-
-The source review cleared the absolute-address candidates in the maintained
-DOS code for all three executables. It covered numeric ASM operands and
-inline ASM, pointer construction, and hand-encoded instructions. For example,
-the two emitted far CALL forms use symbolic offset and segment words.
-[Far CALL macro](../../../src/shared/runtime/master_large.inc#L24),
-[BGM interrupt call](../../../src/shared/sound/bgm_timer.asm#L123).
-
-An independent linked screen followed literal values from MOV and PUSH through
-register operations to address uses. It examined 185,558 bytes from CODE
-owners identified by source suffix, including the Borland startup object.
-All 268 hits with literals stable under both initial relinks came from
-maintained code. In the 158 table-index cases, the indexed displacement
-resolves to the same MAP owner and owner-relative offset in all three images.
-
-| Executable | Candidate uses | Indices with relocated bases | Patched immediates | Hardware, OS or stack |
+| Program | References | Near/far transfers | Far pointers | MZ relocations |
 | --- | ---: | ---: | ---: | ---: |
-| MAIN | 160 | 73 | 19 | 68 |
-| OP | 59 | 46 | 3 | 10 |
-| MAINE | 49 | 39 | 3 | 7 |
+| MAIN | 12,815 | 1,502 | 1,105 | 1,183 |
+| OP | 3,174 | 463 | 769 | 819 |
+| MAINE | 2,836 | 350 | 614 | 664 |
 
-The 25 uses of patched immediates refer to 13 instruction fields across the
-three executables. The linked CS writes reach the same instruction fields
-in both shifted builds. For `SUPER_ROLL_PUT`, all four branches replace
-`1234h` with the appropriate local label before the indirect JMP. The four
-linked destinations preserve their offsets within the blitter owner.
-[Blitter dispatch](../../../src/shared/hardware/super_roll_put.asm#L74).
+The rest are 16-bit offsets: global data, jump tables, interrupt handlers,
+patched-in code addresses, and the 40 near function pointers in
+`shot_tables.asm`. In every layout:
 
-The remaining values select PC-98 video memory, BIOS state, DOS/EMS headers,
-or stack slots. For example, `RESDATA_EXIST` uses `10h` relative to a DOS
-allocation header, and `SELECT_FOR_RANK` adds `0Ah` to a stack-derived index.
-[Resident allocation lookup](../../../src/shared/dos/resdata.asm#L24),
-[Pascal argument indexing](../../../src/main/select_for_rank.asm#L21).
+- every field holds the address of its symbol plus addend;
+- the MZ relocation table is exactly the set of segment fixups;
+- every byte outside a fixup is unchanged;
+- no addend leaves the module that defines its symbol;
+- the near offsets into a code segment assume the CS frame that its far
+  callers load. TLINK extends a group over segments placed between its
+  members, so frames come from the MAP rather than from GRPDEF records;
+- each layout's own negative controls fail: one stale value per reference
+  class, and one missing relocation.
 
-The follow-up traced 16-bit MOV, PUSH, and arithmetic literals through
-direct branches within a CODE contribution. It reviewed 78 new MOV/PUSH
-origins and found no literals carried directly into a register CALL or JMP.
-For 34 of the origins, a consuming instruction's displacement follows the
-same mapped owner and offset in the baseline and all three relinks. OP's
-`0DC5h` and `0DE9h` come from the row and column of the portrait borders in
-VRAM. MAIN's `0FA0h` indexes the shift-key half of a demo recording.
-The arithmetic screen also found `1111h` placeholders in the zoom and EGC
-renderers, which those routines write before use. The scan stops at calls
-and indirect transfers and can follow branch outcomes that the actual
-values would rule out.
-[Portrait code](../../../src/op/menu/selection.cpp),
-[demo input](../../../src/main/demo.cpp),
-[zoom patches](../../../src/main/formats/super_zoom.asm).
+TLINK turns a far transfer inside one frame into `NOP; PUSH CS; CALL NEAR`
+or `NOP; NOP; JMP NEAR`. The model checks those against the same target.
 
-The follow-up checked 208 linked CS-relative stores across 39 assembly
-contributions. Each store has the same width and targets the same relative
-address in its own contribution in all four EXE/MAP sets. The check uses the
-MAP frame and the CS frames observed at relocated immediate far CALL/JMP
-destinations. It covers more renderers, including `SUPER_ZOOM`,
-`SUPER_WAVE_PUT`, and the EGC shifts.
+### Fields without a fixup
 
-The three maintained executables pass the local ReC98-style source criterion.
-The score pair and random ring plus cursor retain their internal layouts when
-moved as units.
-[ReC98 criterion and score control](../../REFERENCE_ANALYSIS.md#th04-position-independence).
+A literal address can only be in a field without a fixup. The audit lists
+those that look like one in `review.json`. Every entry was reviewed:
 
-## Runtime evidence
+- **Memory displacements** (39/34/28 in MAIN/OP/MAINE): the PSP (`[2]`,
+  `[2Ch]`), the BIOS work area (`es:[500h]` to `es:[712h]`), the INT 60h/61h
+  vectors, DOS memory-block headers, the EMS device header, text and
+  graphics VRAM offsets, and `lea` arithmetic on coordinates. Nine in MAIN
+  are switch-table bytes after a `ret`, decoded as instructions.
+- **Immediates** equal to a DGROUP offset (24/13/12): coordinates such as
+  `0x90`, VRAM offsets such as `3BB4h`, the 18,700-point boss HP, stage
+  frame numbers, I/O ports such as `0A4h`, and DOS function numbers such as
+  `3D02h`.
+- **Initialized data words** equal to a DGROUP offset (29/15/68): sprite
+  bitmaps, characters of file names and copyright strings, item-drop and
+  sine tables, and the `graph_pack_put_8` colour table.
+- **Borland runtime** members: exception and heap structure offsets. They
+  were compiled before this program existed, so they cannot hold its
+  addresses.
 
-Muted DOSBox-X runs booted the baseline and the 32/16/64 build through
-GAME.BAT and OP into all four bundled demos. The demos cover Stages 4, 1, 3,
-and 2, with both characters and shot types. The observer verified the
-complete relocated MAIN image on each entry against its build's own file.
-All 15,984 gameplay rows and four terminal rows match on consumed input,
-score, RNG state and call order, player state, and the recorded resident
-fields. The earlier 16/32/48 run also matched all 3,997 Demo 1 rows.
+`scripts/audit_th04_pi_registers.py` follows immediates without a fixup
+through registers to an address use. Of 243 such uses, 135 index a symbolic
+base, because the using instruction's displacement has a fixup, and 25 are
+1234h placeholders that a CS store patches first (19/3/3, as in the earlier
+manual review). The other 83 load VRAM, BIOS, MCB or stack addresses, such
+as `mov ax, 0A800h`.
 
-Independent 16-bit CPU replays use the pinned `SFF1B.CDG` and `SFF1.CDG`
-resources in the baseline, 16/32/48 and 3/7/11 MAINE layouts at load
-segments `2000h` and `6000h`.
-Both far calls return, the four self-modifying operands stay in their own
-renderers, and the aligned plane output matches the source image bytes.
-[Component scope](TH04_NATIVE_ENDING_CDG_CS_V1230.md).
+## Shared storage and bulk operations
 
-A seeded Reimu/Lunatic Good Ending exercised the baseline and 3/7/11
-MAINE executables in DOSBox-X. The Good End and congratulation frames
-at 225, 241, and 253 host seconds match pixel for pixel. Both runs closed
-before the requested final checkpoint and left `GENSOU.SCR` unchanged.
-The [private resident fixture](../../../scripts/runtime/fixtures/good_ending.asm)
-starts MAINE with a fixed result and covers the ending from that entry.
+Matching the product code against the original executables (below) also
+checks storage identity: every recovered original address must be one
+product object. It found four pairs of names that the original uses for
+one variable, but the reconstruction had split into separate storage. These
+are now single objects; see the error list.
 
-A separate score-only seed entered MAINE's registration menu directly.
-Both layouts saved byte-identical `GENSOU.SCR` files. Reimu/Lunatic gained
-the seeded score of 12,345,678 and the entered name. All ten section
-checksums passed, and only the selected section changed after decoding.
-The raw bytes for Marisa/Hard also changed because the save routine
-re-encodes all sections with new keys.
-[Score save loop](../../../src/maine/score/hisave.inl).
+The 14 references whose addend reaches another public of the same module are
+members of one structure, such as `_midboss+17` for the midboss phase and
+`_bullets+11414` inside `_bullets16`. Two dependencies on order within a
+module remain and are kept as single layout owners: `HUD_SCORE_PUT` reads
+`_score` after `_hiscore`, and the random-ring readers read the cursor's low
+byte after `_randring[255]`
+([score check](../../REFERENCE_ANALYSIS.md#th04-position-independence),
+[random ring](../main/TH04_MAIN_RANDRING_SEMANTICS_V1244.md)).
+
+The nine `clear_dwords` calls in `stage_state_init()` each clear less than
+or exactly their own object. The only read outside its owner found at run
+time is original behaviour: TH04's `BGIMAGE_PUT_RECT_16` loops with `JNS`
+and copies one row more than requested. When the staff roll restores a
+rectangle that ends at row 399, it reads past the 32,000-byte background
+plane into the next heap block header and writes it to row 400, which is
+never displayed. The original game does the same; TH05 changed the loop to
+`JNZ`. [Rectangle restore](../../../src/shared/hardware/bgimager.asm)
+
+`EMS_EXIST` used `offset` of its device name relative to the SHARED segment,
+while MAINE's far callers load the frame of the enclosing group. Nothing in
+OP or MAINE calls it, and the original OP and MAINE contain no EMS code, so
+it is now linked into MAIN only.
+
+## Changed layouts
+
+`scripts/audit_th04_dos_pi.py` first relinks each program unchanged and
+requires the identical EXE and MAP. It then links one of three layouts:
+
+- `shift` puts filler in front of the first module of each code segment and
+  after the first definition of each DGROUP data segment;
+- `interleave` puts filler after every module, INT3 in code and A5h in data,
+  so that no two product modules stay adjacent;
+- `reverse` links the product objects in reverse order behind empty segment
+  definitions that keep the segment order.
+
+The filler objects are written directly as OMF. The table gives the product
+modules whose offset changed and those with a new neighbour.
+
+| Layout | MAIN CODE / DATA / BSS | OP | MAINE |
+| --- | --- | --- | --- |
+| shift 16/32/48 | 288/65/56, neighbours 63/1/0 | 142/50/22, 24/1/0 | 115/34/18, 23/1/0 |
+| interleave 3/7/11 | 287/65/56, neighbours 288/66/56 | 137/50/22, all | 115/34/18, all |
+| reverse | 253/65/56, neighbours 259/66/56 | 142/50/22, 121/51/22 | 104/34/18, 98/35/18 |
+
+The earlier audit used only the `shift` layout. It moves code and data but
+keeps almost every module next to the same neighbour, so it could not detect
+reads past the end of an object.
+
+`scripts/build_th04_zun_pi.py` moves ZUN.COM's programs: filler after the
+selector's message, after ONGCHK's DOS exit and after ZUNINIT's `start`, and
+a filler object behind C0T in MEMCHK and RES_HUMA. The unchanged relink
+reproduces the flat payload. All 615 references of the five programs are
+checked as above; 26 of 27 ZUNINIT, 75 of 81 MEMCHK and 133 of 139 RES_HUMA
+publics move, and the selector's directory moves behind it. The COMCSTM
+header offsets that the outer stub reads are now named fields.
+
+## Runtime
+
+### Fixed routes through the whole game
+
+`capture_th04_pi_route.py` replaces OP with a small program that seeds the
+resident block and starts MAIN, or MAINE directly for an ending. A DOSBox-X
+observer, `th04_route_observer.inl`, finds MAIN and MAINE by their entry
+bytes. It gives every program the same input at the same logical points:
+
+- at the gameplay loop boundary, a fixed movement and shot tape;
+- at every return from `input_sense()`, a fixed pulse train that advances
+  dialogue, the ending and name entry;
+- and it clears `player_is_hit`, so that each route reaches its end.
+
+Each frame it logs the stage frame, score, LCG and random ring state, player,
+boss and midboss state, and a hash of each actor pool. Every fourth MAIN
+frame and every MAINE input sample it also hashes text VRAM and both pages
+of graphics rows 0 to 399. The bytes behind row 399 are hashed separately.
+The run ends when GAME.BAT has removed the ZUN residents. For the original
+programs, the symbol addresses are recovered by matching the product code,
+with every fixed-up field masked, against the original images.
+
+| Route | MAIN frames | MAINE samples | Moved layouts against the build | Original against the build |
+| --- | ---: | ---: | --- | --- |
+| Reimu A, Normal, Stages 1 to 6, Good Ending, registration | 84,893 | 2,170 | identical | identical state and save files; screen identical to frame 83,376 |
+| Marisa A, Lunatic, Stages 1 to 6, ending, registration | 104,942 | 1,882 | identical | identical state and save files; screen identical to frame 100,688 |
+| Marisa B, Extra Stage, Extra ending, registration | 43,348 | 170 | identical | identical except the slowdown line of the verdict |
+| Good Ending from MAINE, staff roll, verdict, registration | | 2,170 | identical | identical |
+| Normal route with the moved ZUN.COM | 84,893 | 2,170 | identical, including the DOS screen after GAME.BAT removes the residents | |
+
+"Identical" covers every logged field, every pool hash, every screen hash and
+the final `GENSOU.SCR` and `MIKO.CFG`. The moved layouts are `interleave`
+3/7/11 and `reverse`, which change the neighbour of every product module.
+
+In the two full games the screens part about 1,500 frames before the end of
+Stage 6. Score popups and sparks then sit outside the playfield at x = 592.
+As they rise, the original leaves bytes from them on the right edge of the
+screen and in the rows behind row 399; the build does not. The state of
+every object stays identical, and the popup, spark and tile invalidation code
+matches the original instruction for instruction, so the source of the
+difference is still open. The verdict's slowdown rate counts frames that took
+longer than one VSync, so it depends on emulated speed.
+
+Behind row 399 the moved layouts differ in MAINE only: the staff roll's
+`BGIMAGE_PUT_RECT_16` read above copies a heap block header there, and that
+value depends on where DOS loaded the program.
+
+### Bundled demos
+
+The demo observer boots GAME.BAT through the real ZUN and OP into all four
+bundled demos and compares consumed input, score, RNG calls and player state
+at every gameplay boundary. The `interleave` 3/7/11 and `reverse` builds match
+the original game at all 15,984 gameplay and four terminal boundaries.
+
+## Reconstruction errors found
+
+The route comparisons and the code and data matching found these errors in
+the maintained source. Each was confirmed against the original executable.
+
+| Program | Error | Fix |
+| --- | --- | --- |
+| MAIN | Yuuka's Stage 6 mirror image was never shown. Its state and position were split from `_yuuka6_aux_state`/`_aux_pos`, which the update writes. Boss damage then differed. | One variable each |
+| MAIN | `_player_miss_animation_frame` was separate storage; the original resets `_player_respawn_motion_time` at stage start. | Reset the real variable |
+| MAIN | Reimu's afterimage flag was split from `_reimu_orbs_visible`, so the update never turned it off. | One variable |
+| MAIN | The HUD rank table had no `EXTRA` row and showed the following bytes. | Added the fifth row |
+| MAIN | The final-boss timeout bonus text had one extra full-width space. | Original text |
+| MAINE | Ending pictures were drawn at x = 0 instead of 160. | `CUTSCENE_PIC_LEFT = 160` |
+| OP | The six sound setup choices were stored double-encoded and showed garbage. | Original Shift-JIS bytes |
+| OP, MAINE | Unused EMS code with an inconsistent CS frame was linked. | MAIN only, as in the original |
+
+`scripts/compare_th04_original_code.py` searches each game function in the
+original with fixed-up fields masked and compares the immediates of the
+functions it does not find. After these fixes the values it still reports
+are product interfaces: PI images passed by slot number instead of a header
+pointer, the product's BGM and sound code, and the faster path in the tiny
+sprite blitter, whose output equals the original's in a CPU test. It also
+checks that every text in initialized data occurs in the original; only two
+gaiji byte rows do not decode as text there.
 
 ## Replay
 
 ```sh
-python3 scripts/build.py --output-dir .analysis/build/pi-dos-baseline
-python3 scripts/audit_th04_dos_pi.py --baseline .analysis/build/pi-dos-baseline \
-  --output-dir .analysis/build/pi-dos-audit-final
-python3 scripts/audit_th04_dos_pi.py --baseline .analysis/build/pi-dos-baseline \
-  --output-dir .analysis/build/pi-dos-audit-alt --padding 32 16 64
-python3 scripts/audit_th04_dos_pi.py --baseline .analysis/build/pi-dos-baseline \
-  --output-dir .analysis/build/pi-dos-odd --padding 3 7 11
-python3 scripts/audit_th04_pi_registers.py --baseline .analysis/build/pi-dos-baseline \
-  --shifted .analysis/build/pi-dos-audit-final .analysis/build/pi-dos-audit-alt \
-  --output .analysis/build/pi-register-candidates.json
+python3 scripts/build.py --output-dir .analysis/build/pi-base
+for layout in "shift 16 32 48" "interleave 3 7 11" "reverse 16 32 48"; do set -- $layout
+  python3 scripts/audit_th04_dos_pi.py --baseline .analysis/build/pi-base \
+    --output-dir .analysis/build/pi-$1-$2 --layout $1 --padding $2 $3 $4
+done
+python3 scripts/audit_th04_pi_registers.py --baseline .analysis/build/pi-base \
+  --output .analysis/build/pi-registers.json
+python3 scripts/build_th04_zun_pi.py --baseline .analysis/build/pi-base \
+  --output-dir .analysis/build/pi-zun
+python3 scripts/probes/build_th04_demo_emulator.py --observer route \
+  --archive DOSBOX_X_ARCHIVE --output-dir .analysis/runtime/emulators/route-observer
+python3 scripts/probes/capture_th04_pi_route.py --original --build-dir .analysis/build/pi-base \
+  --emulator-receipt .analysis/runtime/emulators/route-observer/receipt.json \
+  --output-dir .analysis/runtime/candidates/normal-original
+python3 scripts/probes/capture_th04_pi_route.py --build-dir .analysis/build/pi-interleave-3 \
+  --emulator-receipt .analysis/runtime/emulators/route-observer/receipt.json \
+  --output-dir .analysis/runtime/candidates/normal-interleave-3
+python3 scripts/probes/compare_th04_pi_route.py .analysis/runtime/candidates/normal-original \
+  .analysis/runtime/candidates/normal-interleave-3
+python3 scripts/compare_th04_original_code.py --build-dir .analysis/build/pi-base
 ```
 
-Review candidate producers against the source and compare their consumer
-operands in fresh EXE/MAP pairs. The private source-only helpers remain under
-`.analysis/build/pi-address-review/` and `.analysis/build/pi-recheck/`, including
-the path, CS-store and far-pointer checks and the MAINE score-only seed.
-Completed builds, reports and runtime disk copies have been removed. Recreate
-their inputs before using these helpers; the conclusions above remain useful
-without retaining the generated files.
-
-Use each build's own MAIN MAP with `capture_th04_dos_demos.py --demos 4`.
-Compare the two runs with `compare_th04_dos_demos.py --baseline` and
-`--candidate`. Run `probe_th04_native_cdg_cs.py` against both builds.
-The `ev-th04-*-dos-pi-*` evidence rows record the historical input and output
-digests. These results describe the standalone DOS product; the historical
-exact-match ledger has a separate scope.
+Routes take `--ending good|bad|extra|score` to start in MAINE and
+`--stage 6 --rank 4` for the Extra Stage. `--dump m123,e45` writes the
+complete VRAM and DGROUP at a MAIN frame or MAINE input sample. The DOSBox-X archive is
+the one pinned in `build_th04_cpu_fault_emulator.py`. The demo observer and
+`capture_th04_dos_demos.py` are unchanged. Run Wine and DOSBox-X headless:
+`build.py` and the audit clear `DISPLAY`, and DOSBox-X uses the dummy SDL
+video driver.
