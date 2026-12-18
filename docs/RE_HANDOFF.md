@@ -156,10 +156,12 @@ PC-98 IDE, as the replay does.
 
 The product's library rewrites were run against the original routines in a
 CPU ([library differential](reconstruction/product/TH04_LIBRARY_DIFFERENTIAL.md)).
-Six differences are fixed (sprite buffer order, gaiji read order, left-clipped
-PI rows, the MAINE row blitter's R store, `super_put_rect` clipping and the
-music-room polygon fill). Not yet covered: the beep driver, PF hooks, startup
-routines and the small assembly rewrites.
+Every library routine the game calls is covered, in each program's own
+master.lib version. Fixed: sprite buffer order, gaiji read order, left-clipped
+PI rows, the MAINE row blitter's R store, `super_put_rect` clipping, the
+music-room polygon fill, MAINE `file_size`, and OP's `dos_puts2`. The PF
+archive layer, the beeper driver and OP's resident palette are now ports of
+the original routines.
 
 Source and Git history replace old source capsules. Historical programs,
 captures, cleanup journals and their recovery aliases are disposable; use

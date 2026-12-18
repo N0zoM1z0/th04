@@ -1,5 +1,7 @@
 # TH04 PAR archive fixtures and native state owner
 
+The PF layer described here was replaced on 2026-12-18 by a port of the original (master.lib `pfint21` and ZUN's `pfopen`); its runtime probe was retired. [The CPU comparison](TH04_LIBRARY_DIFFERENTIAL.md) checks the current code against the original.
+
 2026-09-27 product-build investigation. The pinned HDI has two game archive
 files under `GENSO/`: the OP/ending container is 1,120,284 bytes with 132
 members, and the main-game container is 1,053,177 bytes with 158 members.
@@ -81,9 +83,9 @@ uses the directory's declared size. The handler restores the vector on
 `pfend()` and before forwarding process termination. These are semantic
 owners, not exact target-byte claims.
 
-The checked-in `scripts/probes/probe_th04_native_pf_hook_runtime.py` builds
-those units with TC4J/TASM/TLINK and runs a DOS program against private copies
-of both pinned real archives. It checks compressed and stored members,
+The retired `probe_th04_native_pf_hook_runtime.py` built
+those units with TC4J/TASM/TLINK and ran a DOS program against private copies
+of both pinned real archives. It checked compressed and stored members,
 auxiliary XOR, loose-file forwarding, buffered reads, seek backwards/end,
 all five one-byte expansion cases, and vector restoration after `pfend()`.
 The nine-member version passed under pinned MS-DOS Player. Its test MZ has
@@ -122,7 +124,6 @@ TH04 product or a PC-98 runtime acceptance.
 Replay commands from a clean worktree, using new private output directories:
 
 ```text
-python3 scripts/probes/probe_th04_native_pf_hook_runtime.py --output-dir .analysis/reconstruction/probes/NEW-runtime
 python3 scripts/probes/probe_th04_native_maine_link.py --without-support --output-dir .analysis/reconstruction/probes/NEW-a
 python3 scripts/probes/probe_th04_native_maine_link.py --without-support --output-dir .analysis/reconstruction/probes/NEW-b
 python3 scripts/probes/compare_th04_native_maine_link.py .analysis/reconstruction/probes/NEW-a .analysis/reconstruction/probes/NEW-b

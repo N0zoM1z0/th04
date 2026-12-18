@@ -27,9 +27,9 @@ moved one. It does not compare one linked image with another.
 
 | Program | References | Near/far transfers | Far pointers | MZ relocations |
 | --- | ---: | ---: | ---: | ---: |
-| MAIN | 12,809 | 1,503 | 1,104 | 1,182 |
-| OP | 3,262 | 486 | 768 | 818 |
-| MAINE | 2,828 | 350 | 613 | 663 |
+| MAIN | 12,764 | 1,512 | 1,102 | 1,180 |
+| OP | 3,216 | 495 | 764 | 814 |
+| MAINE | 2,783 | 350 | 620 | 670 |
 
 The rest are 16-bit offsets: global data, jump tables, interrupt handlers,
 patched-in code addresses, and the 40 near function pointers in
@@ -124,9 +124,9 @@ modules whose offset changed and those with a new neighbour.
 
 | Layout | MAIN CODE / DATA / BSS | OP | MAINE |
 | --- | --- | --- | --- |
-| shift 16/32/48 | 288/66/56, neighbours 63/1/0 | 142/51/23, 24/1/0 | 115/34/18, 23/1/0 |
-| interleave 3/7/11 | 287/66/56, neighbours 288/67/56 | 141/51/23, all | 115/34/18, all |
-| reverse | 253/66/56, neighbours 259/67/56 | 120/51/23, 121/52/23 | 97/34/18, 98/35/18 |
+| shift 16/32/48 | 288/66/56, neighbours 63/1/0 | 142/52/23, 24/1/0 | 115/34/18, 23/1/0 |
+| interleave 3/7/11 | 287/66/56, neighbours 288/67/56 | 142/52/23, all | 115/34/18, all |
+| reverse | 253/66/56, neighbours 259/67/56 | 142/52/23, 121/53/23 | 104/34/18, 98/35/18 |
 
 The earlier audit used only the `shift` layout. It moves code and data but
 keeps almost every module next to the same neighbour, so it could not detect

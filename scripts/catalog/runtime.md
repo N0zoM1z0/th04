@@ -67,7 +67,6 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_hdi_raw_code_remnants.py](../probes/probe_th04_hdi_raw_code_remnants.py) | command | Scan FAT-free HDI runs for anonymous raw-code remnants of final TH04 blockers. |
 | [probes/probe_th04_native_heap_runtime.py](../probes/probe_th04_native_heap_runtime.py) | command | Run a small DOS heap lifecycle program against the TH04-local owner. |
 | [probes/probe_th04_native_pack_put_runtime.py](../probes/probe_th04_native_pack_put_runtime.py) | command | Exercise clipped TH04 packed-pixel rows with four fake VRAM planes. |
-| [probes/probe_th04_native_pf_hook_runtime.py](../probes/probe_th04_native_pf_hook_runtime.py) | command | Run the TH04-local PAR INT 21h service on pinned real members. |
 | [probes/probe_th04_native_pi_decode_runtime.py](../probes/probe_th04_native_pi_decode_runtime.py) | command | Compare TH04-local packed PI decoding with a pinned historical DOS oracle. |
 | [probes/probe_th04_native_super_runtime.py](../probes/probe_th04_native_super_runtime.py) | command | Run a TH04-only BFNT sprite lifecycle and fake-VRAM DOS differential. |
 | [probes/reduce_pc98_keyboard_repeat.py](../probes/reduce_pc98_keyboard_repeat.py) | command | Verify internal repeat calls, keyboard counters and six independent BIOS write-time comparisons. |

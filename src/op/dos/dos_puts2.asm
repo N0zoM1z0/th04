@@ -1,4 +1,5 @@
-; OP's large-model DOS_PUTS2 entry takes a far string pointer.
+; OP's large-model DOS_PUTS2, as master.lib's far version: prints a far
+; string through DOS function 02h, with CR before each LF.
 ; The shared near/Tiny implementation belongs to ZUN and must keep its ABI.
 
     .8086
@@ -8,36 +9,32 @@
 public DOS_PUTS2
 
 DOS_PUTS2 proc far
-    push bp
-    mov bp, sp
+    mov bx, sp
+    mov cx, si
     push ds
-    push si
-    mov si, ss:[bp+6]
-    mov ax, ss:[bp+8]
-    mov ds, ax
-
-next_character:
+    lds si, dword ptr ss:[bx+4]
     lodsb
     or al, al
     jz short done
-    cmp al, 0ah
-    jne short emit_character
-    push ax
     mov ah, 2
-    mov dl, 0dh
+
+next_character:
+    cmp al, 0Ah
+    jne short emit_character
+    mov dl, 0Dh
     int 21h
-    pop ax
+    mov al, 0Ah
 
 emit_character:
     mov dl, al
-    mov ah, 2
     int 21h
-    jmp short next_character
+    lodsb
+    or al, al
+    jnz short next_character
 
 done:
-    pop si
     pop ds
-    pop bp
+    mov si, cx
     retf 4
 DOS_PUTS2 endp
 

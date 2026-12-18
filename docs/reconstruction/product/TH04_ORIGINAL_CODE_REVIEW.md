@@ -9,7 +9,7 @@ did not find, the errors that review fixed, and why the rest still differ.
 | Program | Found before | Found now | Game functions still not found |
 | --- | ---: | ---: | ---: |
 | MAIN | 482 | 509 | 20 |
-| OP | 46 | 56 | 25 |
+| OP | 46 | 57 | 26 |
 | MAINE | 37 | 40 | 9 |
 
 Four of the 20 in MAIN, the seg1/seg3 copies of the GRCG colour and motion
@@ -18,7 +18,8 @@ between them. The other 67 not-found MAIN functions are the product's own replac
 for master.lib (PI, palette, heap, gaiji, BGM, EGC); they were not reviewed
 here; [a CPU comparison](TH04_LIBRARY_DIFFERENTIAL.md) checks them instead.
 OP's count includes two static helpers of the ported polygon and rectangle
-routines, which the original has inline.
+routines, which the original has inline, and the ported resident-palette
+routines; the CPU comparison checks all of them.
 
 ## Method
 

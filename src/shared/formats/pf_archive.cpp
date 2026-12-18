@@ -1,37 +1,65 @@
-// TH04 PAR directory and streamed DOS file view. The resident interrupt entry
-// is in pf_int21.asm; this unit owns only the archive and virtual handle state.
-// There is one active archive and at most one intercepted member handle.
-// Its DOS handle actually belongs to the backing archive: pf_busy in the
-// ASM hook forwards this unit's own DOS reads instead of intercepting them.
+// TH04's packed-file layer: master.lib's pfstart()/pfend() and INT 21h hook
+// (pfint21.asm), ZUN's pfopen() for the PAR format (th03/formats/pfopen.asm),
+// and the master.lib member readers and buffered files below them. The
+// interrupt entry is in pf_int21.asm; it calls pf_dispatch() with the saved
+// registers. Allocation sizes and order, the DOS calls and every quirk follow
+// the original, as the CPU comparison in check_th04_library.py verifies.
 #pragma option -zCSHARED -3
 
 #include <dos.h>
-#include <io.h>
-#include <string.h>
 
 #include "src/shared/runtime/api.hpp"
 
-static const unsigned PF_RECORD_BYTES = 32u;
-static const unsigned PF_RECORD_NAME = 3u;
-static const unsigned PF_RECORD_PACKED_SIZE = 16u;
-static const unsigned PF_RECORD_LOGICAL_SIZE = 18u;
-static const unsigned PF_RECORD_PAYLOAD_OFFSET = 20u;
-static const unsigned PF_ENCODING_REPEAT = 0x9595u;
-static const unsigned PF_CARRY_FLAG = 1u;
+enum {
+	EOF_ = -1,
 
-enum PfDosFunction {
-	PF_DOS_OPEN = 0x3D,
-	PF_DOS_CLOSE = 0x3E,
-	PF_DOS_READ = 0x3F,
-	PF_DOS_WRITE = 0x40,
-	PF_DOS_SEEK = 0x42,
-	PF_DOS_IOCTL = 0x44,
-	PF_DOS_DUPLICATE = 0x45,
-	PF_DOS_FORCE_DUPLICATE = 0x46,
+	// pfHeader, one 32-byte directory record.
+	PF_RECORD_BYTES = 32,
+	PF_RECORD_AUX = 2,
+	PF_RECORD_NAME = 3,
+	PF_RECORD_PACKED_SIZE = 16,
+	PF_RECORD_ORIGINAL_SIZE = 18,
+	PF_RECORD_OFFSET = 20,
+	PF_NONE = 0xF388,	// stored
+	PF_LEN = 0x9595,	// run-length encoded
+
+	PFILE_BYTES = 31,	// size PFILE
+	BFILE_BYTES = 9,	// size BFILE, including the first buffer byte
+	ARCHIVE_HEADER_BYTES = 16,
+
+	PFENOTOPEN = 1,
+	PFENOTFOUND = 2,
+	PFENOMEM = 3,
+	PFEUNKNOWN = 5,
 };
 
-// Exact stack order built by pf_int21.asm. These are saved 16-bit registers
-// and the original interrupt return frame, not ordinary C++ call arguments.
+enum pf_getc_t { PF_GETC_STORED, PF_GETC_LEN };
+enum pf_getx_t { PF_GETX_PLAIN, PF_GETX_KEYED };
+
+// master.lib's PFILE and BFILE, each in its own heap block.
+struct PFILE {
+	unsigned bf;	// BFILE segment
+	unsigned getc;	// pf_getc_t
+	unsigned getx;	// pf_getx_t
+	unsigned long size;	// packed size
+	unsigned long read;	// packed bytes read
+	unsigned long home;	// offset of the member in the archive
+	unsigned long loc;	// logical position
+	unsigned long osize;	// original size
+	int cnt;	// remaining copies of a run
+	int ch;	// last byte, for runs
+	unsigned char key;
+};
+
+struct BFILE {
+	int hdl;
+	unsigned left;
+	unsigned pos;
+	unsigned siz;
+	unsigned char buff[1];
+};
+
+// Saved registers and interrupt frame, as pf_int21.asm pushes them.
 struct PfFrame {
 	unsigned es, ds, bp, di, si, dx, cx, bx, ax, ip, cs, flags;
 };
@@ -41,365 +69,376 @@ extern "C" int TH04_PASCAL pf_hook_install(void);
 extern "C" void TH04_PASCAL pf_hook_remove(void);
 extern "C" unsigned bbufsiz;
 extern "C" unsigned pferrno;
-extern "C" unsigned char pfkey;
 
-static char archive_path[128];
-static unsigned char __seg *directory_records;
-static unsigned member_count;
-static unsigned archive_active;
+static char parfilename[128];
+static unsigned pfint21_pf;	// PFILE segment of the intercepted member
+static int pfint21_handle;	// its DOS handle, or -1
+static unsigned pfint21_entries;	// decrypted directory
+static int hooked;
 
-struct ArchiveMemberStream {
-	unsigned active;
-	unsigned handle;
-	unsigned char __seg *buffer;
-	unsigned buffer_capacity, buffer_size, buffer_cursor;
-	unsigned packed_size, packed_fetched; // Bytes fetched, including unread buffer data.
-	unsigned logical_size, encoding; // Declared size is the SEEK_END origin only.
-	unsigned char payload_xor_key;
-	unsigned long payload_file_offset;
-	unsigned long decoded_offset; // Decompressed bytes already delivered/discarded.
-	int previous_byte; // -1 before the first byte; otherwise an 8-bit value.
-	unsigned repeat_remaining; // Additional copies after the two equal literals.
-};
-static ArchiveMemberStream member_stream;
+#define pf_at(seg) ((PFILE far *)MK_FP(seg, 0))
+#define bf_at(seg) ((BFILE far *)MK_FP(seg, 0))
+#define pferrno_byte (*(unsigned char *)&pferrno)
 
-static unsigned pf_read_le16(const unsigned char far *p)
+// --- Buffered files ---------------------------------------------------------
+
+static int bfill(BFILE far *bf)
 {
-	return (unsigned)p[0] | ((unsigned)p[1] << 8);
-}
-
-static unsigned long pf_read_le32(const unsigned char far *p)
-{
-	return (unsigned long)pf_read_le16(p) |
-		((unsigned long)pf_read_le16(p + 2) << 16);
-}
-
-static unsigned char uppercase_ascii(unsigned char c)
-{
-	return ((c >= 'a') && (c <= 'z')) ? (unsigned char)(c - 32) : c;
-}
-
-static int member_name_matches(const char far *path, const unsigned char far *name)
-{
-	// Match just the basename. Case folding acts bytewise and does not parse
-	// CP932 lead/trail pairs; retain that limitation during semantic cleanup.
-	const char far *basename = path;
-	unsigned name_index;
-	for (const char far *p = path; *p; p++) {
-		if ((*p == '\\') || (*p == '/') || (*p == ':')) {
-			basename = p + 1;
-		}
+	unsigned bytes_read;
+	if(_dos_read(bf->hdl, bf->buff, bf->siz, &bytes_read) || !bytes_read) {
+		bf->left = 0;
+		return EOF_;
 	}
-	for (name_index = 0; name_index < 13; name_index++) {
-		if (uppercase_ascii((unsigned char)basename[name_index]) !=
-			uppercase_ascii(name[name_index])) {
+	bf->left = (bytes_read - 1);
+	bf->pos = 1;
+	return bf->buff[0];
+}
+
+static int bgetc(unsigned bfseg)
+{
+	BFILE far *bf = bf_at(bfseg);
+	if(bf->left == 0) {
+		return bfill(bf);
+	}
+	bf->left--;
+	return bf->buff[bf->pos++];
+}
+
+static void bseek_(unsigned bfseg, unsigned long offset, int whence)
+{
+	BFILE far *bf = bf_at(bfseg);
+	const unsigned left = bf->left;
+	bf->left = 0;
+	if(whence == 1) {
+		offset -= left;
+	}
+	const unsigned handle = bf->hdl;
+	const unsigned offset_high = (unsigned)(offset >> 16);
+	const unsigned offset_low = (unsigned)offset;
+	_DX = offset_low;
+	_CX = offset_high;
+	_BX = handle;
+	_AX = (0x4200 | (whence & 0xFF));
+	geninterrupt(0x21);
+}
+
+static unsigned bopenr(const char far *fn)
+{
+	const unsigned bfseg = (unsigned)hmem_allocbyte(bbufsiz + BFILE_BYTES);
+	int handle;
+	if(!bfseg) {
+		pferrno_byte = PFENOMEM;
+		return 0;
+	}
+	if(_dos_open(fn, 0, &handle)) {
+		hmem_free((void __seg *)bfseg);
+		pferrno_byte = PFENOTOPEN;
+		return 0;
+	}
+	BFILE far *bf = bf_at(bfseg);
+	bf->hdl = handle;
+	bf->left = 0;
+	bf->siz = bbufsiz;
+	return bfseg;
+}
+
+static void bcloser(unsigned bfseg)
+{
+	_dos_close(bf_at(bfseg)->hdl);
+	hmem_free((void __seg *)bfseg);
+}
+
+// --- Members ------------------------------------------------------------------
+
+static int pfgetx(PFILE far *pf)
+{
+	if(pf->read >= pf->size) {
+		return EOF_;
+	}
+	pf->read++;
+	pf->loc++;
+	int c = bgetc(pf->bf);
+	if((pf->getx == PF_GETX_KEYED) && (c >= 0)) {
+		c ^= pf->key;
+	}
+	return c;
+}
+
+static int pfgetc(unsigned pfseg)
+{
+	PFILE far *pf = pf_at(pfseg);
+	if(pf->getc == PF_GETC_STORED) {
+		return pfgetx(pf);
+	}
+	// A byte equal to the previous one is followed by a count of further
+	// copies. That count byte is not part of the logical position.
+	if(pf->cnt) {
+		pf->cnt--;
+		pf->loc++;
+		return pf->ch;
+	}
+	const int c = pfgetx(pf);
+	if(c < 0) {
+		return c;
+	}
+	const int repeated = (c == pf->ch);
+	pf->ch = c;
+	if(!repeated) {
+		return c;
+	}
+	const int count = pfgetx(pf);
+	if(count >= 0) {
+		pf->cnt = count;
+		pf->loc--;
+	}
+	return c;
+}
+
+static unsigned pfread(unsigned pfseg, unsigned char far *buf, unsigned size)
+{
+	unsigned done = 0;
+	while(done < size) {
+		const int c = pfgetc(pfseg);
+		if(c < 0) {
+			break;
+		}
+		buf[done++] = c;
+	}
+	return done;
+}
+
+// Reads forward; returns the logical position.
+static unsigned long pfseek(unsigned pfseg, unsigned long count)
+{
+	while(count) {
+		if(pfgetc(pfseg) < 0) {
+			break;
+		}
+		count--;
+	}
+	return pf_at(pfseg)->loc;
+}
+
+static void pfrewind(unsigned pfseg)
+{
+	PFILE far *pf = pf_at(pfseg);
+	pf->cnt = 0;
+	pf->ch = EOF_;
+	pf->read = 0;
+	pf->loc = 0;
+	bseek_(pf->bf, pf->home, 0);
+}
+
+static void pfclose(unsigned pfseg)
+{
+	bcloser(pf_at(pfseg)->bf);
+	hmem_free((void __seg *)pfseg);
+}
+
+static unsigned char toupper_ascii(unsigned char c)
+{
+	return (((unsigned char)(c - 'a')) <= ('z' - 'a')) ? (c - ('a' - 'A')) : c;
+}
+
+static int str_ieq(const char far *s1, const char far *s2)
+{
+	for(;;) {
+		const unsigned char a = toupper_ascii(*s1++);
+		const unsigned char b = toupper_ascii(*s2++);
+		if(a != b) {
 			return 0;
 		}
-		if (name[name_index] == 0) {
+		if(!b) {
 			return 1;
 		}
 	}
-	return basename[13] == 0;
 }
 
-static void close_member(void)
+static unsigned pfopen(const char far *parfile, const char far *file)
 {
-	// Close the backing DOS handle and release its refill buffer separately.
-	if (member_stream.active) {
-		_dos_close(member_stream.handle);
-		member_stream.active = 0;
-	}
-	if (member_stream.buffer) {
-		hmem_free(member_stream.buffer);
-		member_stream.buffer = 0;
-	}
-}
-
-static int rewind_member(void)
-{
-	// Seeking backwards in a compressed member restarts at its payload.
-	// Discard buffered encoded bytes and all repeated-byte decoder history.
-	if (lseek(member_stream.handle, (long)member_stream.payload_file_offset, SEEK_SET) < 0) {
+	const unsigned pfseg = (unsigned)hmem_allocbyte(PFILE_BYTES);
+	if(!pfseg) {
+		pferrno_byte = PFENOMEM;
 		return 0;
 	}
-	member_stream.buffer_size = member_stream.buffer_cursor =
-		member_stream.packed_fetched = member_stream.repeat_remaining = 0;
-	member_stream.decoded_offset = 0;
-	member_stream.previous_byte = -1;
+	const unsigned bfseg = bopenr(parfile);
+	if(!bfseg) {
+		hmem_free((void __seg *)pfseg);
+		return 0;
+	}
+	PFILE far *pf = pf_at(pfseg);
+	pf->bf = bfseg;
+
+	// The search stops at the terminal record, whose zero type then fails
+	// below: a missing name is reported as an unknown type, after a seek.
+	const unsigned char far *entry = (const unsigned char far *)MK_FP(pfint21_entries, 0);
+	while(entry[0] && !str_ieq(file, (const char far *)(entry + PF_RECORD_NAME))) {
+		entry += PF_RECORD_BYTES;
+	}
+	pf->home = *(const unsigned long far *)(entry + PF_RECORD_OFFSET);
+	bseek_(bfseg, pf->home, 0);
+	pf->getx = PF_GETX_PLAIN;
+	if(entry[PF_RECORD_AUX]) {
+		pf->key = entry[PF_RECORD_AUX];
+		pf->getx = PF_GETX_KEYED;
+	}
+	const unsigned type = *(const unsigned far *)entry;
+	if(type == PF_NONE) {
+		pf->getc = PF_GETC_STORED;
+	} else if(type == PF_LEN) {
+		pf->getc = PF_GETC_LEN;
+		pf->cnt = 0;
+		pf->ch = EOF_;
+	} else {
+		pferrno = PFEUNKNOWN;
+		bcloser(bfseg);
+		hmem_free((void __seg *)pfseg);
+		return 0;
+	}
+	pf->size = *(const unsigned far *)(entry + PF_RECORD_PACKED_SIZE);
+	pf->osize = *(const unsigned far *)(entry + PF_RECORD_ORIGINAL_SIZE);
+	pf->read = 0;
+	pf->loc = 0;
+	return pfseg;
+}
+
+// --- INT 21h ----------------------------------------------------------------
+
+static int dos_ok(PfFrame far *frame, unsigned ax)
+{
+	frame->ax = ax;
+	frame->flags &= ~1;
 	return 1;
 }
 
-static int read_payload_byte(void)
+static int dos_error(PfFrame far *frame)
 {
-	// packed_fetched counts DOS bytes brought into the refill buffer. The
-	// buffer cursor counts their consumption; decoded_offset is independent.
-	unsigned bytes_read;
-	if (member_stream.buffer_cursor == member_stream.buffer_size) {
-		unsigned refill_bytes;
-		if (member_stream.packed_fetched == member_stream.packed_size) {
-			return -1;
-		}
-		refill_bytes = member_stream.packed_size - member_stream.packed_fetched;
-		if (refill_bytes > member_stream.buffer_capacity) {
-			refill_bytes = member_stream.buffer_capacity;
-		}
-		if (_dos_read(member_stream.handle, (void far *)member_stream.buffer,
-			refill_bytes, &bytes_read) || !bytes_read) {
-			return -1;
-		}
-		member_stream.packed_fetched += bytes_read;
-		member_stream.buffer_size = bytes_read;
-		member_stream.buffer_cursor = 0;
-	}
-	return member_stream.buffer[member_stream.buffer_cursor++] ^ member_stream.payload_xor_key;
+	frame->ax = 1;
+	frame->flags |= 1;
+	return 1;
 }
 
-static int decode_member_byte(void)
-{
-	int value;
-	if (member_stream.repeat_remaining) {
-		member_stream.repeat_remaining--;
-		return member_stream.previous_byte;
-	}
-	value = read_payload_byte();
-	if (value < 0) {
-		return -1;
-	}
-	// Stored 0xF388 members fall through unchanged after payload XOR. For
-	// 0x9595, two equal literals consume a count of additional copies. The
-	// second literal itself is returned by this call, including when count=0.
-	if ((member_stream.encoding == PF_ENCODING_REPEAT) &&
-		(value == member_stream.previous_byte)) {
-		int count = read_payload_byte();
-		if (count < 0) {
-			return -1;
-		}
-		member_stream.repeat_remaining = (unsigned)count;
-	}
-	member_stream.previous_byte = value;
-	return value;
-}
-
-static unsigned read_member(unsigned char far *out, unsigned count)
-{
-	// Stop at the encoded stream's end, not the declared logical size. Five
-	// pinned resources expand one byte beyond that size; callers can read it.
-	// An underlying error also yields a short read through this service.
-	unsigned bytes_written = 0;
-	while (bytes_written < count) {
-		int value = decode_member_byte();
-		if (value < 0) {
-			break;
-		}
-		out[bytes_written++] = (unsigned char)value;
-		member_stream.decoded_offset++;
-	}
-	return bytes_written;
-}
-
-static void dos_frame_success(PfFrame far *frame, unsigned ax)
-{
-	frame->ax = ax;
-	frame->flags &= ~PF_CARRY_FLAG;
-}
-
-static void dos_frame_failure(PfFrame far *frame, unsigned dos_error)
-{
-	frame->ax = dos_error;
-	frame->flags |= PF_CARRY_FLAG;
-}
-
+// Returns 0 to pass the call on to DOS, 1 to return the edited frame.
+// EXIT (4Ch) is handled in pf_int21.asm.
 extern "C" int TH04_PASCAL pf_dispatch(PfFrame far *frame)
 {
-	// Return 0 to chain to DOS, 1 to return the edited frame with IRET.
-	// Success/error is encoded in saved AX and FLAGS, not in this return value.
-	unsigned dos_function = frame->ax >> 8;
-	if (!archive_active) {
-		return 0;
-	}
-	if (dos_function == PF_DOS_OPEN) {
-		const char far *path = (const char far *)MK_FP(frame->ds, frame->dx);
-		unsigned member_index;
-		int handle;
-		// Intercept read-only opens only. A second simultaneous member open
-		// is forwarded to DOS; it does not replace the active stream.
-		if ((frame->ax & 3u) != 0 || member_stream.active) {
+	const unsigned char function = (frame->ax >> 8);
+	const unsigned char al = frame->ax;
+	const int handle = pfint21_handle;
+
+	// An if chain rather than a switch: TC4J would put a jump table of
+	// near code offsets into this far-called module.
+	if(function == 0x3D) {	// open: read-only, and only one member at a time
+		if((al & 0x0F) || (handle >= 0)) {
 			return 0;
 		}
-		for (member_index = 0; member_index < member_count; member_index++) {
-			const unsigned char far *entry =
-				(const unsigned char far *)directory_records +
-				member_index * PF_RECORD_BYTES;
-			if (!member_name_matches(path, entry + PF_RECORD_NAME)) {
-				continue;
-			}
-			if (_dos_open(archive_path, 0, &handle)) {
-				dos_frame_failure(frame, 2);
-				return 1;
-			}
-			member_stream.handle = handle;
-			member_stream.active = 1;
-			member_stream.encoding = pf_read_le16(entry);
-			member_stream.payload_xor_key = entry[2];
-			member_stream.packed_size = pf_read_le16(entry + PF_RECORD_PACKED_SIZE);
-			member_stream.logical_size = pf_read_le16(entry + PF_RECORD_LOGICAL_SIZE);
-			member_stream.payload_file_offset = pf_read_le32(entry + PF_RECORD_PAYLOAD_OFFSET);
-			member_stream.buffer_capacity = bbufsiz ? bbufsiz : 512;
-			member_stream.buffer = (unsigned char __seg *)hmem_allocbyte(member_stream.buffer_capacity);
-			if (!member_stream.buffer || !rewind_member()) {
-				close_member();
-				dos_frame_failure(frame, 8);
-				return 1;
-			}
-			dos_frame_success(frame, handle);
-			return 1;
+		const unsigned pfseg = pfopen(
+			parfilename, (const char far *)MK_FP(frame->ds, frame->dx)
+		);
+		if(!pfseg) {
+			return 0;
 		}
-		return 0;
+		pfint21_pf = pfseg;
+		pfint21_handle = bf_at(pf_at(pfseg)->bf)->hdl;
+		return dos_ok(frame, pfint21_handle);
 	}
-	if (!member_stream.active || (frame->bx != member_stream.handle)) {
-		return 0;
-	}
-	if (dos_function == PF_DOS_READ) {
-		unsigned bytes_written = read_member((unsigned char far *)MK_FP(frame->ds, frame->dx), frame->cx);
-		dos_frame_success(frame, bytes_written);
-		return 1;
-	}
-	if (dos_function == PF_DOS_CLOSE) {
-		close_member();
-		dos_frame_success(frame, 0);
-		return 1;
-	}
-	if (dos_function == PF_DOS_SEEK) {
-		long seek_delta = (long)(((unsigned long)frame->cx << 16) | frame->dx);
-		long seek_origin;
-		long target_offset;
-		unsigned char discard[64];
-		unsigned count;
-		switch (frame->ax & 0xffu) {
-		case 0: seek_origin = 0; break;
-		case 1: seek_origin = (long)member_stream.decoded_offset; break;
-		case 2: seek_origin = (long)member_stream.logical_size; break;
-		default: dos_frame_failure(frame, 1); return 1;
+	if(function == 0x3E) {	// close
+		if(frame->bx != handle) {
+			return 0;
 		}
-		target_offset = seek_origin + seek_delta;
-		if ((target_offset < 0) || ((unsigned long)target_offset > 65536UL)) {
-			dos_frame_failure(frame, 1);
-			return 1;
-		}
-		if (((unsigned long)target_offset < member_stream.decoded_offset) && !rewind_member()) {
-			dos_frame_failure(frame, 1);
-			return 1;
-		}
-		while (member_stream.decoded_offset < (unsigned long)target_offset) {
-			// Retain narrowing to 16 bits before the 64-byte clamp. The
-			// accepted upper offset is 65536; wider arithmetic in a port
-			// needs a separate boundary probe before changing this order.
-			count = (unsigned)((unsigned long)target_offset - member_stream.decoded_offset);
-			if (count > sizeof(discard)) {
-				count = sizeof(discard);
-			}
-			if (read_member(discard, count) != count) {
-				dos_frame_failure(frame, 1);
-				return 1;
-			}
-		}
-		dos_frame_success(frame, (unsigned)member_stream.decoded_offset);
-		frame->dx = (unsigned)(member_stream.decoded_offset >> 16);
-		return 1;
+		pfclose(pfint21_pf);
+		pfint21_pf = 0;
+		pfint21_handle = -1;
+		return dos_ok(frame, frame->ax);
 	}
-	// Reject writes, IOCTL and duplication on the intercepted backing handle.
-	// Other functions still chain to DOS through the final return below.
-	if ((dos_function == PF_DOS_WRITE) || (dos_function == PF_DOS_IOCTL) ||
-		(dos_function == PF_DOS_DUPLICATE) ||
-		(dos_function == PF_DOS_FORCE_DUPLICATE)) {
-		dos_frame_failure(frame, 1);
-		return 1;
+	if(function == 0x3F) {	// read
+		if(frame->bx != handle) {
+			return 0;
+		}
+		return dos_ok(frame, pfread(
+			pfint21_pf, (unsigned char far *)MK_FP(frame->ds, frame->dx), frame->cx
+		));
+	}
+	if(function == 0x42) {	// seek; from the end, the offset is ignored
+		if(frame->bx != handle) {
+			return 0;
+		}
+		if((int)frame->cx < 0) {
+			return dos_error(frame);
+		}
+		unsigned long offset = (((unsigned long)frame->cx << 16) | frame->dx);
+		if((signed char)al < 1) {
+			pfrewind(pfint21_pf);
+		} else if(al > 1) {
+			const PFILE far *pf = pf_at(pfint21_pf);
+			offset = (pf->osize - pf->loc);
+		}
+		const unsigned long location = pfseek(pfint21_pf, offset);
+		frame->dx = (unsigned)(location >> 16);
+		return dos_ok(frame, (unsigned)location);
+	}
+	if(function == 0x46) {	// force duplicate: master.lib's handle test always fails
+		return dos_error(frame);
+	}
+	// Write, duplicate, file date and time, lock, and the IOCTL subfunctions
+	// that take a handle fail on the member's handle.
+	if((function == 0x40) || (function == 0x45) || (function == 0x57) || (function == 0x5C) ||
+		((function == 0x44) && (0x14CFu & (((al & 31) < 16) ? (1u << (al & 31)) : 0)))) {
+		if(frame->bx == handle) {
+			return dos_error(frame);
+		}
 	}
 	return 0;
 }
 
+// --- Start and end ------------------------------------------------------------
+
 extern "C" void TH04_PASCAL pfend(void)
 {
-	// Unhook before releasing directory/buffer state that the callback reads.
-	if (archive_active) {
-		pf_hook_remove();
-		archive_active = 0;
+	if(!hooked) {
+		return;
 	}
-	close_member();
-	if (directory_records) {
-		hmem_free(directory_records);
-		directory_records = 0;
+	pf_hook_remove();
+	hooked = 0;
+	// master.lib frees the directory only when a member is still open.
+	if(pfint21_pf) {
+		pfclose(pfint21_pf);
+		hmem_free((void __seg *)pfint21_entries);
 	}
-	member_count = 0;
 }
 
-extern "C" void TH04_PASCAL pfstart(const unsigned char far *path)
+extern "C" void TH04_PASCAL pfstart(const unsigned char far *parfile)
 {
-	int handle;
-	unsigned bytes_read, directory_entries, directory_bytes, directory_key, byte_index;
-	unsigned char header[16];
-	unsigned char far *entries;
-	pfend();
-	pferrno = 0;
-	for (byte_index = 0; byte_index + 1 < sizeof(archive_path) && path[byte_index]; byte_index++) {
-		archive_path[byte_index] = path[byte_index];
+	if(!hooked) {
+		file_ropen((const char far *)parfile);
+		const unsigned header_seg = (unsigned)hmem_allocbyte(ARCHIVE_HEADER_BYTES);
+		file_read(MK_FP(header_seg, 0), ARCHIVE_HEADER_BYTES);
+		const unsigned far *header = (const unsigned far *)MK_FP(header_seg, 0);
+		const unsigned entries_size = header[0];
+		unsigned char key = header[3];
+		hmem_free((void __seg *)header_seg);
+
+		pfint21_entries = (unsigned)hmem_allocbyte(entries_size);
+		file_read(MK_FP(pfint21_entries, 0), entries_size);
+		file_close();
+
+		// Each byte's plain value is subtracted from the key; a size of 0
+		// runs 65536 times, as LOOP does.
+		unsigned char far *p = (unsigned char far *)MK_FP(pfint21_entries, 0);
+		unsigned count = entries_size;
+		do {
+			*p ^= key;
+			key -= *p;
+			p++;
+		} while(--count);
+
+		pfint21_pf = 0;
+		pfint21_handle = -1;
+		pf_hook_install();
+		hooked = 1;
 	}
-	archive_path[byte_index] = 0;
-	if (path[byte_index]) {
-		pferrno = 1;
-		return;
-	}
-	if (_dos_open(archive_path, 0, &handle)) {
-		pferrno = 2;
-		return;
-	}
-	if (_dos_read(handle, header, sizeof(header), &bytes_read) || bytes_read != sizeof(header)) {
-		pferrno = 3;
-		_dos_close(handle);
-		return;
-	}
-	directory_bytes = pf_read_le16(header);
-	directory_entries = pf_read_le16(header + 4);
-	directory_key = pf_read_le16(header + 6);
-	// The directory has one terminal record after the real member records.
-	if ((directory_entries > 1023) ||
-		(directory_bytes != (directory_entries + 1u) * PF_RECORD_BYTES) ||
-		(directory_key > 255)) {
-		pferrno = 3;
-		_dos_close(handle);
-		return;
-	}
-	pfkey = (unsigned char)directory_key;
-	directory_records = (unsigned char __seg *)hmem_allocbyte(directory_bytes);
-	if (!directory_records) {
-		pferrno = 8;
-		_dos_close(handle);
-		return;
-	}
-	if (_dos_read(handle, (void far *)directory_records, directory_bytes,
-		&bytes_read) || bytes_read != directory_bytes) {
-		pferrno = 3;
-		_dos_close(handle);
-		pfend();
-		return;
-	}
-	_dos_close(handle);
-	entries = (unsigned char far *)directory_records;
-	for (byte_index = 0; byte_index < directory_bytes; byte_index++) {
-		// Update the key with the decoded byte, wrapping modulo 256.
-		unsigned char value = entries[byte_index] ^ (unsigned char)directory_key;
-		entries[byte_index] = value;
-		directory_key = (unsigned char)(directory_key - value);
-	}
-	for (byte_index = directory_entries * PF_RECORD_BYTES;
-		byte_index < directory_bytes; byte_index++) {
-		if (entries[byte_index]) {
-			pferrno = 3;
-			pfend();
-			return;
-		}
-	}
-	member_count = directory_entries;
-	// The hook becomes active only after the complete directory is available.
-	archive_active = (unsigned)pf_hook_install();
+	unsigned i = 0;
+	do {
+		parfilename[i] = parfile[i];
+	} while(parfile[i++]);
 }
