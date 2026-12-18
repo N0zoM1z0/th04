@@ -38,8 +38,8 @@ TILES_INVALIDATE_AROUND procdesc pascal near center:dword
 GRCG_SETCOLOR procdesc pascal far mode:word, col:word
 
 GRCG_OFF_CLOBBERING macro reg:req
-	xor	al, al
 	mov	reg, 7Ch
+	mov	al, 0	; GC_OFF
 	out	reg, al
 endm
 

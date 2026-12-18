@@ -232,8 +232,8 @@ extern "C" void TH04_PASCAL super_put(int left, int top, int pattern_slot)
 	// High byte: row width in bytes of ONE plane. Low byte: height in rows.
 	unsigned bytes_per_row = packed_size >> 8;
 	unsigned height = packed_size & 255u;
-	// Preserve GRCG-off even for a fully clipped call. Dispatch the ordinary
-	// case before constructing the far-pointer arrays needed by clipping.
+	// The GRCG stays off: both paths write the planes directly. Sprites fully
+	// on the screen take the fast blitter.
 	outportb(0x7C, 0);
 	if (bytes_per_row && height && (bytes_per_row <= 32u) &&
 	    (left >= 0) && (top >= 0) &&
@@ -242,120 +242,38 @@ extern "C" void TH04_PASCAL super_put(int left, int top, int pattern_slot)
 		th04_sprite_unclipped(left, top, packed_size, super_patdata[pattern_slot]);
 		return;
 	}
-	unsigned plane_bytes = bytes_per_row * height;
+	// master.lib's SUPER_PUT does not clip. It computes the VRAM offset as
+	// y * 80 + (unsigned)x / 8 in 16 bits and adds 80 per row, so a sprite
+	// partly off the screen wraps into the next row at the right edge and
+	// writes the 768 bytes behind row 399. The GRCG maps an offset to its
+	// plane modulo 32 KiB. Keep that behaviour for sprites off the screen.
+	const unsigned plane_bytes = bytes_per_row * height;
 	const unsigned char far *pattern_planes =
 		(const unsigned char far *)MK_FP(super_patdata[pattern_slot], 0);
 	unsigned char far *vram_planes[4] = {
 		VRAM_PLANE_B, VRAM_PLANE_R, VRAM_PLANE_G, VRAM_PLANE_E
 	};
-	const unsigned char far *color_planes[4] = {
-		pattern_planes + plane_bytes, pattern_planes + (plane_bytes * 2u),
-		pattern_planes + (plane_bytes * 3u), pattern_planes + (plane_bytes * 4u)
-	};
-	// For ordinary screen coordinates, clearing the low three bits before
-	// signed division gives floor(left/8), including negative placements.
-	// Keep the original 16-bit expression order at extreme integer bounds.
 	const unsigned pixel_shift = (unsigned)left & 7u;
-	const int first_dst_byte = (left - (int)pixel_shift) / 8;
-	// Unaligned placement adds one carry byte. span_first/span_end form a
-	// half-open interval of destination-span indices, not screen X pixels.
-	const int destination_byte_count = (int)bytes_per_row + (pixel_shift != 0u);
-	int span_first = (first_dst_byte < 0) ? -first_dst_byte : 0;
-	int span_end = 80 - first_dst_byte;
-	if (span_end > destination_byte_count) {
-		span_end = destination_byte_count;
-	}
-	if (span_first >= span_end) {
-		return;
-	}
-	unsigned row_first = 0;
-	unsigned row_end = height;
-	// Clip source rows before drawing. Visible rows map to screen 0..399;
-	// VRAM uses an 80-byte stride regardless of this sprite's own row width.
-	if (top < 0) {
-		if (top <= -(int)height) {
-			return;
-		}
-		row_first = (unsigned)-top;
-	} else if (top > (400 - (int)height)) {
-		if (top >= 400) {
-			return;
-		}
-		row_end = (unsigned)(400 - top);
-	}
-	for (unsigned sprite_row = row_first; sprite_row < row_end; sprite_row++) {
-		const unsigned screen_row = (unsigned)(top + (int)sprite_row);
-		const unsigned source_row_offset = sprite_row * bytes_per_row;
-		const unsigned destination_row_offset = screen_row * 80u;
-		if (!pixel_shift) {
-			// Aligned masks use one source byte per destination. Empty bytes
-			// leave VRAM alone; opaque bytes overwrite without a VRAM read.
-			for (unsigned span_byte = (unsigned)span_first;
-				span_byte < (unsigned)span_end; span_byte++) {
-				const int dst_byte = first_dst_byte + (int)span_byte;
-				const unsigned source_offset = source_row_offset + span_byte;
-				const unsigned char mask = pattern_planes[source_offset];
-				if (!mask) {
-					continue;
-				}
-				const unsigned destination_offset = destination_row_offset + (unsigned)dst_byte;
-				if (mask == 0xFFu) {
-					for (unsigned plane = 0; plane < 4u; plane++) {
-						vram_planes[plane][destination_offset] = color_planes[plane][source_offset];
-					}
-				} else {
-					for (unsigned plane = 0; plane < 4u; plane++) {
-						unsigned char far *destination_byte = vram_planes[plane] + destination_offset;
-						*destination_byte = (unsigned char)(
-							(*destination_byte & (unsigned char)~mask) |
-							(color_planes[plane][source_offset] & mask)
-						);
-					}
-				}
-			}
-		} else {
-			// A destination byte combines the current byte shifted right and
-			// the preceding byte carried left. The final span byte can be one
-			// past the source row; the guarded reads contribute only its carry.
-			for (unsigned span_byte = (unsigned)span_first;
-				span_byte < (unsigned)span_end; span_byte++) {
-				const int dst_byte = first_dst_byte + (int)span_byte;
-				const unsigned source_offset = source_row_offset + span_byte;
-				const unsigned char mask = (unsigned char)(
-					((span_byte < bytes_per_row) ?
-						(pattern_planes[source_offset] >> pixel_shift) : 0u) |
-					((span_byte > 0u) ?
-						((unsigned)pattern_planes[source_offset - 1u] << (8u - pixel_shift)) : 0u)
-				);
-				if (!mask) {
-					continue;
-				}
-				const unsigned destination_offset = destination_row_offset + (unsigned)dst_byte;
-				if (mask == 0xFFu) {
-					for (unsigned plane = 0; plane < 4u; plane++) {
-						const unsigned char color_bits = (unsigned char)(
-							((span_byte < bytes_per_row) ?
-								(color_planes[plane][source_offset] >> pixel_shift) : 0u) |
-							((span_byte > 0u) ?
-								((unsigned)color_planes[plane][source_offset - 1u] <<
-									(8u - pixel_shift)) : 0u)
-						);
-						vram_planes[plane][destination_offset] = color_bits;
-					}
-				} else {
-					for (unsigned plane = 0; plane < 4u; plane++) {
-						unsigned char far *destination_byte = vram_planes[plane] + destination_offset;
-						const unsigned char color_bits = (unsigned char)(
-							((span_byte < bytes_per_row) ?
-								(color_planes[plane][source_offset] >> pixel_shift) : 0u) |
-							((span_byte > 0u) ?
-								((unsigned)color_planes[plane][source_offset - 1u] <<
-									(8u - pixel_shift)) : 0u)
-						);
-						*destination_byte = (unsigned char)(
-							(*destination_byte & (unsigned char)~mask) | (color_bits & mask)
-						);
-					}
+	unsigned row_offset = ((unsigned)top * 80u) + ((unsigned)left >> 3);
+	for (unsigned sprite_row = 0; sprite_row < height; sprite_row++, row_offset += 80u) {
+		const unsigned source_row = sprite_row * bytes_per_row;
+		unsigned char mask_carry = 0;
+		unsigned char color_carry[4] = { 0, 0, 0, 0 };
+		// One destination byte more than the row holds takes the carry.
+		for (unsigned span_byte = 0; span_byte <= bytes_per_row; span_byte++) {
+			const bool inside = (span_byte < bytes_per_row);
+			const unsigned char mask_source = inside ? pattern_planes[source_row + span_byte] : 0;
+			const unsigned char mask = (unsigned char)((mask_source >> pixel_shift) | mask_carry);
+			mask_carry = pixel_shift ? (unsigned char)(mask_source << (8u - pixel_shift)) : 0;
+			const unsigned destination_offset = (row_offset + span_byte) & 0x7FFFu;
+			for (unsigned plane = 0; plane < 4u; plane++) {
+				const unsigned char color_source = inside
+					? pattern_planes[((plane + 1u) * plane_bytes) + source_row + span_byte] : 0;
+				const unsigned char color_bits = (unsigned char)((color_source >> pixel_shift) | color_carry[plane]);
+				color_carry[plane] = pixel_shift ? (unsigned char)(color_source << (8u - pixel_shift)) : 0;
+				if (mask) {
+					unsigned char far *destination_byte = vram_planes[plane] + destination_offset;
+					*destination_byte = (unsigned char)((*destination_byte & (unsigned char)~mask) | (color_bits & mask));
 				}
 			}
 		}

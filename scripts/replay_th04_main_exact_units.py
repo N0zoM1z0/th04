@@ -316,6 +316,39 @@ def resolve_rec98_forwarders(
     return resolved, sorted(set(used))
 
 
+def rewrite_named_constants_for_scaffold(
+    source: bytes, mappings: object, repo_root: Path
+) -> tuple[bytes, list[dict[str, object]]]:
+    """Replace declared named constants by the scaffold's literal for matching.
+
+    Each mapping names the product header whose `#define NAME VALUE` line
+    must exist, so a fragment can only differ from the pinned scaffold by a
+    constant with exactly that value.
+    """
+
+    if mappings is None:
+        return source, []
+    if not isinstance(mappings, list) or not mappings:
+        raise RuntimeError("scaffold_constant_mappings must be a nonempty list")
+    used: list[dict[str, object]] = []
+    for mapping in mappings:
+        name, value, header = (mapping.get(key) if isinstance(mapping, dict) else None
+                               for key in ("local", "scaffold", "header"))
+        if (not isinstance(name, str) or not re.fullmatch(r"[A-Z_][A-Z0-9_]*", name)
+                or not isinstance(value, str) or not value or not isinstance(header, str)
+                or not header.startswith("src/")):
+            raise RuntimeError(f"invalid scaffold constant mapping: {mapping!r}")
+        definition = re.compile(rb"^#define\s+" + name.encode() + rb"\s+" + re.escape(value.encode()) + rb"\s*$",
+                                re.MULTILINE)
+        if len(definition.findall((repo_root / header).read_bytes())) != 1:
+            raise RuntimeError(f"{header} does not define {name} as {value}")
+        source, count = re.subn(rb"\b" + name.encode() + rb"\b", value.encode(), source)
+        if not count:
+            raise RuntimeError(f"scaffold constant {name} is not used in the fragment")
+        used.append({"local": name, "scaffold": value, "header": header, "count": count})
+    return source, used
+
+
 def rewrite_local_includes_for_scaffold(
     source: bytes, mappings: object
 ) -> tuple[bytes, list[dict[str, object]]]:
@@ -435,6 +468,10 @@ def overlay_sources(
                 scaffold_fragment, include_mappings = rewrite_local_includes_for_scaffold(
                     scaffold_fragment, entry.get("scaffold_include_mappings")
                 )
+                scaffold_fragment, constant_mappings = rewrite_named_constants_for_scaffold(
+                    scaffold_fragment, entry.get("scaffold_constant_mappings"), repo_root
+                )
+                include_mappings = [*include_mappings, *constant_mappings]
             original = destination.read_bytes()
             if original.count(scaffold_fragment) != 1:
                 raise RuntimeError(f"{entry['id']}: maintained fragment must occur exactly once in {entry['patch_path']}")

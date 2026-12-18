@@ -9,7 +9,10 @@ product's initialized data must also occur in the original. The product's
 replacements for master.lib functions do not match by design; restrict the
 report with `--source src/main` or similar.
 
-This found the ending picture position, the Extra rank row and the OP sound
+For each function found, every fixed-up field must also name the same
+symbol in the original: data references are compared with the recovered
+DGROUP address and near or far code references with the function's original
+address. This found the ending picture position, the Extra rank row and the OP sound
 setup text. Differences are leads to check against the original, not errors.
 """
 from __future__ import annotations
@@ -28,8 +31,9 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "scripts/probes")]
 from capstone import CS_ARCH_X86, CS_MODE_16, Cs  # noqa: E402
 from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_OP_REG  # noqa: E402
 
-from capture_th04_pi_route import load_product  # noqa: E402
+from capture_th04_pi_route import load_product, original_symbols  # noqa: E402
 from audit_th04_dos_pi import TLINK  # noqa: E402
+from lib.link_model import word  # noqa: E402
 from lib.omf_link import read_library  # noqa: E402
 from lib.pc98 import parse_mz  # noqa: E402
 from replay_diet145f import check_toolchain  # noqa: E402
@@ -90,6 +94,45 @@ def locate(body: bytes, masked: set[int], image: bytes) -> int | None:
     return None
 
 
+def check_references(model, key, begin: int, end: int, at: int, image: bytes, data: dict, code: dict,
+                     out: dict) -> None:
+    """Each fixed-up field must name the same symbol in the original."""
+    module, row = model.modules[key[0]], model.place[key]
+    for fixup in module.fixups:
+        if fixup.segment != key[1] or not begin <= fixup.offset < end:
+            continue
+        target = model.resolve(key[0], fixup)
+        if not target.symbol or not target.key:
+            out["unknown"] += 1
+            continue
+        addend = target.address - target.base
+        site = at + fixup.offset - begin
+        kind = model.place[target.key].kind
+        expected = actual = None
+        near = True
+        if kind in ("DATA", "BSS") and fixup.location in (1, 5) and not fixup.self_relative:
+            if target.symbol in data:
+                expected, actual = (data[target.symbol] + addend) & 0xFFFF, word(image, site)
+        elif kind == "CODE" and target.symbol in code:
+            expected = code[target.symbol] + addend
+            if fixup.self_relative:
+                actual = site + 2 + word(image, site) - (0x10000 if word(image, site) >= 0x8000 else 0)
+            elif fixup.location == 3 and image[site - 1] in (0x9A, 0xEA):
+                actual, near = word(image, site + 2) * 16 + word(image, site), False
+            elif fixup.location == 3 and image[site - 1:site + 2] in (b"\x90\x0e\xe8", b"\x90\x90\xe9"):
+                actual = site + 4 + word(image, site + 2) - (0x10000 if word(image, site + 2) >= 0x8000 else 0)
+        if kind == "CODE" and near and expected is not None and actual is not None:
+            # A near transfer wraps within its 64 KiB code segment.
+            actual = expected if (actual - expected) % 0x10000 == 0 else actual
+        if expected is None or actual is None:
+            out["unknown"] += 1
+        elif expected == actual:
+            out["same"] += 1
+        else:
+            out["different"].append(f"{module.name}:{row.name}+{fixup.offset:04X} {target.symbol}{addend:+d}: "
+                                    f"original {actual:X}, expected {expected:X}")
+
+
 def compare(artifact: str, build: Path, sources: tuple[str, ...]) -> dict:
     libraries = {}
     for name in ("CL", "MATHL", "EMU"):
@@ -97,7 +140,9 @@ def compare(artifact: str, build: Path, sources: tuple[str, ...]) -> dict:
     model, built, _ = load_product(build, artifact, libraries)
     with tempfile.TemporaryDirectory(dir=ROOT / ".analysis") as work:
         image = original_image(artifact, Path(work))
-    result = {"matched": 0, "unmatched": [], "texts_not_in_original": []}
+    original_data, original_code, _ = original_symbols(model, built, image)
+    result = {"matched": 0, "unmatched": [], "texts_not_in_original": [],
+              "references": {"same": 0, "different": [], "unknown": 0}}
     for key, row in model.place.items():
         module = model.modules[key[0]]
         if key[0] >= model.product or not row.size or not module.name.replace("\\", "/").startswith(sources):
@@ -118,8 +163,11 @@ def compare(artifact: str, build: Path, sources: tuple[str, ...]) -> dict:
                 continue
             body = built[row.start + begin:row.start + end]
             pattern = b"".join(b"." if at in masked else re.escape(body[at:at + 1]) for at in range(len(body)))
-            if re.search(pattern, image, re.S):
+            found = [match.start() for match in re.finditer(b"(?=" + pattern + b")", image, re.S)]
+            if len(found) == 1:
                 result["matched"] += 1
+                check_references(model, key, begin, end, found[0], image, original_data, original_code,
+                                 result["references"])
                 continue
             name = next((symbol for offset, symbol in model.symbols[key] if offset == begin), f"+{begin:04X}")
             entry = {"module": module.name, "function": name, "size": len(body), "values": [], "changed_blocks": 0}
@@ -154,6 +202,11 @@ def main() -> int:
     for artifact, result in report.items():
         print(f"{artifact}: {result['matched']} functions found, {len(result['unmatched'])} not found, "
               f"{len(result['texts_not_in_original'])} texts not in the original")
+        references = result["references"]
+        print(f"  references of found functions: {references['same']} name the same original symbol, "
+              f"{len(references['different'])} differ, {references['unknown']} not checkable")
+        for line in references["different"][:20]:
+            print(f"  reference {line}")
         for entry in result["unmatched"]:
             if entry["values"]:
                 print(f"  {entry['module']} {entry['function']}: " + "; ".join(entry["values"][:4]))

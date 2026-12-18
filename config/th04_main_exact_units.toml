@@ -1512,6 +1512,9 @@ scaffold_include_mappings = [
   { local = "src/main/sprites/main_pat.hpp", occurrence = 2, scaffold = ["th04/sprites/main_pat.h"] },
   { local = "src/main/math/overlap.hpp", scaffold = ["th01/math/overlap.hpp"] },
 ]
+scaffold_constant_mappings = [
+  { local = "BULLET_ANGLE_HALF_TURN", scaffold = "0x80", header = "src/main/bullet/types.hpp" },
+]
 map_module = "th04/bullet_u.cpp"
 map_mode = "contains"
 object_path = "obj/th04/bullet_u.obj"
@@ -4913,9 +4916,9 @@ text = "public _end_extra_binary\r\n_end_extra_binary label byte\r\n"
 [[units]]
 id = "th04-main-end-family-v99"
 default_enabled = true
-# endmain.cpp consumes _maine_binary, whose public is published by the
-# game-over/GameExecl assembler transform below; keep that owner in focused
-# replay closure instead of relying on the default aggregate.
+# endmain.cpp consumes the three ending strings published above. It keeps the
+# GameExecl owner in focused replay closure instead of relying on the default
+# aggregate.
 requires_units = ["th04-main-gengetsu-update-v98", "th04-main-gameexecl-v169"]
 repo_source = "src/main/end/ending.cpp"
 overlay_path = "th04/endmain.cpp"

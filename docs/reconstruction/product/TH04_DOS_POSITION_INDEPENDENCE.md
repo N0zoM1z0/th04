@@ -11,9 +11,10 @@ their code and data move. They also pass ReC98's source criterion
 The checks run on a cold build of the product sources with the pinned
 Borland toolchain. The relinked programs were played through every stage,
 the Extra Stage, the endings and score registration. They match the unmoved
-build frame for frame, and the original game's state and save files
-throughout. Comparing with the original also found eight reconstruction
-errors, now fixed; they are listed [below](#reconstruction-errors-found).
+build frame for frame. Against the original game, state, save files and
+every MAIN screen are identical; only the verdict's slowdown figures differ.
+Comparing with the original also found twelve reconstruction errors, now
+fixed; they are listed [below](#reconstruction-errors-found).
 
 ## References follow their symbols
 
@@ -26,9 +27,9 @@ moved one. It does not compare one linked image with another.
 
 | Program | References | Near/far transfers | Far pointers | MZ relocations |
 | --- | ---: | ---: | ---: | ---: |
-| MAIN | 12,815 | 1,502 | 1,105 | 1,183 |
-| OP | 3,174 | 463 | 769 | 819 |
-| MAINE | 2,836 | 350 | 614 | 664 |
+| MAIN | 12,806 | 1,502 | 1,104 | 1,182 |
+| OP | 3,165 | 463 | 768 | 818 |
+| MAINE | 2,827 | 350 | 613 | 663 |
 
 The rest are 16-bit offsets: global data, jump tables, interrupt handlers,
 patched-in code addresses, and the 40 near function pointers in
@@ -123,9 +124,9 @@ modules whose offset changed and those with a new neighbour.
 
 | Layout | MAIN CODE / DATA / BSS | OP | MAINE |
 | --- | --- | --- | --- |
-| shift 16/32/48 | 288/65/56, neighbours 63/1/0 | 142/50/22, 24/1/0 | 115/34/18, 23/1/0 |
-| interleave 3/7/11 | 287/65/56, neighbours 288/66/56 | 137/50/22, all | 115/34/18, all |
-| reverse | 253/65/56, neighbours 259/66/56 | 142/50/22, 121/51/22 | 104/34/18, 98/35/18 |
+| shift 16/32/48 | 288/66/56, neighbours 63/1/0 | 142/50/22, 24/1/0 | 115/34/18, 23/1/0 |
+| interleave 3/7/11 | 287/66/56, neighbours 288/67/56 | 138/50/22, all | 115/34/18, all |
+| reverse | 253/66/56, neighbours 259/67/56 | 142/50/22, 121/51/22 | 104/34/18, 98/35/18 |
 
 The earlier audit used only the `shift` layout. It moves code and data but
 keeps almost every module next to the same neighbour, so it could not detect
@@ -163,9 +164,9 @@ with every fixed-up field masked, against the original images.
 
 | Route | MAIN frames | MAINE samples | Moved layouts against the build | Original against the build |
 | --- | ---: | ---: | --- | --- |
-| Reimu A, Normal, Stages 1 to 6, Good Ending, registration | 84,893 | 2,170 | identical | identical state and save files; screen identical to frame 83,376 |
-| Marisa A, Lunatic, Stages 1 to 6, ending, registration | 104,942 | 1,882 | identical | identical state and save files; screen identical to frame 100,688 |
-| Marisa B, Extra Stage, Extra ending, registration | 43,348 | 170 | identical | identical except the slowdown line of the verdict |
+| Reimu A, Normal, Stages 1 to 6, Good Ending, registration | 84,893 | 2,170 | identical | identical except 8 verdict samples |
+| Marisa A, Lunatic, Stages 1 to 6, ending, registration | 104,942 | 1,882 | identical | identical except 8 verdict samples |
+| Marisa B, Extra Stage, Extra ending, registration | 43,348 | 170 | identical | identical except 16 verdict samples |
 | Good Ending from MAINE, staff roll, verdict, registration | | 2,170 | identical | identical |
 | Normal route with the moved ZUN.COM | 84,893 | 2,170 | identical, including the DOS screen after GAME.BAT removes the residents | |
 
@@ -173,14 +174,22 @@ with every fixed-up field masked, against the original images.
 the final `GENSOU.SCR` and `MIKO.CFG`. The moved layouts are `interleave`
 3/7/11 and `reverse`, which change the neighbour of every product module.
 
-In the two full games the screens part about 1,500 frames before the end of
-Stage 6. Score popups and sparks then sit outside the playfield at x = 592.
-As they rise, the original leaves bytes from them on the right edge of the
-screen and in the rows behind row 399; the build does not. The state of
-every object stays identical, and the popup, spark and tile invalidation code
-matches the original instruction for instruction, so the source of the
-difference is still open. The verdict's slowdown rate counts frames that took
-longer than one VSync, so it depends on emulated speed.
+The verdict samples that differ show the slowdown rate and its total. They
+count MAIN frames that took longer than one VSync in emulated time, and the
+product's library code does not take the original's cycles. The difference
+repeats exactly in a second run; a dump of the screen shows only those
+figures and one line still being drawn.
+
+An earlier build drew different screens near the end of Stage 6, when score
+popups and sparks sit outside the playfield at x = 592. An instruction trace
+of the VRAM writes found the original's master.lib `SUPER_PUT` at MAIN
+`0000:2F54`, which OP and MAINE also contain. It does not clip: it computes
+`y * 80 + x / 8` in 16 bits and adds 80 per row, so a sprite past the right
+edge continues at the left edge of the next row, and one below row 399 writes
+into the 768 bytes behind the screen. The product's `super_put` clipped such
+sprites. It now addresses VRAM the same way, and a CPU test with GRCG
+emulation gives the original's output for 400 random positions and sizes,
+including off-screen ones.
 
 Behind row 399 the moved layouts differ in MAINE only: the staff roll's
 `BGIMAGE_PUT_RECT_16` read above copies a heap block header there, and that
@@ -208,15 +217,42 @@ the maintained source. Each was confirmed against the original executable.
 | MAINE | Ending pictures were drawn at x = 0 instead of 160. | `CUTSCENE_PIC_LEFT = 160` |
 | OP | The six sound setup choices were stored double-encoded and showed garbage. | Original Shift-JIS bytes |
 | OP, MAINE | Unused EMS code with an inconsistent CS frame was linked. | MAIN only, as in the original |
+| MAIN, OP, MAINE | `super_put` clipped sprites off the screen; the original's does not. | Original addressing |
+| MAIN | `CDG_PUT_PLANE_ROLL_8` computed the slot address with `MUL` instead of ReC98's `cdg_slot_offset` (`SHL 4`, `ADD`), which also removed an alignment byte. | Macro expansion |
+| MAIN | The tile-mask code's GRCG-off sequence was reordered and used `XOR AL, AL`. | ReC98's `GRCG_SETMODE_CLOBBERING` order |
+| MAIN | The three ending functions shared the game-over `'maine'` string; the original has one for each. | Three strings |
 
 `scripts/compare_th04_original_code.py` searches each game function in the
 original with fixed-up fields masked and compares the immediates of the
-functions it does not find. After these fixes the values it still reports
+functions it does not find. For each function it finds, every fixed-up field
+must also name the same symbol in the original: data references are compared
+with the recovered DGROUP address, near and far code references with the
+callee's original address. All 8,828 checkable references in MAIN, 301 in OP
+and 246 in MAINE do. After these fixes the values it still reports
 are product interfaces: PI images passed by slot number instead of a header
 pointer, the product's BGM and sound code, and the faster path in the tiny
 sprite blitter, whose output equals the original's in a CPU test. It also
 checks that every text in initialized data occurs in the original; only two
 gaiji byte rows do not decode as text there.
+
+The cold replay of all 275 MAIN exact units now passes with raw bytes, MAP
+extents and relocations
+(`python3 scripts/replay_th04_main_exact_units.py --run-id pi-full-replay2`).
+It had not passed since commit `0b398a0`, which made several sources
+self-contained for the native link. Besides the slot offset and GRCG-off
+errors above, three replay inputs needed repair:
+
+- `circle_core.asm` gave `word_25105/07/09` private BSS, which the ReC98
+  scaffold already declares inside its main BSS block. Every later DGROUP
+  address moved by 6 bytes. The private storage is now used only for the
+  native product (`TH04_LARGE_PRODUCT`).
+- `pointnum/lifecycle.asm` declared TH04's point-number structure itself.
+  ReC98 includes that body from TH05 too, whose structure differs, so the
+  scaffold build failed in TH05. The declarations stay in its context file.
+- `bullet/update_prefix.inl` names the half-turn angle
+  `BULLET_ANGLE_HALF_TURN`. A fragment entry may now map a named constant to
+  the scaffold's literal; the replay checks the product header's definition
+  first.
 
 ## Replay
 
@@ -240,13 +276,17 @@ python3 scripts/probes/capture_th04_pi_route.py --build-dir .analysis/build/pi-i
   --output-dir .analysis/runtime/candidates/normal-interleave-3
 python3 scripts/probes/compare_th04_pi_route.py .analysis/runtime/candidates/normal-original \
   .analysis/runtime/candidates/normal-interleave-3
+python3 scripts/probes/capture_th04_dos_demos.py --build-dir .analysis/build/pi-interleave-3 \
+  --map .analysis/build/pi-interleave-3/main/source/obj/main-native.map \
+  --emulator-receipt .analysis/runtime/emulators/demo-observer/receipt.json \
+  --font-bmp FREECG98.BMP --demos 4 --output-dir .analysis/runtime/candidates/demo-interleave-3
 python3 scripts/compare_th04_original_code.py --build-dir .analysis/build/pi-base
 ```
 
 Routes take `--ending good|bad|extra|score` to start in MAINE and
 `--stage 6 --rank 4` for the Extra Stage. `--dump m123,e45` writes the
 complete VRAM and DGROUP at a MAIN frame or MAINE input sample. The DOSBox-X archive is
-the one pinned in `build_th04_cpu_fault_emulator.py`. The demo observer and
-`capture_th04_dos_demos.py` are unchanged. Run Wine and DOSBox-X headless:
-`build.py` and the audit clear `DISPLAY`, and DOSBox-X uses the dummy SDL
-video driver.
+the one pinned in `build_th04_cpu_fault_emulator.py`; the original demos are
+captured with `--original --build-dir .analysis/build/pi-base`. Run Wine and
+DOSBox-X headless: `build.py` and the audit clear `DISPLAY`, and DOSBox-X uses
+the dummy SDL video driver.

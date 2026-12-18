@@ -24,8 +24,8 @@ Point struc
 Point ends
 
 GRCG_OFF_CLOBBERING macro reg:req
-	xor	al, al
 	mov	reg, 7Ch
+	mov	al, 0	; GC_OFF
 	out	reg, al
 endm
 

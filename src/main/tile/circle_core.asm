@@ -49,12 +49,21 @@ extrn _byte_25104:byte
 extrn @egc_start_copy_noframe$qv:near
 extrn EGC_OFF:far
 
+; In the original these words follow byte_25104 inside the main BSS block.
+; The ReC98 scaffold still declares them there; the native product, which has
+; no such block, keeps them here.
+ifdef TH04_LARGE_PRODUCT
 _BSS segment word public 'BSS' use16
 word_25105 dw ?
 word_25107 dw ?
 word_25109 dw ?
 _BSS ends
 DGROUP group _BSS
+else
+extrn word_25105:word
+extrn word_25107:word
+extrn word_25109:word
+endif
 
 TILES_MEMORY_X = 512 / TILE_W
 
