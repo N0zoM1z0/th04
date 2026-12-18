@@ -8,7 +8,9 @@
 #include "src/shared/runtime/api.hpp"
 #include "src/shared/sound/api.hpp"
 
-enum { TRACK_COUNT = 22, POLYGON_COUNT = 16, POLYGONS_RENDERED = 16 };
+enum { TRACK_COUNT = 22 };
+static const unsigned int POLYGON_COUNT = 16;
+static const unsigned int POLYGONS_RENDERED = POLYGON_COUNT;
 enum { COL_TRACKLIST_SELECTED = 3, COL_TRACKLIST = 5 };
 static const char BGM_MENU_MAIN_FN[] = "op";
 
@@ -50,16 +52,21 @@ inline int polygon_vertex_count(int index) { return index / 4 + 3; }
 inline void music_input_sense() { input_reset_sense(); }
 
 #pragma codeseg OP_NATIVE_TEXT OP_NATIVE_01
-static void near init_polygon(int i, int center_y, int speed_x) {
-    center[i].x = irand() % RES_X;
-    center[i].y.v = center_y;
-    velocity[i].x = speed_x ? speed_x : 1;
-    velocity[i].y.v = to_sp(2.0f) + ((irand() & 3) << 4);
-    angle[i] = irand();
-    angle_speed[i] = 4 - (irand() & 7);
-    if(angle_speed[i] == 0) angle_speed[i] = 4;
+// ZUN's macro, expanded at both call sites as in the original.
+#define polygon_init(i, center_y, velocity_x) { \
+	center[i].x = (irand() % RES_X); \
+	center[i].y.v = center_y; \
+	velocity[i].x = velocity_x; \
+	if(velocity[i].x == 0) { \
+		velocity[i].x = 1; \
+	} \
+	velocity[i].y.v = (to_sp(2.0f) + ((irand() & 3) << 4)); \
+	angle[i] = irand(); \
+	angle_speed[i] = (0x04 - (irand() & 0x07)); \
+	if(angle_speed[i] == 0x00) { \
+		angle_speed[i] = 0x04; \
+	} \
 }
-#define polygon_init(i, y, speed_x) init_polygon(i, y, speed_x)
 
 #include "src/op/music/polygons_update_and_render.inl"
 #pragma codeseg

@@ -147,6 +147,12 @@ The cold replay of all 275 MAIN exact units passes again
 (`ev-th04-main-exact-replay-full-pi`). It had failed since commit `0b398a0`;
 the repairs are listed in the PI note.
 
+Every game function that the code comparison did not find in the original
+has been reviewed ([review](reconstruction/product/TH04_ORIGINAL_CODE_REVIEW.md)).
+Eleven source errors in MAIN, OP and MAINE are fixed. Open: the Mugetsu
+MAIN_033 unit needs the PC-98 IDE compiler in the native build, and four
+functions wait on a policy decision about ReC98's inline-machine-code forms.
+
 Source and Git history replace old source capsules. Historical programs,
 captures, cleanup journals and their recovery aliases are disposable; use
 fresh output for the next comparison. Keep original inputs, active tools,

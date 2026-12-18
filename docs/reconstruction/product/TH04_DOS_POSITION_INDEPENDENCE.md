@@ -28,8 +28,8 @@ moved one. It does not compare one linked image with another.
 | Program | References | Near/far transfers | Far pointers | MZ relocations |
 | --- | ---: | ---: | ---: | ---: |
 | MAIN | 12,806 | 1,502 | 1,104 | 1,182 |
-| OP | 3,165 | 463 | 768 | 818 |
-| MAINE | 2,827 | 350 | 613 | 663 |
+| OP | 3,212 | 485 | 769 | 819 |
+| MAINE | 2,826 | 350 | 612 | 662 |
 
 The rest are 16-bit offsets: global data, jump tables, interrupt handlers,
 patched-in code addresses, and the 40 near function pointers in
@@ -125,7 +125,7 @@ modules whose offset changed and those with a new neighbour.
 | Layout | MAIN CODE / DATA / BSS | OP | MAINE |
 | --- | --- | --- | --- |
 | shift 16/32/48 | 288/66/56, neighbours 63/1/0 | 142/50/22, 24/1/0 | 115/34/18, 23/1/0 |
-| interleave 3/7/11 | 287/66/56, neighbours 288/67/56 | 138/50/22, all | 115/34/18, all |
+| interleave 3/7/11 | 287/66/56, neighbours 288/67/56 | 137/50/22, all | 115/34/18, all |
 | reverse | 253/66/56, neighbours 259/67/56 | 142/50/22, 121/51/22 | 104/34/18, 98/35/18 |
 
 The earlier audit used only the `shift` layout. It moves code and data but
@@ -227,9 +227,10 @@ original with fixed-up fields masked and compares the immediates of the
 functions it does not find. For each function it finds, every fixed-up field
 must also name the same symbol in the original: data references are compared
 with the recovered DGROUP address, near and far code references with the
-callee's original address. All 8,828 checkable references in MAIN, 301 in OP
-and 246 in MAINE do. After these fixes the values it still reports
-are product interfaces: PI images passed by slot number instead of a header
+callee's original address. All 8,977 checkable references in MAIN, 426 in OP
+and 288 in MAINE do. The functions it does not find are reviewed in
+[a separate note](TH04_ORIGINAL_CODE_REVIEW.md). After these fixes the values
+it still reports are product interfaces: PI images passed by slot number instead of a header
 pointer, the product's BGM and sound code, and the faster path in the tiny
 sprite blitter, whose output equals the original's in a CPU test. It also
 checks that every text in initialized data occurs in the original; only two

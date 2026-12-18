@@ -6,6 +6,7 @@
 #include "src/shared/formats/pi.hpp"
 #include "src/op/formats/cdg_put_nocolors.hpp"
 #include "src/shared/hardware/graphics.hpp"
+#include "src/shared/hardware/grcg.hpp"
 #include "src/shared/hardware/input.hpp"
 #include "src/shared/hardware/putsa.hpp"
 #include "src/shared/sound/api.hpp"
@@ -101,9 +102,26 @@ inline screen_y_t option_choice_top(option_choice_t sel) {
     initialized = true; \
     allowed = false; \
 }
-#define ring_inc_range(v, lo, hi) { if(++(v) > (hi)) (v) = (lo); }
-#define ring_inc_ge_range(v, lo, hi) ring_inc_range(v, lo, hi)
-#define ring_dec_range(v, lo, hi) { if((v) == (lo)) (v) = (hi) + 1; --(v); }
+// ZUN's ring macros. Each spelling affects TC4J's code: the increment is a
+// separate statement, and the _ge_ variant compares with (max + 1).
+#define ring_inc_range(val, ring_min, ring_max) { \
+	(val)++; \
+	if((val) > (ring_max)) { \
+		(val) = (ring_min); \
+	} \
+}
+#define ring_inc_ge_range(val, ring_min, ring_max) { \
+	(val)++; \
+	if((val) >= ((ring_max) + 1)) { \
+		(val) = (ring_min); \
+	} \
+}
+#define ring_dec_range(val, ring_min, ring_max) { \
+	if(val == (ring_min)) { \
+		(val) = ((ring_max) + 1); \
+	} \
+	(val)--; \
+}
 
 inline void return_from_other_screen_to_main(bool& initialized, int sel) {
     graph_accesspage(1);

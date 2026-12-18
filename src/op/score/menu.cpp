@@ -1,5 +1,6 @@
 // OP SCORE_TEXT high-score registration/view menu.
 #include "src/shared/platform/types.hpp"
+#include "src/shared/rank.hpp"
 #include "src/shared/config/resident.hpp"
 #include "src/shared/formats/pi.hpp"
 #include "src/shared/hardware/frame_delay.hpp"
@@ -13,8 +14,6 @@ bool near hiscore_scoredat_load_both(void);
 void near rank_render(void);
 
 enum {
-    RANK_EASY = 0,
-    RANK_EXTRA = 4,
     INPUT_NONE = 0,
     INPUT_LEFT = 0x0004,
     INPUT_RIGHT = 0x0008,

@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include "src/shared/rank.hpp"
 
 #include "src/shared/platform/types.hpp"
 #include "src/shared/config/resident.hpp"
@@ -27,8 +28,6 @@ static char BINARY_OP[] = "op";
 #define MENU_BINARY BINARY_OP
 
 enum {
-    RANK_EASY = 0,
-    RANK_EXTRA = 4,
     ES_EXTRA = 0xFD,
     ES_BAD = 0xFE,
     ES_GOOD = 0xFF,

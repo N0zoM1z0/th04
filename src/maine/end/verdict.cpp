@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "src/shared/rank.hpp"
 
 #include "src/shared/platform/types.hpp"
 #include "src/shared/platform/pc98.hpp"
@@ -15,11 +16,6 @@
 
 enum {
     STAGE_EXTRA = 6,
-    RANK_EASY = 0,
-    RANK_NORMAL = 1,
-    RANK_HARD = 2,
-    RANK_LUNATIC = 3,
-    RANK_EXTRA = 4,
     ES_BAD = 0xFE,
     ES_GOOD = 0xFF,
 };

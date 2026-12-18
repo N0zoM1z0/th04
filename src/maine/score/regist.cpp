@@ -1,4 +1,5 @@
 #include "src/shared/platform/types.hpp"
+#include "src/shared/rank.hpp"
 #include "src/maine/score/scoredat.hpp"
 #include "src/maine/score/playchar.hpp"
 #include "src/shared/config/resident.hpp"
@@ -29,8 +30,6 @@ extern unsigned char gALPHABET[51];
 // alphabet. Keep this scope separate from the unrelated MAIN rank system.
 enum {
     STAGE_EXTRA = 6,
-    RANK_EASY = 0,
-    RANK_EXTRA = 4,
     SHOTTYPE_A = 0,
     ES_BAD = 0xFE,
     ES_GOOD = 0xFF,

@@ -12,7 +12,9 @@ report with `--source src/main` or similar.
 For each function found, every fixed-up field must also name the same
 symbol in the original: data references are compared with the recovered
 DGROUP address and near or far code references with the function's original
-address. This found the ending picture position, the Extra rank row and the OP sound
+address. A function that matches at several places, such as helpers that
+differ only in their data, is found where all its references fit. This
+found the ending picture position, the Extra rank row and the OP sound
 setup text. Differences are leads to check against the original, not errors.
 """
 from __future__ import annotations
@@ -164,6 +166,17 @@ def compare(artifact: str, build: Path, sources: tuple[str, ...]) -> dict:
             body = built[row.start + begin:row.start + end]
             pattern = b"".join(b"." if at in masked else re.escape(body[at:at + 1]) for at in range(len(body)))
             found = [match.start() for match in re.finditer(b"(?=" + pattern + b")", image, re.S)]
+            if len(found) > 1:
+                # Functions that differ only in their data references, such as
+                # the four *_free() helpers, match at several places. Keep the
+                # places whose references all name the expected symbols.
+                fitting = []
+                for at in found:
+                    trial = {"same": 0, "different": [], "unknown": 0}
+                    check_references(model, key, begin, end, at, image, original_data, original_code, trial)
+                    if trial["same"] and not trial["different"]:
+                        fitting.append(at)
+                found = fitting[:1] if fitting else found
             if len(found) == 1:
                 result["matched"] += 1
                 check_references(model, key, begin, end, found[0], image, original_data, original_code,
