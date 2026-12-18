@@ -27,7 +27,7 @@ moved one. It does not compare one linked image with another.
 
 | Program | References | Near/far transfers | Far pointers | MZ relocations |
 | --- | ---: | ---: | ---: | ---: |
-| MAIN | 12,806 | 1,502 | 1,104 | 1,182 |
+| MAIN | 12,807 | 1,502 | 1,104 | 1,182 |
 | OP | 3,212 | 485 | 769 | 819 |
 | MAINE | 2,826 | 350 | 612 | 662 |
 
@@ -125,7 +125,7 @@ modules whose offset changed and those with a new neighbour.
 | Layout | MAIN CODE / DATA / BSS | OP | MAINE |
 | --- | --- | --- | --- |
 | shift 16/32/48 | 288/66/56, neighbours 63/1/0 | 142/50/22, 24/1/0 | 115/34/18, 23/1/0 |
-| interleave 3/7/11 | 287/66/56, neighbours 288/67/56 | 137/50/22, all | 115/34/18, all |
+| interleave 3/7/11 | 288/66/56, neighbours 288/67/56 | 137/50/22, all | 115/34/18, all |
 | reverse | 253/66/56, neighbours 259/67/56 | 142/50/22, 121/51/22 | 104/34/18, 98/35/18 |
 
 The earlier audit used only the `shift` layout. It moves code and data but
@@ -227,8 +227,8 @@ original with fixed-up fields masked and compares the immediates of the
 functions it does not find. For each function it finds, every fixed-up field
 must also name the same symbol in the original: data references are compared
 with the recovered DGROUP address, near and far code references with the
-callee's original address. All 8,977 checkable references in MAIN, 426 in OP
-and 288 in MAINE do. The functions it does not find are reviewed in
+callee's original address. All 9,074 checkable references in MAIN, 426 in OP
+and 294 in MAINE do. The functions it does not find are reviewed in
 [a separate note](TH04_ORIGINAL_CODE_REVIEW.md). After these fixes the values
 it still reports are product interfaces: PI images passed by slot number instead of a header
 pointer, the product's BGM and sound code, and the faster path in the tiny
@@ -236,9 +236,10 @@ sprite blitter, whose output equals the original's in a CPU test. It also
 checks that every text in initialized data occurs in the original; only two
 gaiji byte rows do not decode as text there.
 
-The cold replay of all 275 MAIN exact units now passes with raw bytes, MAP
-extents and relocations
-(`python3 scripts/replay_th04_main_exact_units.py --run-id pi-full-replay2`).
+The cold replay of all MAIN exact units now passes with raw bytes, MAP
+extents and relocations (265 units since the checkerboard and carpet functions
+became whole-function owners;
+`python3 scripts/replay_th04_main_exact_units.py`).
 It had not passed since commit `0b398a0`, which made several sources
 self-contained for the native link. Besides the slot offset and GRCG-off
 errors above, three replay inputs needed repair:

@@ -1035,6 +1035,34 @@ EXTRA_ALIASES = {
 }
 
 
+# Translation units that are exact only with TC4J's PC-98 integrated compiler,
+# as the exact replay builds them (scripts/compile_tc4j_pc98_ide.py). The IDE
+# reads only 8.3 names, so the include closure is staged under short names.
+PC98_IDE_SOURCES = frozenset({"src/main/boss/mugetsu_main033.cpp"})
+
+
+def compile_cpp_pc98_ide(source: Path, alias: str, index: int, work: Path,
+                         output: Path) -> subprocess.CompletedProcess:
+    from lib.dos_short_tree import stage
+
+    stage_root = work / "ide" / f"{index:03d}"
+    if stage_root.exists():
+        shutil.rmtree(stage_root)
+    staged = stage(work / source.relative_to(ROOT), [work, work / "src/main/include"],
+                   work, stage_root)
+    obj_dir = work / "obj/cpp" / f"{index:03d}"
+    command = [sys.executable, str(ROOT / "scripts/compile_tc4j_pc98_ide.py"),
+               "--source-root", str(stage_root), "--source", staged.as_posix(),
+               "--output", "ide.obj", "--receipt", "ide.json", "--game", "4"]
+    log = output / f"compile-{index:03d}.log"
+    with log.open("wb") as stream:
+        result = subprocess.run(command, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
+                                check=False)
+    if result.returncode == 0:
+        shutil.copy2(stage_root / "ide.obj", obj_dir / f"{Path(alias).stem}.obj")
+    return result
+
+
 def compile_cpp(source: Path, alias: str, index: int, work: Path,
                 output: Path, env: dict[str, str]) -> dict[str, object]:
     relative = source.relative_to(ROOT).as_posix()
@@ -1047,10 +1075,13 @@ def compile_cpp(source: Path, alias: str, index: int, work: Path,
     obj_dir = work / "obj/cpp" / f"{index:03d}"
     obj_dir.mkdir(parents=True)
     alias_relative = compile_source.relative_to(work).as_posix()
-    command = ["wine", str(RUNNER), "-e", "-x", "tcc", *FLAGS,
-               f"-nobj/cpp/{index:03d}/", alias_relative]
     log = output / f"compile-{index:03d}.log"
-    result = run(command, work, env, log)
+    if relative in PC98_IDE_SOURCES:
+        result = compile_cpp_pc98_ide(source, alias, index, work, output)
+    else:
+        command = ["wine", str(RUNNER), "-e", "-x", "tcc", *FLAGS,
+                   f"-nobj/cpp/{index:03d}/", alias_relative]
+        result = run(command, work, env, log)
     objects = sorted(obj_dir.glob("*.obj"))
     omf = describe_omf(objects[0].read_bytes()) if len(objects) == 1 else None
     primary, has_code, groups = code_group(objects[0]) if omf else ("none", False, ())
@@ -1060,6 +1091,7 @@ def compile_cpp(source: Path, alias: str, index: int, work: Path,
         "source_sha256": sha256(copied),
         "compile_alias": alias,
         "compile_alias_sha256": sha256(compile_source),
+        "compiler": "pc98-ide" if relative in PC98_IDE_SOURCES else "tcc",
         "compile_exit": result.returncode,
         "log": log.relative_to(output).as_posix(),
         "objects": [item.relative_to(work).as_posix() for item in objects],
@@ -1298,6 +1330,9 @@ def main() -> int:
             raise RuntimeError("C++ cache toolchain/options differ")
         for record in prior["root_records"]:
             staged = work / record["source"]
+            wanted = "pc98-ide" if record["source"] in PC98_IDE_SOURCES else "tcc"
+            if record.get("compiler", "tcc") != wanted:
+                continue
             if (record["compile_exit"] != 0 or not record["omf_valid"]
                     or not staged.is_file() or sha256(staged) != record["source_sha256"]):
                 continue

@@ -143,15 +143,16 @@ screen, the CDG roll slot offset, the tile-mask GRCG-off order and the
 ending process-name strings.
 [PI evidence](reconstruction/product/TH04_DOS_POSITION_INDEPENDENCE.md).
 
-The cold replay of all 275 MAIN exact units passes again
+The cold replay of all MAIN exact units (265) passes again
 (`ev-th04-main-exact-replay-full-pi`). It had failed since commit `0b398a0`;
 the repairs are listed in the PI note.
 
 Every game function that the code comparison did not find in the original
 has been reviewed ([review](reconstruction/product/TH04_ORIGINAL_CODE_REVIEW.md)).
-Eleven source errors in MAIN, OP and MAINE are fixed. Open: the Mugetsu
-MAIN_033 unit needs the PC-98 IDE compiler in the native build, and four
-functions wait on a policy decision about ReC98's inline-machine-code forms.
+Eleven source errors in MAIN, OP and MAINE are fixed. Inline assembly in
+ReC98's form is accepted, which made the checkerboard and carpet functions
+exact as whole functions; the native build compiles the Mugetsu unit with the
+PC-98 IDE, as the replay does.
 
 Source and Git history replace old source capsules. Historical programs,
 captures, cleanup journals and their recovery aliases are disposable; use

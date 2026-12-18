@@ -19,13 +19,21 @@ inline vram_offset_t vram_offset_shift(screen_x_t x, screen_y_t y) {
 }
 
 #define egc_chunk(vo) (*reinterpret_cast<egc_temp_t far *>(VRAM_PLANE_B + (vo)))
+// ReC98's helper that sets the value before the port, as the original does.
+#define outport2(port, val) _asm { \
+	mov ax, val; \
+	mov dx, port; \
+	out dx, ax; \
+}
+
 // A macro, as in the original: the mask expression is evaluated only for
 // the last write.
 #define egc_setup_copy_masked(mask) { \
-    outport(EGC_READPLANEREG, 0x00FF); \
-    outport(EGC_MODE_ROP_REG, EGC_COMPAREREAD | EGC_WS_PATREG | EGC_RL_MEMREAD); \
-    outport(EGC_BITLENGTHREG, EGC_REGISTER_DOTS - 1); \
-    outport(EGC_MASKREG, mask); \
+	outport2(EGC_READPLANEREG, 0x00ff); \
+	/* EGC_COMPAREREAD | EGC_WS_PATREG | EGC_RL_MEMREAD */ \
+	outport2(EGC_MODE_ROP_REG, 0x3100); \
+	outport2(EGC_BITLENGTHREG, 0xF); \
+	outport(EGC_MASKREG, mask); \
 }
 
 #if defined(TH04P)

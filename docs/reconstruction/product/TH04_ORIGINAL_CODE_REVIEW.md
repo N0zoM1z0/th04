@@ -8,11 +8,13 @@ did not find, the errors that review fixed, and why the rest still differ.
 
 | Program | Found before | Found now | Game functions still not found |
 | --- | ---: | ---: | ---: |
-| MAIN | 482 | 502 | 28 |
+| MAIN | 482 | 509 | 20 |
 | OP | 46 | 56 | 23 |
-| MAINE | 37 | 39 | 10 |
+| MAINE | 37 | 40 | 9 |
 
-The other 67 not-found MAIN functions are the product's own replacements
+Four of the 20 in MAIN, the seg1/seg3 copies of the GRCG colour and motion
+helpers, match byte for byte at two places but have no reference to choose
+between them. The other 67 not-found MAIN functions are the product's own replacements
 for master.lib (PI, palette, heap, gaiji, BGM, EGC); they were not reviewed
 here.
 
@@ -70,26 +72,32 @@ product's far ABI. Many OP and MAINE functions differ only by these.
 - OP frees its resident palette block before `execl` under `TH04P`, so that
   MAIN can load.
 
-**Exact in the replay, not in the native build.** The Mugetsu MAIN_033
-translation unit is exact only when compiled by TC4J's PC-98 IDE, which the
-replay runs (`compile_tc4j_pc98_ide.py`). The native build compiles it with
-`tcc`, which differs in `_mugetsu_1812A` and `_mugetsu_1821E`. Running the IDE
-on the native tree failed silently; it needs a staging step with 8.3 names
-for headers such as `frame_delay.hpp`.
+## Inline assembly and the PC-98 IDE
 
-**Blocked by the inline-assembly rule.** The repository gives no credit to
-source that uses inline machine code only to force an instruction
-(`ev-th04-main-checkerboard-inline-asm-quarantine-v194`). These functions keep
-a natural-C version that differs from the original:
+Inline assembly in ReC98's form was accepted on 2026-12-18
+([workflow](../../RE_WORKFLOW.md#implement-and-build)). With it:
 
-- `playfield_checkerboard_grcg_tdw_update_and_render`: `LOOP` (5 bytes).
-- `carpet_lighting_put_new`: written with inline asm in ReC98.
-- `tiles_invalidate_reset/all`: ReC98 uses `REP STOSD` with register
-  pseudo-variables; the product loops in C.
-- MAINE `PIC_PUT_BOTH_MASKED`: ReC98's `outport2` loads AX before DX.
+- `playfield_checkerboard_grcg_tdw_update_and_render` uses ZUN's
+  `asm { loop put_loop; }`.
+- `carpet_lighting_put_new` is ReC98's inline-asm function. Six of its
+  register-to-register instructions use the other direction bit in the
+  original (`89 C6` for `MOV SI, AX`); TC4J's code generator never selects it,
+  its inline assembler does, so those six are one-instruction `asm` blocks, as
+  in `dialog_face_unput_8` and `snd_load`.
+- `tiles_invalidate_reset/all` use `REP STOSD` with register pseudo-variables.
+- MAINE `PIC_PUT_BOTH_MASKED` uses `outport2`, which loads AX before DX.
 
-Whether these may use ReC98's form is a policy decision, not a
-reconstruction question.
+All four now match the original. The checkerboard (0xAE bytes) and carpet
+(0x5A bytes) functions are exact as whole functions in the cold replay and own
+their bytes in `units.csv`; the earlier fragment rows inside them are marked
+superseded and their replay units are disabled.
+
+The Mugetsu MAIN_033 unit is exact only with TC4J's PC-98 IDE. The native
+MAIN build now compiles it with `scripts/compile_tc4j_pc98_ide.py` after
+`scripts/lib/dos_short_tree.py` stages its include closure under 8.3 names
+(the IDE cannot open `src/main/playfield/motion.hpp` or the long `.cpp`
+names), and `_mugetsu_1812A` and `_mugetsu_1821E` match. The IDE names the
+module `M5A.CPP`; the comparison script includes that name.
 
 ## Replay
 

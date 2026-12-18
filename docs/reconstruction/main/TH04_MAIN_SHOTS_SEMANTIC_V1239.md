@@ -91,6 +91,6 @@ no exact promotion.
 
 Both blockers are resolved: the half-turn constant is mapped back to the
 scaffold literal, and the point-number body no longer declares TH04's
-structure in the shared include. The full 275-unit replay passes
+structure in the shared include. The full replay passes
 (`ev-th04-main-exact-replay-full-pi`; details in the
 [PI note](../product/TH04_DOS_POSITION_INDEPENDENCE.md#reconstruction-errors-found)).

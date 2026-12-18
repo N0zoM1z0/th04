@@ -205,7 +205,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--build-dir", type=Path, required=True)
     parser.add_argument("--only", nargs="+", choices=TARGETS, default=list(TARGETS))
-    parser.add_argument("--source", nargs="+", default=["src/main", "src/op", "src/maine", "th04/"],
+    # M5A.CPP is the Mugetsu unit compiled by the PC-98 IDE, which names the
+    # module after its fixed project source.
+    parser.add_argument("--source", nargs="+", default=["src/main", "src/op", "src/maine", "th04/", "M5A.CPP"],
                         help="module name prefixes to report")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
