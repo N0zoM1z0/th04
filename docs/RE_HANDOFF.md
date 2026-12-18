@@ -154,6 +154,13 @@ ReC98's form is accepted, which made the checkerboard and carpet functions
 exact as whole functions; the native build compiles the Mugetsu unit with the
 PC-98 IDE, as the replay does.
 
+The product's library rewrites were run against the original routines in a
+CPU ([library differential](reconstruction/product/TH04_LIBRARY_DIFFERENTIAL.md)).
+Six differences are fixed (sprite buffer order, gaiji read order, left-clipped
+PI rows, the MAINE row blitter's R store, `super_put_rect` clipping and the
+music-room polygon fill). Not yet covered: the beep driver, PF hooks, startup
+routines and the small assembly rewrites.
+
 Source and Git history replace old source capsules. Historical programs,
 captures, cleanup journals and their recovery aliases are disposable; use
 fresh output for the next comparison. Keep original inputs, active tools,

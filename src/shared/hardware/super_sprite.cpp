@@ -142,15 +142,6 @@ extern "C" int TH04_PASCAL super_entry_bfnt(const char far *filename)
 	if (has_palette && !bfnt_read_exact(handle, file_palette, sizeof(file_palette))) {
 		goto failed;
 	}
-	if (!super_buffer) {
-		// Keep the shared scratch owner used by the sprite service. This
-		// byte renderer below reads pattern planes without this work buffer.
-		super_buffer = hmem_alloc(576u); // Historical 9,216-byte work buffer.
-		if (!super_buffer) {
-			error = -8;
-			goto failed;
-		}
-	}
 	for (file_pattern = 0; file_pattern < pattern_count; file_pattern++) {
 		pattern_allocation = hmem_allocbyte(plane_bytes * 5u);
 		if (!pattern_allocation) {
@@ -188,6 +179,21 @@ extern "C" int TH04_PASCAL super_entry_bfnt(const char far *filename)
 				for (plane = 0; plane < 5u; plane++) {
 					pattern_planes[plane * plane_bytes + plane_byte_offset] = plane_bits[plane];
 				}
+			}
+		}
+		// Registering a pattern allocates the 9,216-byte work buffer first if
+		// there is none, after this pattern's memory, and clears the size
+		// table, as master.lib's super_entry_at() does. The order decides
+		// where the patterns and the buffer lie in the heap.
+		if (!super_buffer) {
+			super_buffer = hmem_alloc(576u);
+			if (!super_buffer) {
+				hmem_free(pattern_allocation);
+				error = -8;
+				goto failed;
+			}
+			for (slot = 0; slot < SUPER_MAXPAT; slot++) {
+				super_patsize[slot] = 0;
 			}
 		}
 		// Publish a slot only after every row succeeds. Geometry packs bytes

@@ -44,7 +44,10 @@ extern "C" void far pascal graph_pack_put_8_noclip(
         if(skip >= count) {
             return;
         }
-        src += (skip * 4);
+        // master.lib's graph_pack_put_8() adds the negative byte column
+        // times four to the source, so a row clipped at the left edge
+        // starts with bytes from before the row. Keep that.
+        src -= (skip * 4);
         count -= skip;
         byte_x = 0;
     }
@@ -58,7 +61,9 @@ extern "C" void far pascal graph_pack_put_8_noclip(
             (pi_pair_planes[src[1]] << 4) |
             (pi_pair_planes[src[2]] << 2) | pi_pair_planes[src[3]];
         VRAM_PLANE_B[destination + x] = (unsigned char)planes;
-        VRAM_PLANE_R[destination + x] = (unsigned char)(planes >> 8);
+        // The original stores R through the B segment at offset - 8000h:
+        // past offset 7FFFh (rows from 409 on), R and B swap places.
+        VRAM_PLANE_B[(unsigned)(destination + x - 0x8000u)] = (unsigned char)(planes >> 8);
         VRAM_PLANE_G[destination + x] = (unsigned char)(planes >> 16);
         VRAM_PLANE_E[destination + x] = (unsigned char)(planes >> 24);
         src += 4;

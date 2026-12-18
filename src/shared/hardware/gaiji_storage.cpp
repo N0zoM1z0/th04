@@ -18,18 +18,20 @@ static void gaiji_transfer_all(unsigned char far *patterns, int write)
 		const unsigned jis = (glyph + 0x5680u) & 0xFF7Fu;
 		outportb(0xA1, (unsigned char)jis);
 		outportb(0xA3, (unsigned char)(jis >> 8));
+		// Each row is stored right half first. The original writes the right
+		// half first but reads the left half first.
 		for(unsigned row = 0; row < 16u; row++) {
-			outportb(0xA5, (unsigned char)(row | 0x20u));
 			if(write) {
+				outportb(0xA5, (unsigned char)(row | 0x20u));
+				outportb(0xA9, *patterns++);
+				outportb(0xA5, (unsigned char)row);
 				outportb(0xA9, *patterns++);
 			} else {
+				outportb(0xA5, (unsigned char)row);
+				const unsigned char left = inportb(0xA9);
+				outportb(0xA5, (unsigned char)(row | 0x20u));
 				*patterns++ = inportb(0xA9);
-			}
-			outportb(0xA5, (unsigned char)row);
-			if(write) {
-				outportb(0xA9, *patterns++);
-			} else {
-				*patterns++ = inportb(0xA9);
+				*patterns++ = left;
 			}
 		}
 	}
