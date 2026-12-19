@@ -177,6 +177,13 @@ def compare(artifact: str, build: Path, sources: tuple[str, ...]) -> dict:
                     if trial["same"] and not trial["different"]:
                         fitting.append(at)
                 found = fitting[:1] if fitting else found
+                # Copies without a deciding reference, such as the seg1 and
+                # seg3 duplicates of a helper, correspond one to one when the
+                # product has the same number of them.
+                if len(found) > 1 and not fitting:
+                    copies = re.findall(b"(?=" + pattern + b")", built, re.S)
+                    if len(copies) == len(found):
+                        found = found[:1]
             if len(found) == 1:
                 result["matched"] += 1
                 check_references(model, key, begin, end, found[0], image, original_data, original_code,

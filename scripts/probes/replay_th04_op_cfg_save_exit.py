@@ -28,7 +28,7 @@ import replay_th04_op_start_game as base
 
 SNAPSHOT = base.SNAPSHOT
 TARGET = base.TARGET
-SOURCE = ROOT / "src/op/config/cfg_save_exit.cpp"
+SOURCE = ROOT / "src/op/main/menu.cpp"
 BODY = ROOT / "src/op/config/cfg_save_exit.inl"
 
 TARGET_SHA = base.TARGET_SHA
@@ -248,7 +248,7 @@ def main() -> int:
     if (mstart, msize) != (PRODUCER_START, PRODUCER_SIZE):
         raise RuntimeError(f"baseline OP_MAIN_TEXT MAP contribution drift: {mline}")
 
-    closure = source_closure(ROOT, ("src/op/config/cfg_save_exit.cpp",))
+    closure = source_closure(ROOT, ("src/op/main/menu.cpp",))
     source_hashes = {name: sha_file(ROOT / name) for name in closure}
 
     output.mkdir(parents=True)
@@ -261,36 +261,6 @@ def main() -> int:
             dst = work / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, dst)
-
-        before = {p.name for p in (work / "obj/th04").glob("*.obj")}
-        tcc_op(work, output, f"cfg-save-exit-standalone-{label}",
-               "src/op/config/cfg_save_exit.cpp")
-        standalone = [
-            p for p in (work / "obj/th04").glob("*.obj")
-            if p.name not in before
-        ]
-        if len(standalone) != 1:
-            raise RuntimeError(f"{label}: expected one standalone object")
-        local_obj = standalone[0]
-        local_desc = describe_omf(local_obj.read_bytes())
-        local_code = loose_segment_bytes(local_obj, "OP_MAIN_TEXT")
-        local_fixups = object_fixups(local_obj)
-
-        masked_target = bytearray(body)
-        masked_local = bytearray(local_code)
-        for kind, off in STANDALONE_FIXUPS:
-            width = 2 if kind == 1 else 4
-            masked_target[off:off + width] = b"\0" * width
-            masked_local[off:off + width] = b"\0" * width
-        if (
-            not local_desc["valid"]
-            or "TC86 Borland C++ 4.02" not in local_desc["translator_comments"]
-            or len(local_code) != SIZE
-            or sha(local_code) != STANDALONE_CODE_SHA
-            or local_fixups != STANDALONE_FIXUPS
-            or bytes(masked_local) != bytes(masked_target)
-        ):
-            raise RuntimeError(f"{label}: standalone cfg_save_exit codegen drift")
 
         patched_cfg_sha = overlay_source(work)
         op_main = work / "th04/op_main.cpp"
@@ -338,10 +308,6 @@ def main() -> int:
         builds[label] = {
             "compact_snapshot": compact,
             "patched_cfg_source_sha256": patched_cfg_sha,
-            "standalone_object_sha256": sha_file(local_obj),
-            "standalone_link_relevant_omf_sha256": link_relevant_omf_sha(local_obj),
-            "standalone_code_sha256": sha(local_code),
-            "standalone_fixup_sites": [list(x) for x in local_fixups],
             "group_object_sha256": sha_file(group_obj),
             "group_link_relevant_omf_sha256": link_relevant_omf_sha(group_obj),
             "group_code_sha256": sha(group_code),
@@ -358,9 +324,6 @@ def main() -> int:
 
     stable = (
         "patched_cfg_source_sha256",
-        "standalone_link_relevant_omf_sha256",
-        "standalone_code_sha256",
-        "standalone_fixup_sites",
         "group_link_relevant_omf_sha256",
         "group_code_sha256",
         "linked_exe_sha256",

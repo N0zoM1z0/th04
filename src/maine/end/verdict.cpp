@@ -46,13 +46,18 @@ extern char aBhbhbhbhbhbhu_[], aPicacovVVcvsfT[], aUde_pi[];
 #else
 #pragma codeseg MAINE_01_TEXT maine_01
 #endif
+// The original's order: the near calls between these functions depend on it.
+// Word alignment puts a 00h byte before the switch tables of sub_B9F2() and
+// sub_BB81(); it starts after the structures above.
+#pragma option -a2
 #include "src/maine/end/graph_3_digit_put.inl"
-#include "src/maine/end/graph_fraction_of_million_put.inl"
-#include "src/maine/end/skill_apply_and_graph_percentage_put.inl"
 #include "src/maine/end/sub_B81D.inl"
+#include "src/maine/end/skill_apply_and_graph_percentage_put.inl"
+#include "src/maine/end/graph_fraction_of_million_put.inl"
 #include "src/maine/end/sub_B9F2.inl"
 #include "src/maine/end/sub_BB81.inl"
 #include "src/maine/end/verdict_animate.inl"
+#pragma option -a.
 #pragma codeseg
 
 #undef byte_124EF

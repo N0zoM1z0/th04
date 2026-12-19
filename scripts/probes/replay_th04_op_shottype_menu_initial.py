@@ -31,7 +31,7 @@ TARGET_SHA = "40a981a671657ea49c2f916058f27ab14ab53553f555f1be843b1c8e3e50695d"
 BASE_EXE_SHA = "c32633e0b679e8d8bd97f55b9280bb1a9beae82a4530fd33f4cbcc9d1f421274"
 BASE_MAP_SHA = "65d5d2768ac6c7d36dc9462b6e03487281f007af2350378d14d7d37f157580ee"
 RELOCATIONS = 804
-SOURCE = ROOT / "src/op/menu/shottype_menu_initial.cpp"
+SOURCE = ROOT / "src/op/menu/selection.cpp"
 BODY = ROOT / "src/op/menu/shottype_menu_initial.inl"
 START = 0xD650
 SIZE = 0x62
@@ -230,7 +230,7 @@ def main() -> int:
         "src/shared/platform/types.hpp",
     )
     source_hashes = {
-        "src/op/menu/shottype_menu_initial.cpp": sha_file(SOURCE),
+        "src/op/menu/selection.cpp": sha_file(SOURCE),
         "src/op/menu/shottype_menu_initial.inl": sha_file(BODY),
         **{path: sha_file(ROOT / path) for path in dependencies},
     }
@@ -272,35 +272,6 @@ def main() -> int:
             dep_dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / dep, dep_dst)
 
-        before = {path.name for path in (work / "obj/th04").glob("*.obj")}
-        tcc_op(work, output, f"v660-shottype-menu-initial-standalone-{label}",
-               "src/op/menu/shottype_menu_initial.cpp")
-        standalone = [path for path in (work / "obj/th04").glob("*.obj")
-                      if path.name not in before]
-        if len(standalone) != 1:
-            raise RuntimeError(f"{label}: expected one standalone object")
-        local_obj = standalone[0]
-        local_omf = describe_omf(local_obj.read_bytes())
-        local_code = loose_segment_bytes(local_obj, "OP_01_TEXT")
-        local_fixups = [
-            item
-            for record in parse_omf(local_obj.read_bytes())
-            if record.record_type == 0x9C
-            for item in fixup_locations(record.data)
-        ]
-        expected_fixups = [(1, 94), (1, 88), (1, 85), (3, 74), (3, 57), (3, 40), (3, 29), (1, 5)]
-        target_as_unlinked = bytearray(body)
-        for kind, offset in expected_fixups:
-            width = 2 if kind == 1 else 4
-            target_as_unlinked[offset:offset + width] = b"\0" * width
-        if (
-            not local_omf["valid"]
-            or "TC86 Borland C++ 4.02" not in local_omf["translator_comments"]
-            or local_code != bytes(target_as_unlinked)
-            or local_fixups != expected_fixups
-        ):
-            raise RuntimeError(f"{label}: standalone shottype_menu_put_initial OMF/code drift")
-
         patched_source_sha = overlay_source(work)
         group_obj = work / "obj/th04/m_char.obj"
         group_obj.unlink()
@@ -336,10 +307,6 @@ def main() -> int:
         builds[label] = {
             "compact_snapshot": compact,
             "patched_upstream_tu_sha256": patched_source_sha,
-            "standalone_object_sha256": sha_file(local_obj),
-            "standalone_link_relevant_omf_sha256": link_relevant_omf_sha(local_obj),
-            "standalone_code_sha256": sha(local_code),
-            "standalone_fixup_sites": [list(item) for item in local_fixups],
             "group_object_sha256": sha_file(group_obj),
             "group_link_relevant_omf_sha256": link_relevant_omf_sha(group_obj),
             "group_code_sha256": sha(group_code),
@@ -354,8 +321,7 @@ def main() -> int:
         }
 
     stable_keys = (
-        "standalone_link_relevant_omf_sha256", "standalone_code_sha256",
-        "standalone_fixup_sites", "group_link_relevant_omf_sha256", "group_code_sha256",
+        "group_link_relevant_omf_sha256", "group_code_sha256",
         "linked_exe_sha256", "linked_map_sha256", "linked_program_sha256",
         "linked_function_sha256", "linked_producer_sha256",
         "raw_function_difference_count", "raw_producer_difference_count",
@@ -364,7 +330,7 @@ def main() -> int:
     if any(builds["a"][key] != builds["b"][key] for key in stable_keys):
         raise RuntimeError("independent OP shottype_menu_put_initial cold rounds differ")
     current_hashes = {
-        "src/op/menu/shottype_menu_initial.cpp": sha_file(SOURCE),
+        "src/op/menu/selection.cpp": sha_file(SOURCE),
         "src/op/menu/shottype_menu_initial.inl": sha_file(BODY),
         **{path: sha_file(ROOT / path) for path in dependencies},
     }

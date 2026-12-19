@@ -1,6 +1,6 @@
 void pascal near pic_darken(playchar_t playchar)
 {
-	vram_offset_t vo;
+	uvram_offset_t vo;
 	if(playchar == 0) {
 		vo = ((PLAYCHAR_TOP * ROW_SIZE) + (REIMU_LEFT / BYTE_DOTS));
 	} else {

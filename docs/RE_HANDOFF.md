@@ -20,35 +20,32 @@ and MAIN screens. The cold replay of all 265 MAIN exact units passes
 
 Product code was compared with the original in two ways:
 
-- Every game function the code comparison does not find in the original
-  was reviewed; the source errors found are fixed
-  ([review](reconstruction/product/TH04_ORIGINAL_CODE_REVIEW.md)). Inline
-  assembly in ReC98's form is accepted; the native build compiles the
-  Mugetsu unit with the PC-98 IDE, as the replay does.
+- Every game function of MAIN, OP and MAINE is found in its original with
+  fixed-up fields masked, and every reference names the same original
+  symbol: MAIN 668, OP 236, MAINE 206, none missing
+  ([review](reconstruction/product/TH04_ORIGINAL_CODE_REVIEW.md)). The
+  product's deliberate fixes and optimizations are gone from the DOS build;
+  OP's and MAINE's modules follow the original's composition, order and word
+  alignment.
 - Every library routine the game calls was run against the original in a
   CPU, in each program
   ([library differential](reconstruction/product/TH04_LIBRARY_DIFFERENTIAL.md)).
 - MAIN, OP and MAINE link master.lib's own code, byte-identical to the
   original in each, and only the members each original contains
-  ([master.lib](reconstruction/product/TH04_MASTER_LIB_ASSEMBLY.md)). No C
-  rewrite of master.lib is left. The three programs use the same
-  master.lib.
+  ([master.lib](reconstruction/product/TH04_MASTER_LIB_ASSEMBLY.md)).
+- The four bundled demos and the Normal, Extra, Marisa and Good Ending
+  routes are identical to the original in every logged field, screen and
+  saved file, the verdict's slowdown figures included.
 
-Known remaining differences:
+Known remaining differences: the executables are not identical as files.
+Segment and module order, DGROUP data order and relocation counts differ
+(OP has 796 relocations against the original's 804, MAINE 558 against 559),
+and the originals are DIET packed. The OP/MAINE decoded-function replays
+cannot run: their v489 ReC98 snapshot and target round-trip under
+`.analysis/` were deleted earlier.
 
-- MAINE's verdict screen shows different slowdown figures. They count MAIN
-  frames that took longer than one VSync in emulated time, and the product's
-  code takes other cycles than the original's; which frames overrun has not
-  been traced.
-- Deliberate `TH04P` fixes, listed in the review: `pi_free` clears its slot,
-  OP frees the resident palette before `execl`, an Easy-mode division by
-  zero is avoided, `CLEAR_DWORDS` clears all of EAX, and the tiny sprite
-  blitter has a faster path.
-- 17 MAIN, 14 OP and 9 MAINE game functions are not byte-identical, for the
-  reasons recorded in the review (product interfaces and layout).
-
-Useful next steps: trace which frames overrun for the verdict figures;
-make the remaining OP menus and MAINE verdict functions byte-identical.
+Useful next step: match the link layout and data order, towards whole
+executables identical to the originals.
 
 ## Portable Windows build
 
