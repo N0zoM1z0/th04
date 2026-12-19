@@ -285,6 +285,14 @@ historical; their frontend character scope is narrowed to Reimu, while isolated
 component claims are unchanged. Corrected fixtures use right and assert resident
 character/shot plus original character-specific resources. Negative traces remain.
 
+Each character now loads its own script, as the DOS loader does: `_DM06.TXT`
+for Reimu and `_DM16.TXT` for Marisa. In the original interpreter, Reimu's
+three sections end at 987, 1736 and 1961 with 699, 501 and 148 requests;
+Marisa's end at 815, 1481 and 1672 with 571, 425 and 122. Until this fix both
+characters ran `_DM06.TXT`, so the figures given above and below for v1312 to
+v1315 are Reimu's. `verify_extra_dialog.py` now produces both references, and
+the join checks compare every scene with its own character's script.
+
 ```sh
 python3 port64/verify_extra_dialog.py --target ../../targets/th04/main.exe \
   --hdi ../../runtime/images/zun.hdi \
