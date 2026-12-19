@@ -41,33 +41,22 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_laser_count.py](../probes/probe_th04_laser_count.py) | command | Test whether natural length expressions change TC4J's laser copy setup. |
 | [probes/probe_th04_magnet_transcription_provenance_v496.py](../probes/probe_th04_magnet_transcription_provenance_v496.py) | command | Audit every pinned TH04 commit that changes [MAGNet2010] provenance tags. |
 | [probes/probe_th04_maine_bb81_cpp_v475.py](../probes/probe_th04_maine_bb81_cpp_v475.py) | command | Recover TH04 MAINE sub_BB81() as natural TC86 C++. |
-| [probes/probe_th04_maine_box_masks.py](../probes/probe_th04_maine_box_masks.py) | command | Attest MAINE's five semantic cutscene EGC masks in the decoded target. |
-| [probes/probe_th04_maine_cutscene_data.py](../probes/probe_th04_maine_cutscene_data.py) | command | Check TH04 MAINE cutscene masks against the attested target and TC4J OMF. |
-| [probes/probe_th04_maine_end_resources.py](../probes/probe_th04_maine_end_resources.py) | command | Attest MAINE staffroll and verdict filenames in the decoded TH04 target. |
 | [probes/probe_th04_maine_fraction_cpp_v473.py](../probes/probe_th04_maine_fraction_cpp_v473.py) | command | Recover TH04 MAINE graph_fraction_of_million_put() as natural TC86 C++. |
 | [probes/probe_th04_maine_graph3_cpp_v471.py](../probes/probe_th04_maine_graph3_cpp_v471.py) | command | Recover TH04 MAINE graph_3_digit_put() as natural TC86 C++. |
 | [probes/probe_th04_maine_segment_topology_v470.py](../probes/probe_th04_maine_segment_topology_v470.py) | command | Recover the TH04 MAINE monolith as natural segment-level physical owners. |
 | [probes/probe_th04_maine_skill_cpp_v472.py](../probes/probe_th04_maine_skill_cpp_v472.py) | command | Recover TH04 MAINE skill_apply_and_graph_percentage_put() as TC86 C++. |
-| [probes/probe_th04_maine_snd_se_boundaries.py](../probes/probe_th04_maine_snd_se_boundaries.py) | command | Target-first physical boundary review for MAINE SND_SE_PLAY / snd_se_update. |
-| [probes/probe_th04_maine_sound_state.py](../probes/probe_th04_maine_sound_state.py) | command | Attest the TH04 MAINE SE tables and initial sound state in the decoded target. |
 | [probes/probe_th04_maine_staff_dissolve_cpp_v477.py](../probes/probe_th04_maine_staff_dissolve_cpp_v477.py) | command | Recover the first four TH04 MAINE staff-roll helpers as one TC86 C++ TU. |
 | [probes/probe_th04_maine_staff_full_cpp_v478.py](../probes/probe_th04_maine_staff_full_cpp_v478.py) | command | Recover the complete TH04 MAINE staff-roll MAINE_01 owner as TC86 C++. |
 | [probes/probe_th04_maine_verdict_animate_cpp_v476.py](../probes/probe_th04_maine_verdict_animate_cpp_v476.py) | command | Fuse TH04 MAINE sub_BB81() + verdict_animate() into one natural TC86 TU. |
 | [probes/probe_th04_maine_verdict_cpp_v474.py](../probes/probe_th04_maine_verdict_cpp_v474.py) | command | Recover the first TH04 MAINE verdict owner as one natural TC86 C++ TU. |
-| [probes/probe_th04_maine_verdict_resource_omf.py](../probes/probe_th04_maine_verdict_resource_omf.py) | command | Compare compiled verdict resource LEDATA with named decoded MAINE data. |
-| [probes/probe_th04_maine_verdict_resources.py](../probes/probe_th04_maine_verdict_resources.py) | command | Attest the bounded MAINE verdict display data block in the decoded target. |
 | [probes/probe_th04_master_object_split.py](../probes/probe_th04_master_object_split.py) | command | Replay the OP/MAINE master.lib OMF-boundary hypothesis on a frozen v214 overlay. |
 | [probes/probe_th04_master_vs_object.py](../probes/probe_th04_master_vs_object.py) | command | Replay the TH04 MASTER.LIB VS.OBJ data-owner hypothesis on v400 topology. |
-| [probes/probe_th04_memchk_boundaries.py](../probes/probe_th04_memchk_boundaries.py) | command | Review TH04 MEMCHK authored-function boundaries on target bytes. |
 | [probes/probe_th04_mz_minalloc_stack_v490.py](../probes/probe_th04_mz_minalloc_stack_v490.py) | command | Show that TH04 DOS-MZ minalloc is derived from file extent and initial stack end. |
 | [probes/probe_th04_native_empty_ring.py](../probes/probe_th04_native_empty_ring.py) | command | Execute native MAIN ring tuning and clipping in an isolated x86 Oracle. |
 | [probes/probe_th04_native_input_timing.py](../probes/probe_th04_native_input_timing.py) | command | Exercise compiled input latches and release/press waits with synthetic I/O. |
 | [probes/probe_th04_native_zun_composite.py](../probes/probe_th04_native_zun_composite.py) | command | Build TH04 ZUN's flat COM payload from maintained source components. |
 | [probes/probe_th04_native_zun_resident.py](../probes/probe_th04_native_zun_resident.py) | command | Cold-link TH04's source-only Tiny-model ZUN resident COM component. |
-| [probes/probe_th04_op_assembly_backend_frontier.py](../probes/probe_th04_op_assembly_backend_frontier.py) | command | Bound TC4J's -B/TASM32 producer path on the remaining natural OP blockers. |
-| [probes/probe_th04_op_hi_view_boundaries.py](../probes/probe_th04_op_hi_view_boundaries.py) | command | Review five OP hi_view physical functions, including Ghidra's truncated rank_render. |
 | [probes/probe_th04_op_music_segment_order.py](../probes/probe_th04_op_music_segment_order.py) | command | Replay TH04 OP's OP_MUSIC_TEXT as a separate OMF contribution. |
-| [probes/probe_th04_op_sound_state.py](../probes/probe_th04_op_sound_state.py) | command | Attest OP's shared TH04 sound tables and initial SE state. |
 | [probes/probe_th04_op_title_trace.py](../probes/probe_th04_op_title_trace.py) | command | Cold-build an OP title trace overlay and restore every product input. |
 | [probes/probe_th04_opmusic_nopoly_hybrid.py](../probes/probe_th04_opmusic_nopoly_hybrid.py) | command | Replay the cross-game-corroborated TH04 OP nopoly_B_put copy core. |
 | [probes/probe_th04_slowdown_reset.py](../probes/probe_th04_slowdown_reset.py) | command | Execute the attested MAIN delay owner with synthetic VSync counts, no PC-98 timing claim. |
@@ -89,10 +78,6 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_zun_main_pragma_speed_scope.py](../probes/probe_th04_zun_main_pragma_speed_scope.py) | command | Probe function and inner-statement #pragma option -G scope in ZUN _main. |
 | [probes/probe_th04_zun_main_structural_if.py](../probes/probe_th04_zun_main_structural_if.py) | command | Test semantically equivalent if/else organizations for TH04 ZUN _main. |
 | [probes/probe_th04_zun_master_patch_v493.py](../probes/probe_th04_zun_master_patch_v493.py) | command | Prove that TH04/TH05 use ZUN-modified MASTER code, not masters.lib verbatim. |
-| [probes/probe_th04_zun_ongchk_boundaries.py](../probes/probe_th04_zun_ongchk_boundaries.py) | command | Review ONGCHK call entries and two Ghidra-split shared tails from target bytes. |
-| [probes/probe_th04_zun_resident_shift.py](../probes/probe_th04_zun_resident_shift.py) | command | Diagnose ZUN resident layout displacement without mutating either binary. |
-| [probes/probe_th04_zuninit_boundaries.py](../probes/probe_th04_zuninit_boundaries.py) | command | Review the complete TH04 ZUNINIT physical function/data partition. |
-| [probes/probe_th04_zuninit_crossgame_lineage.py](../probes/probe_th04_zuninit_crossgame_lineage.py) | command | Pin cross-game release-target lineage for shared TH02/TH04/TH05 ZUNINIT helpers. |
 | [probes/probe_th04_zuninit_sjis_to_jis.py](../probes/probe_th04_zuninit_sjis_to_jis.py) | command | Check ZUNINIT's 18-byte character converter against independent codecs. |
 | [probes/probe_th04_zuninit_text_support_asm.py](../probes/probe_th04_zuninit_text_support_asm.py) | command | Cold-assemble symbolic ZUNINIT SJIS/VRAM text support against release targets. |
 | [probes/probe_th04_zuninit_text_vram.py](../probes/probe_th04_zuninit_text_vram.py) | command | Replay ZUNINIT's target text writer on its seven embedded messages. |
@@ -103,19 +88,13 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/replay_th04_enemy_helpers_natural.py](../probes/replay_th04_enemy_helpers_natural.py) | command | Compile the three MAIN enemy-script helpers without exact promotion. |
 | [probes/replay_th04_enemy_script_natural.py](../probes/replay_th04_enemy_script_natural.py) | command | Compile the MAIN enemy VM and compare its complete switch topology. |
 | [probes/replay_th04_item_splashes_init_natural.py](../probes/replay_th04_item_splashes_init_natural.py) | command | Compile the maintained natural item_splashes_init() source. |
-| [probes/replay_th04_op_help_put.py](../probes/replay_th04_op_help_put.py) | command | Cold-compile maintained OP BGM/SE help renderers and relink OP_SETUP_TEXT. |
-| [probes/replay_th04_op_maine_cdg_load.py](../probes/replay_th04_op_maine_cdg_load.py) | command | Compatibility entry point for historical CDG module replay commands. |
-| [probes/replay_th04_op_maine_shared_asm.py](../probes/replay_th04_op_maine_shared_asm.py) | command | Cold-replay a maintained ASM module in its OP/MAINE artifact owners. |
 | [probes/replay_th04_op_playchar_menu_initial.py](../probes/replay_th04_op_playchar_menu_initial.py) | command | Cold-compile maintained OP playchar_menu_put_initial and relink OP_01_TEXT. |
-| [probes/replay_th04_op_playchar_title_box_put.py](../probes/replay_th04_op_playchar_title_box_put.py) | command | Cold-compile maintained OP playchar_title_box_put and relink OP_01_TEXT. |
-| [probes/replay_th04_op_stage_put.py](../probes/replay_th04_op_stage_put.py) | command | Cold-compile OP's maintained high-score stage renderer and relink SCORE_TEXT. |
 | [probes/replay_th04_scroll_driver_natural.py](../probes/replay_th04_scroll_driver_natural.py) | command | Compile the maintained MAI_TEXT scroll driver without ReC98 source. |
 | [probes/replay_th04_scroll_tile_ring_natural.py](../probes/replay_th04_scroll_tile_ring_natural.py) | command | Compile the maintained END_TEXT tile-ring helper from checked-in source. |
 | [probes/replay_th04_shared_delay_measure.py](../probes/replay_th04_shared_delay_measure.py) | command | Cold-relink OP and MAINE with the maintained shared delay-until-measure TU. |
 | [probes/replay_th04_zun_cfg_init.py](../probes/replay_th04_zun_cfg_init.py) | command | Diagnostic A/B ZUN.COM replay with maintained cfg_init source. |
 | [probes/replay_th04_zun_compact_master.py](../probes/replay_th04_zun_compact_master.py) | command | Cold-link the TH04 ZUN resident without the external 640-member masters.lib. |
 | [probes/replay_th04_zun_launcher_tails.py](../probes/replay_th04_zun_launcher_tails.py) | command | Cold-link the two short ZUN launcher tail stubs from maintained ASM. |
-| [probes/replay_th04_zun_main.py](../probes/replay_th04_zun_main.py) | command | Diagnose maintained ZUN resident main source in two isolated TC4J builds. |
 | [probes/replay_th04_zun_memchk_natural.py](../probes/replay_th04_zun_memchk_natural.py) | command | Cold-build TH04 MEMCHK from natural C++ main plus shared DOS support. |
 | [probes/replay_th04_zun_mixed_composite.py](../probes/replay_th04_zun_mixed_composite.py) | command | Check the local flat ZUN builder with mixed maintained and external inputs. |
 | [probes/replay_th04_zun_ongchk.py](../probes/replay_th04_zun_ongchk.py) | command | Cold-link the maintained ONGCHK library component against TH04 ZUN. |

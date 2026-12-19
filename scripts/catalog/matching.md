@@ -42,15 +42,8 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_current_target_relocation_topology.py](../probes/probe_th04_current_target_relocation_topology.py) | command | Compare the current OP/MAINE topology candidates with the real v228 target restore. |
 | [probes/probe_th04_enemy_es_save_codegen.py](../probes/probe_th04_enemy_es_save_codegen.py) | command | Test bounded TC4J source-level ES-save forms for the MAIN aim helper. |
 | [probes/probe_th04_enemy_script_es_codegen.py](../probes/probe_th04_enemy_script_es_codegen.py) | command | Test natural TC4J producers for the MAIN enemy-script ES:DI entry. |
-| [probes/probe_th04_maine_box_masked_codegen.py](../probes/probe_th04_maine_box_masked_codegen.py) | command | Diagnose natural-C++ codegen for MAINE box_1_to_0_masked without exact credit. |
-| [probes/probe_th04_maine_egc_start_copy_codegen.py](../probes/probe_th04_maine_egc_start_copy_codegen.py) | command | Diagnose natural-C++ codegen for MAINE egc_start_copy without exact credit. |
 | [probes/probe_th04_maine_master_relocation_order.py](../probes/probe_th04_maine_master_relocation_order.py) | command | Replay a natural MAINE master-object link order on the v401 topology candidate. |
-| [probes/probe_th04_op_nopoly_b_put_codegen.py](../probes/probe_th04_op_nopoly_b_put_codegen.py) | command | Diagnose natural-C++ codegen for OP nopoly_B_put without exact credit. |
 | [probes/probe_th04_op_relocation_topology_v461.py](../probes/probe_th04_op_relocation_topology_v461.py) | command | Replay the v461 TH04 OP physical/FIXUPP topology without editing MZ bytes. |
-| [probes/probe_th04_op_scoredat_decode_codegen.py](../probes/probe_th04_op_scoredat_decode_codegen.py) | command | Replay or record the pinned natural-C++ codegen result for OP scoredat_decode. |
-| [probes/probe_th04_op_scoredat_encode_codegen.py](../probes/probe_th04_op_scoredat_encode_codegen.py) | command | Record the pinned natural-C++ codegen limit for OP scoredat_encode. |
-| [probes/probe_th04_op_snd_se_play_codegen.py](../probes/probe_th04_op_snd_se_play_codegen.py) | command | Diagnose natural-C++ codegen for OP SND_SE_PLAY without exact credit. |
-| [probes/probe_th04_op_snd_se_update_codegen.py](../probes/probe_th04_op_snd_se_update_codegen.py) | command | Diagnose natural-C++ codegen for OP snd_se_update without granting exactness. |
 | [probes/probe_th04_packed_fixupp_record_order.py](../probes/probe_th04_packed_fixupp_record_order.py) | command | Project target-constrained packed relocation order onto current OMF FIXUPP records. |
 | [probes/probe_th04_tasm5_fixupp_option_surface.py](../probes/probe_th04_tasm5_fixupp_option_surface.py) | command | Bound TASM32 5.0 option/version-emulation effects on TH04 FIXUPP order. |
 | [replay_th04_main_exact_units.py](../replay_th04_main_exact_units.py) | command | Cold-replay maintained TH04 MAIN authored units against the pinned target. |

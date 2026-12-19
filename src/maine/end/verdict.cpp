@@ -41,11 +41,7 @@ extern char aTimes[], aTimes_0[], aPoint[], a_ude_txt[];
 extern char aBhbhbhbhbhbhu_[], aPicacovVVcvsfT[], aUde_pi[];
 }
 
-#if defined(TH04P)
 #pragma codeseg MAINE_01_TEXT GROUP_01
-#else
-#pragma codeseg MAINE_01_TEXT maine_01
-#endif
 // The original's order: the near calls between these functions depend on it.
 // Word alignment puts a 00h byte before the switch tables of sub_B9F2() and
 // sub_BB81(); it starts after the structures above.
