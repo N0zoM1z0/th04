@@ -1,5 +1,6 @@
-; TH04 PAR DOS file hook. The interrupt frame is owned by this ASM unit;
-; PF_DISPATCH in pf_archive.cpp handles only the game's virtual read handle.
+; INT 21h entry of the packed-file layer (master.lib's pfint21). It saves the
+; registers, passes calls on while re-entered, unhooks before EXIT (4Ch), and
+; lets PF_DISPATCH in pf_archive.cpp handle a call or pass it on to DOS.
 
     .8086
     .model use16 large SHARED

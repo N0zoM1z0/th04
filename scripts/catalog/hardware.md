@@ -17,7 +17,6 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_maine_egc_tail_cpp_v485.py](../probes/probe_th04_maine_egc_tail_cpp_v485.py) | command | Recover TH04 MAINE SCORE_TEXT EGC start + rectangle copy as one natural TC86 tail. |
 | [probes/probe_th04_master_bgm_archive_order.py](../probes/probe_th04_master_bgm_archive_order.py) | command | Inspect independent historical MASTER.LIB BGM object boundaries and FIXUPP. |
 | [probes/probe_th04_master_bgm_bss_archive.py](../probes/probe_th04_master_bgm_bss_archive.py) | command | Test whether historical MASTER.LIB BGM BSS explains the v228 restored MZ tail. |
-| [probes/probe_th04_native_bgm_runtime.py](../probes/probe_th04_native_bgm_runtime.py) | command | Replay pinned EFS parsing and TH04-local PC-98 beeper scheduling in DOS. |
 | [probes/probe_th04_native_bullet_load.py](../probes/probe_th04_native_bullet_load.py) | command | Bounded bullet-pool CPU and GRCG stress controls, not a complete Lunatic route. |
 | [probes/probe_th04_native_cdg_cs.py](../probes/probe_th04_native_cdg_cs.py) | command | Replay native MAINE CDG instruction patches with real, pinned staff assets. |
 | [probes/probe_th04_native_clear_dwords.py](../probes/probe_th04_native_clear_dwords.py) | command | Replay CLEAR_DWORDS with independently seeded upper EAX bits. |

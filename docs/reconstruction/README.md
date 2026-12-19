@@ -26,6 +26,9 @@ source evidence.
 
 - [PC-98 hardware reuse](../PC98_HARDWARE_REUSE.md) — fixes, measured performance, replay tools and claim limits.
 - [DOS build/testing](../DOS_BUILD.md) — Windows fast builds and ordinary/invincible launchers.
+- [DOS position independence](product/TH04_DOS_POSITION_INDEPENDENCE.md) — every linked reference, moved and interleaved layouts, whole-game routes against the original, and the reconstruction errors they found.
+- [Product code against the original](product/TH04_ORIGINAL_CODE_REVIEW.md) — every game function the code comparison does not find, the errors fixed and why the rest differ.
+- [Library routines against the original, in a CPU](product/TH04_LIBRARY_DIFFERENTIAL.md) — every library routine the game calls, run against the original in each program; the differences fixed and the routines ported.
 - [Windows x64 background functional smoke and runtime patches](product/TH04_WINDOWS_FUNCTIONAL_SMOKE.md) — current functional scope, replay plans and manual preview.
 - [Semantic/native status and TODO](../PORTING_STATUS.md) — current products, comparison priorities and scoped host validation.
 - [Original/reconstructed DOS and native differential handoff](product/TH04_REPLAY_DIFFERENTIAL.md) — complete Stage2 clear/Stage3 entry, actual player input owners, full pools/RNG/video gates, retained key/GDC and collector failures, and recovery.

@@ -140,7 +140,6 @@ asm_sources = [
   "src/shared/math/trig_tables.asm",
   "src/shared/pc98/graph_clear.asm",
   "src/shared/runtime/file_exist.asm",
-  "src/shared/runtime/ems_large.asm",
   "src/shared/runtime/grc_setclip_large.asm",
   "src/shared/runtime/master_version.asm",
   "src/shared/runtime/super_convert_tiny_large.asm",

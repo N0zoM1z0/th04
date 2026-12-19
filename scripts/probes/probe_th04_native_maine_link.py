@@ -34,8 +34,10 @@ SOURCE_MANIFESTS = {
 }
 SOURCE_EXCLUSIONS = {
     # OP owns its release-specific implementation. MAINE uses the shared one.
-    "op": {"src/shared/sound/se_update.cpp", "src/shared/dos/dos_puts2.asm"},
-    "maine": set(),
+    # The original OP and MAINE contain no EMS code; only MAIN links it.
+    "op": {"src/shared/sound/se_update.cpp", "src/shared/dos/dos_puts2.asm",
+           "src/shared/runtime/ems_large.asm"},
+    "maine": {"src/shared/runtime/ems_large.asm"},
 }
 # The MS-DOS command tail is bounded. A longer product define makes TC4J
 # misread the longest MAINE source path's extension before compilation.

@@ -44,6 +44,13 @@ copy; provenance remains `candidate-local-attested`.
   Build success and runtime acceptance remain separate.
 - Use `--only main` and the verified C++ cache for bounded MAIN ASM iterations.
   Finish a source migration with a fresh build before calling it complete.
+- Inline assembly in ReC98's form is accepted (decision of 2026-12-18): ZUN's
+  `asm { loop ... }`, `REP STOSD` with register pseudo-variables, `outport2`,
+  and one-instruction `asm` for register moves whose direction bit TC4J's code
+  generator cannot select. Use it only where the original's instruction
+  cannot be written in C, keep the rest of the function in C, and say why
+  next to it. Copied target bytes, `__emit__` byte arrays for whole bodies
+  and post-build patches remain excluded.
 
 ## Run
 

@@ -8,6 +8,7 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | Path | Kind | Purpose |
 | --- | --- | --- |
 | [audit_compat_dependencies.py](../audit_compat_dependencies.py) | command | Inventory and validate the temporary compat/rec98 migration boundary. |
+| [compare_th04_original_code.py](../compare_th04_original_code.py) | command | Find each product function in the original executable and check its references; list what is not found. |
 | [decoded_function_acceptance.py](../decoded_function_acceptance.py) | command | Validate and cold-replay artifact-local decoded TH04 function acceptance. |
 | [mine_shared_blocks.py](../mine_shared_blocks.py) | command | Mine relocation-normalized cross-game byte blocks as routing candidates only. |
 | [probes/audit_th04_native_maine_mz.py](../probes/audit_th04_native_maine_mz.py) | command | Audit a successful native TH04 MZ at two DOS load segments. |

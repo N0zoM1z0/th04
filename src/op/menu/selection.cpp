@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include "src/shared/rank.hpp"
 
 #include "src/shared/platform/types.hpp"
 #include "src/shared/config/resident.hpp"
@@ -6,6 +7,7 @@
 #include "src/shared/formats/pi.hpp"
 #include "src/shared/hardware/frame_delay.hpp"
 #include "src/shared/hardware/graphics.hpp"
+#include "src/shared/hardware/grcg.hpp"
 #include "src/shared/hardware/input.hpp"
 #include "src/shared/hardware/putsa.hpp"
 #include "src/shared/hardware/vram_planes.hpp"
@@ -34,7 +36,7 @@ void pascal near playchar_titles_put(int sel);
 
 enum { PLAYCHAR_REIMU = 0, PLAYCHAR_MARISA = 1, PLAYCHAR_COUNT = 2 };
 enum { SHOTTYPE_A = 0, SHOTTYPE_B = 1, SHOTTYPE_COUNT = 2 };
-enum { RANK_NORMAL = 1, RANK_EXTRA = 4, STAGE_EXTRA = 6 };
+enum { STAGE_EXTRA = 6 };
 enum { SCOREDAT_CLEARED_A = 1, SCOREDAT_CLEARED_B = 2 };
 enum { FX_WEIGHT_NORMAL = 0 };
 
@@ -93,10 +95,18 @@ inline void dropshadow_put(int left, int top) {
                        (top) + (pad) * 2 + (h), BOX_ROUND)
 #define box_shadow_put(left, top, w, h, pad) \
     box_put((left) + SHADOW_DISTANCE, (top) + SHADOW_DISTANCE, w, h, pad)
-#define shottype_title_top_and_clearflag_for(top, flag, shot) { \
-    top = SHOTTYPE_BOX_TOP + (shot) * (GLYPH_H + SHOTTYPE_BOX_PADDING_Y * 2); \
-    flag = ((shot) == SHOTTYPE_A) ? SCOREDAT_CLEARED_A : SCOREDAT_CLEARED_B; \
-}
+// ZUN's switch, not an expression: the original selects both values per case.
+#define shottype_title_top_and_clearflag_for(top, flag, shot) \
+	switch(shot) { \
+	case SHOTTYPE_A: \
+		top = (SHOTTYPE_BOX_TOP + (SHOTTYPE_A * (GLYPH_H + (SHOTTYPE_BOX_PADDING_Y * 2)))); \
+		flag = SCOREDAT_CLEARED_A; \
+		break; \
+	case SHOTTYPE_B: \
+		top = (SHOTTYPE_BOX_TOP + (SHOTTYPE_B * (GLYPH_H + (SHOTTYPE_BOX_PADDING_Y * 2)))); \
+		flag = SCOREDAT_CLEARED_B; \
+		break; \
+	}
 
 inline void sync_pages_and_delay() {
     vsync_Count1 = 0;

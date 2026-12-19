@@ -1,4 +1,5 @@
-#include <ctype.h>
+#include "src/shared/formats/script_ctype.hpp"
+#include "src/shared/hardware/grcg.hpp"
 
 #include "src/maine/cutscene/state.hpp"
 #include "src/shared/hardware/graphics.hpp"
@@ -12,7 +13,7 @@
 static const screen_x_t BOX_LEFT = 80;
 static const screen_y_t BOX_TOP = 320;
 static const screen_y_t BOX_BOTTOM = 384;
-static const screen_x_t CUTSCENE_PIC_LEFT = 0;
+static const screen_x_t CUTSCENE_PIC_LEFT = 160;
 static const screen_y_t CUTSCENE_PIC_TOP = 64;
 static const pixel_t CUTSCENE_PIC_W = 320;
 static const pixel_t CUTSCENE_PIC_H = 200;
@@ -21,7 +22,8 @@ static const int TEXT_INTERVAL_DEFAULT = 1;
 #ifndef PF_FN_LEN
 static const int PF_FN_LEN = 13;
 #endif
-static const int PI_MASK_COUNT = 4;
+// Unsigned, so that (y % PI_MASK_COUNT) is the original AND 3.
+#define PI_MASK_COUNT 4u
 static const int WEIGHT_BOLD = 2;
 
 typedef unsigned int graph_putsa_fx_func_t;
@@ -62,7 +64,11 @@ inline void script_param_read_number_first(int& ret, int fallback) {
 #define script_op_shake(skip, counter, duration) { \
     script_param_read_number_first(duration, 8); \
     for((counter) = 0; (counter) <= (duration); (counter)++) { \
-        graph_scrollup(((counter) & 1) ? 4 : (RES_Y - 4)); \
+        if((counter) & 1) { \
+            graph_scrollup(4); \
+        } else { \
+            graph_scrollup(RES_Y - 4); \
+        } \
         if(!(skip)) frame_delay(1); \
     } \
     graph_scrollup(0); \

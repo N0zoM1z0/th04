@@ -1,7 +1,7 @@
 /// MAIN dialog translation unit
 /// ---------------------------
 
-#include <ctype.h>
+#include "src/shared/formats/script_ctype.hpp"
 #include <stddef.h>
 
 #include "decomp.hpp"
@@ -172,11 +172,11 @@ inline void dialog_op_linebreak(void) {
 	super_clean(PAT_STAGE, (PAT_STAGE_last + 1)); \
 }
 
-// Existing maintained low-level dialog bodies retain their historical order
-// inside the shared portion of the physical translation unit.
+// The shared dialog bodies in their original order: the STD update callbacks
+// come before the box and face renderers, as in TH04's shared.cpp.
+#include "src/main/dialog/stage_transition.inl"
 #include "src/main/dialog/render_primitives.inl"
 #include "src/main/dialog/fade_in.inl"
-#include "src/main/dialog/stage_transition.inl"
 
 // The original source included the common plaintext-script header here. Its
 // small MAIN surface is recovered locally to keep product compilation free of

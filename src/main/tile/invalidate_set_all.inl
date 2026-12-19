@@ -1,14 +1,13 @@
-// Compiler-routing helper for the historical tile.cpp umbrella.
-//
-// The target's REP STOSD producer is maintained separately as an
-// evidence-backed assembler owner.  This natural C++ helper only supplies the
-// source closure needed by the umbrella TU; it is not an exactness claim.
-static void near tiles_invalidate_set_all(uint32_t value)
+#pragma option -k-
+
+inline void tiles_invalidate_set_all(uint32_t value)
 {
-	const bool dirty = (value != 0);
-	for(int y = 0; y < TILE_FLAGS_Y; y++) {
-		for(int x = 0; x < TILES_MEMORY_X; x++) {
-			halftiles_dirty[y][x] = dirty;
-		}
-	}
+	// ZUN bloat: memset(halftiles_dirty, value, sizeof(halftiles_dirty));
+	// ZUN landmine: Should clear the direction flag to ensure that `REP STOSD`
+	// actually overwrites [halftiles_dirty] instead of the 1,600 bytes before.
+	_ES = FP_SEG(halftiles_dirty);
+	_DI = FP_OFF(halftiles_dirty);
+	_EAX = (value | (value << 8) | (value << 16) | (value << 24));
+	_CX = (sizeof(halftiles_dirty) / sizeof(uint32_t));
+	REP STOSD;
 }

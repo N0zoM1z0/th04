@@ -7,7 +7,10 @@ Historical paths are retained. Read the source/subject note and use fresh output
 
 | Path | Kind | Purpose |
 | --- | --- | --- |
+| [audit_th04_dos_pi.py](../audit_th04_dos_pi.py) | command | Relink MAIN, OP and MAINE in shifted, interleaved and reversed layouts and check every reference against its OMF fixup. |
+| [audit_th04_pi_registers.py](../audit_th04_pi_registers.py) | command | Screen immediate values that reach an address use through registers in the DOS products. |
 | [build.py](../build.py) | command | Build/publish local-source DOS products after all requested build and link audits. |
+| [build_th04_zun_pi.py](../build_th04_zun_pi.py) | command | Build ZUN.COM with every embedded program moved, for the position-independence route. |
 | [build_zun_composite.py](../build_zun_composite.py) | command | Build the local-source ZUN container and embedded resident components. |
 | [export_windows_play.py](../export_windows_play.py) | command | Package verified DOS products and launchers while retaining nonproduct image files. |
 | [play_invincible.py](../play_invincible.py) | command | Build/package the separately staged invincible MAIN variant for testing. |

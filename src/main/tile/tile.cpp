@@ -6,6 +6,7 @@
 
 #include "src/main/tile/tile.hpp"
 #include "src/main/bg.hpp"
+#include "decomp.hpp"
 
 // Keep the umbrella declaration-only. Pulling the larger gameplay headers
 // here would reintroduce legacy compatibility definitions into this one TU.
@@ -26,4 +27,7 @@ extern uint8_t render_all_time;
 
 #include "src/main/tile/invalidate_set_all.inl"
 #include "src/main/tile/invalidate_reset.inl"
+
+#pragma codestring "\x90"
+
 #include "src/main/tile/render.inl"

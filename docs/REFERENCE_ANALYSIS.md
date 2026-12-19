@@ -76,9 +76,12 @@ in P0244. Its counter screens hexadecimal operands in selected assembly
 dumps against each executable's ZUN data range. The authors resolve
 addresses to symbols and distinguish constants from references. The FAQ
 excludes structure resizing, and the counter disables address counting
-for TH04 `ZUN.COM`. The DOS source at `d21200a` lacks an equivalent
-whole-artifact reference audit. The exactness ledgers and portable play
-results measure other properties.
+for TH04 `ZUN.COM`. The exactness ledgers and portable play results
+measure other properties. The maintained DOS programs pass the same source
+criterion and TH08's stricter checks of every linked reference, shared
+storage and moved layouts played next to the original game.
+[Local PI evidence](reconstruction/product/TH04_DOS_POSITION_INDEPENDENCE.md).
+
 [FAQ and scope](https://github.com/nmlgc/rec98.nmlgc.net/blob/master/faq.html#L185),
 [counter configuration](https://github.com/nmlgc/rec98.nmlgc.net/blob/master/rec98repo.go#L179),
 [TH04 milestone](https://rec98.nmlgc.net/blog/2023-06-13).
@@ -91,9 +94,10 @@ results measure other properties.
   [local entry](../src/maine/end/main.inl#L4),
   [link audit](../scripts/probes/audit_th04_native_irq_vectors.py).
 - **OP.** The EGC setup write to `0000:0495h` updates PC-98 BIOS state.
-  A scan of direct literal memory operands in maintained source found
-  hardware and DOS accesses of this kind. Register-carried addresses and
-  relative assumptions still need review. [EGC setup](../src/op/hardware/egc_start_copy.inl#L11).
+  The portrait-border offsets carried across menu branches select VRAM.
+  The resident pointer displacement follows its mapped symbol in the
+  relinks. [EGC setup](../src/op/hardware/egc_start_copy.inl#L11),
+  [portrait offsets](../src/op/menu/selection.cpp#L64).
 - **MAIN.** The carpet code looks up its tables through symbols.
   `HUD_SCORE_PUT` resolves `_hiscore` symbolically and reaches `_score` by
   decrementing through the end of the adjacent array. Pinned TASM/TLINK
@@ -109,21 +113,15 @@ results measure other properties.
   [score routine](../src/main/score/update.asm#L72),
   [upstream score routine](https://github.com/nmlgc/ReC98/blob/b6ba5b0a529edbb31efdf8c0e939263804f8ee47/th04/main/scoreupd.asm#L68),
   [random ring](reconstruction/main/TH04_MAIN_RANDRING_SEMANTICS_V1244.md).
-- **ZUN.** The composite builder adjusts the directory when an embedded
-  COM changes size. An unreachable one-byte insertion before the
-  selector's directory assembled and linked, but the builder rejected
-  the resulting 224-byte stub. The maintained launcher contract pins
-  three stub lengths and reads the COMCSTM header fields at fixed offsets.
+- **ZUN.** The composite builder derives the directory from the component
+  sizes. `build_th04_zun_pi.py` moves the selector and all four embedded
+  programs and checks their references. The outer stub reads the COMCSTM
+  header through named fields at the offsets the header format fixes.
   [Composite builder](../scripts/build_zun_composite.py#L22),
   [selector](../src/zun/launcher/selector.asm#L127),
-  [header consumer](../src/zun/launcher/customization_stub.asm#L18).
+  [header consumer](../src/zun/launcher/customization_stub.asm#L7).
 
-The bounded receipts are indexed as `ev-th04-main-pi-score-adjacency`
-and `ev-th04-zun-pi-selector-length`. To extend coverage, relink the
-three DOS executables after moving code and DGROUP owners, read back
-the linked references against the new MAP, and run their exercised
-paths on the shifted builds. Keep this check independent of the
-original-layout byte comparison.
+The score adjacency receipt is indexed as `ev-th04-main-pi-score-adjacency`.
 
 ## ReC98 Oracle assessment
 

@@ -17,10 +17,7 @@ FILE_SIZE proc far
     push bx
     push si
     push di
-    mov bx, file_Handle
-    cmp bx, -1
-    je short size_error
-
+    mov bx, file_Handle       ; master.lib asks DOS even without an open file
     mov ax, 4201h             ; query current physical position
     xor cx, cx
     xor dx, dx

@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import fcntl
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -145,6 +146,8 @@ def build_product(artifact: str, work: Path, cache: Path | None,
 
 
 def main() -> int:
+    for name in ("DISPLAY", "WAYLAND_DISPLAY"):  # console tools only, never open a window
+        os.environ.pop(name, None)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", nargs="+", choices=PRODUCTS, default=list(PRODUCTS))
     parser.add_argument("--output-dir", type=Path, default=ROOT / ".analysis/build/th04")

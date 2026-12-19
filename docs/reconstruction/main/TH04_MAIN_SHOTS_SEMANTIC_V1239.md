@@ -88,3 +88,9 @@ manifests need a dependency-coherent semantic-header and point-number staging
 repair before another cold run; neither failure justifies a scaffold allowlist
 change. The existing v177 exact evidence remains unchanged, and this batch adds
 no exact promotion.
+
+Both blockers are resolved: the half-turn constant is mapped back to the
+scaffold literal, and the point-number body no longer declares TH04's
+structure in the shared include. The full replay passes
+(`ev-th04-main-exact-replay-full-pi`; details in the
+[PI note](../product/TH04_DOS_POSITION_INDEPENDENCE.md#reconstruction-errors-found)).

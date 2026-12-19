@@ -30,7 +30,7 @@ struct reimu_orb_t {
 
 extern reimu_orb_t orb_template;
 extern unsigned char orb_patnum_base;
-extern unsigned char reimu_orbs_visible;
+extern unsigned char reimu_trail_visible;
 extern signed char reimu_bg_pulse_direction;
 extern bool palette_changed;
 extern nearfunc_t_near bg_render_bombing_func;
@@ -67,7 +67,7 @@ void pascal far reimu_update(void)
     switch(boss.phase) {
     case 0:
         if(boss.phase_frame == 0) {
-            reimu_orbs_visible = 0;
+            reimu_trail_visible = 0;
         }
         boss_hittest_shots_invincible();
         if(boss.phase_frame <= 96) {
@@ -111,7 +111,7 @@ void pascal far reimu_update(void)
         }
         boss_phase_next(ET_CIRCLE, 6300);
         boss.sprite = 129;
-        reimu_orbs_visible = 0;
+        reimu_trail_visible = 0;
         goto update_tail;
 
     case 3:
@@ -218,7 +218,7 @@ void pascal far reimu_update(void)
         }
         boss_phase_next(ET_SW_NE, 2700);
         boss.sprite = 129;
-        reimu_orbs_visible = 0;
+        reimu_trail_visible = 0;
         goto update_tail;
 
     case 7:
