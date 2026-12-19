@@ -85,6 +85,8 @@ Before target-dependent work:
 - Never manufacture equality with copied target byte arrays, fake returns,
   inert padding, ABI lies, or target-derived inline assembly.  Genuine
   handwritten/undecompilable assembly must be classified and justified.
+  Inline assembly in ReC98's form is accepted where C cannot express the
+  original instruction (see `docs/RE_WORKFLOW.md`).
 
 Use these claim words precisely:
 

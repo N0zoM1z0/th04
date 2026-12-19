@@ -44,3 +44,6 @@ SDL Esc requeue failure remain distinct. Compiler namespace failures and all
 source/program/trace evidence are retained. Prior UBSan Normal-clear acceptance
 stays revoked:0x19 is an unplayed sentinel after a failed survival route; this
 batch does not retry or promote that full-route claim.
+
+
+Published native head: `853e012509849ae2f218972594e67eb6fd591ceb`.

@@ -4,7 +4,10 @@
 
 The active product goal is to build these four artifacts from maintained TH04
 source and run the complete PC-98 game. Native executable bytes may differ from
-the originals. Historical exact reconstruction remains a separate ledger;
+the originals. Behavioral validation compares original DOS with reconstructed
+DOS first, and also checks native x64 game state and effects. Successful builds
+or native-host agreement do not establish those parity claims. Historical exact
+reconstruction remains a separate ledger;
 MAIN's two remaining exactness cases are deferred.
 
 The four artifacts have distinct responsibilities:
@@ -149,7 +152,8 @@ calibration scaffold rather than the TH04 product layout. See
 `compat/rec98/README.md`.
 
 All four products now build from maintained TH04 source without `masters.lib`.
-Complete normal gameplay is still under runtime validation. The compatibility
+The user reports complete Normal Windows routes; automated full-route and
+cross-emulator validation remain separate. See [current status](RE_HANDOFF.md). The compatibility
 audit finds no product include dependency on `compat/rec98/`, but several exact
 Oracles still compile through pinned ReC98 scaffolding. Do not
 conceal that gap with copied declarations or a bulk import. Recover bounded
@@ -158,10 +162,48 @@ corroboration. Keep each artifact's build/link and acceptance ownership
 explicit even for shared source. Decoded function acceptance in a packed
 artifact is not a raw packed-file byte extent.
 
-Exact reconstruction and a future portable runtime are separate products.  A
-portable branch may replace segmentation and hardware access only after the
-exact branch has captured the behavior and a differential runtime Oracle can
-guard the change.
+Historical exact reconstruction and the active native runtime are separate
+products. The `port/modern-64` branch replaces segmentation and hardware access
+with typed owners and explicit adapters, guarded by independent original
+runtime comparisons. Native acceptance never promotes a historical exact unit.
+
+The original booted-DOS v1440 probe observes OP's MAIN transition through
+INT21 AX4B03 overlay loading with a retained PSP. The environment filename is
+updated before transfer. Model executable generations separately from PSP
+addresses and require actual entry/image evidence when identifying a new
+owner; a new filename or reused PSP is insufficient. Full process/resident
+lifecycle validation remains separate. The later paired v1440 route proves
+MAIN Quit -> original MAINE -> fresh original OP using full entry images,
+retirement of old MAIN observers before reuse, and shared resident content/use.
+The paired v1441 extension captures ten complete conventional RAM checkpoints
+per side, verifies the linked resident MCB 9FEE/data 9FEF/owner FFFF extent, and
+observes actual second MAIN entry. The owner field does not attest a live
+PSP FFFF. The admitted v1442 extension follows 600 second-MAIN actor updates,
+with a new observer generation and literal unmodified process IDs. Shot is tied
+to its first actual actor-update store and CPU/DGROUP snapshot. The timed-input
+negative remains separate; physical timing and continuous lifetime are open.
+
+The v1443 four-source surface requires a complete same-run cold product cohort
+and independently binds each installed disk slot, full load image and actual
+guest PC to its own file. Actual DOS4B00 boot transfers use RETF for four ZUN
+invocations and initial OP; later4B03 overlays use far JMP. OP counter ownership
+comes from each artifact's own MAP/opcode and runtime CPU/RAM readback. Parent
+PSP875/MCB874 anchors MCB walks across child reuse. New original/source routes
+admit nine entries and both MAIN state components (7547 then600 updates), six
+resident256 samples and physical saves. The aggregate retains270/10 post-reset
+input differences. Source fresh OP needs four confirmations versus original
+three; an earlier fixed three-pulse source route remains incomplete. Bounded
+state agreement does not establish UI/input timing or whole-game fidelity.
+
+The v1444 OP diagnosis demonstrates a context dependency: both target and
+maintained character-menu code leave an input byte uninitialized. Later source
+render completion exposes a held confirmation to that nonzero stack latch,
+which ignores it until a no-input sample. Equivalent configured MAIN state
+after additional keys does not settle that menu behavior. Preserve the target's
+undefined behavior in historical reconstruction and measure helper/render costs
+before changing product semantics. An input-plan experiment with matching
+declared inputs still has152 pre-change raw RAM differences; it supports the
+observed gate mechanism without proving identical-state causality.
 
 ## Private and generated state
 

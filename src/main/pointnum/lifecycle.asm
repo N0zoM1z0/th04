@@ -4,40 +4,9 @@
 ; two EVEN directives own layout bytes between logical function bodies; those
 ; bytes are physical source ownership, not function-body credit.
 
-POINTNUM_H = 8
-POINTNUM_W = 8
-POINTNUM_TIMES_2_W = 16
-POINTNUM_POPUP_DISTANCE = (12 shl 4)
-POINTNUM_POPUP_FRAMES = 24
-POINTNUM_FRAMES = 36
-POINTNUM_DIGITS = 4
-POINTNUM_YELLOW_COUNT = 200
-POINTNUM_WHITE_COUNT = 200
-POINTNUM_COUNT = 400
-POINTNUM_SIZE = 16
-F_FREE = 0
-F_ALIVE = 1
-F_REMOVE = 2
-
-PN_FLAG = 0
-PN_CENTER_CUR_X = 2
-PN_CENTER_CUR_Y = 4
-
-Point struc
-	x dw ?
-	y dw ?
-Point ends
-
-pointnum_t struc
-	flag db ?
-	age db ?
-	PN_center_cur Point <?>
-	PN_center_prev_y dw ?
-	PN_digits_lebcd db POINTNUM_DIGITS dup(?)
-	PN_width dw ?
-	PN_times_2 db ?
-	db ?
-pointnum_t ends
+; The TH04 declarations are in lifecycle.context.inc. ReC98 includes this
+; body from both TH04 and TH05, whose point-number structures differ, so the
+; body itself declares nothing.
 
 public POINTNUMS_INIT
 pointnums_init proc near

@@ -1,5 +1,11 @@
 # TH04 native VSync interrupt owner
 
+Since 2026-12-19 the product uses master.lib's own vsync module
+(`src/shared/hardware/vsync.asm`), byte-identical to the original in MAIN, OP
+and MAINE; see [master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md). The
+probe below now links that module and passes again. The rest of this note
+describes the earlier TH04-local implementation.
+
 2026-09-27 product-build investigation. `src/shared/hardware/vsync_irq.asm`
 owns `VSYNC_START`, `VSYNC_END`, `_vsync_Count1`, `_vsync_Count2`, and
 `_vsync_Proc` for the TH04 product build. Its far Pascal entry points install
@@ -58,8 +64,10 @@ and vector/PIC restoration on exit.
 
 The semantic/readable input/timing batch names the existing PIC ports and mask
 bits, DOS vector requests, PC-9821 mode selectors and the unsigned fractional
-cadence accumulator. Repeated START resets both counters and cadence state
-before checking whether it already owns the hooks. The saved mask stores the
+cadence accumulator. The v1234 source reset both counters and cadence state before checking hook
+ownership. v1400 falsifies that cadence reset and early count reset: the
+original query runs with the old increment/counters; START then selects the
+new increment and clears only the counters, preserving the accumulator. The saved mask stores the
 original VSync bit with ones in other positions, so END's AND preserves the
 current other mask bits; it also serves as a nonzero ownership sentinel.
 An accumulator carry skips both logical counters and the callback but still
@@ -100,6 +108,28 @@ The final existing DOS lifecycle replay passes at
 The literal-macro build preserves all three complete native MZs and their
 ordered relocations; see the [input/timing result](../packed/TH04_SHARED_INPUT_WAIT_V565.md).
 
+## Current shared lifecycle correction (v1400)
+
+Original MAIN/OP/MAINE have independently attested START/IRQ owners at
+0000:236C/23E0, 0000:2552/25C6 and 0000:2110/2184. Current shared ASM
+queries before increment selection/count clear and never clears the accumulator.
+Each complete current root linked product reproduces108 seeded original cases,
+including an actual IRQ nested inside an explicit authored BIOS STI/NOP/IRET
+mock. Existing DOS vector/callback/END tests pass for both old and new code;
+the frozen old code rejects96/108 new cases. This does not execute physical
+BIOS/CRT wrapper timing or establish natural31kHz acceptance.
+
+The original callback pointers are MAIN DGROUP076E, OP0850, MAINE03FC.
+They are initialized DATA, separate from Count1/Count2 and BSS phase. Earlier
+OP diagnostics seeded unrelated1AD0 while the actual callback remained zero.
+The corrected seed and opcode guards preserve all12 prior complete traces
+and semantic results; old receipts are retained with this narrowed scope.
+
+Four cold root products, complete linked vector/CS/switch audits and fresh
+15984+4 selected-state bundled-Demo boundaries pass. Current x64 C++ manifest
+512/5474b8e3 is unchanged. See [the differential note](TH04_REPLAY_DIFFERENTIAL.md)
+for commands, immutable evidence, recovery and the next frontend timing owner.
+
 ## Native OP palette VSync wait recovery (v1407)
 
 Fixed native base48e05da now separates palette VSYNC_WAIT from frame_delay.
@@ -113,7 +143,7 @@ the palette loop and once per speed-loop iteration (0632/0643/0676/0687).
 
 Cold producer524/d9edcdf5 passes77 GNU programs/75 CTests and13 optimized
 UBSan programs/10 focused contracts. Each compiler passes32 unchanged-original
-controls at load1000/3333 and432 independent ideal raster/cadence vectors
+controls at load 1000/3333 and432 independent ideal raster/cadence vectors
 (1296 waits), including FFFF-to-zero and status/IRQ edge separation.
 Count1/GDC inputs are explicit consumer stimuli, not measured physical IRQs.
 The real48e05da startup predecessor fails the new counter-retention contract.
@@ -124,13 +154,82 @@ The first cold build failed the valid-final-edge overflow contract (74/75).
 Its source/program/logs remain frozen; v2 repairs exhaustion and passes.
 This batch changes native wait/startup source, with no new DOS product or
 historical exact promotion. The older25-byte compiler-service observation describes only the polling
-producer, not the complete original function. Shared DOS vsync_wait.cpp still implements only
-port polling; recover its installed-owner branch in a separate cold replay.
+producer, not the complete original function. At that frozen v1407 producer, shared DOS was polling-only. The v1408
+DOS recovery below resolves that gap; earlier receipts retain their old scope.
 Other native scene wait adapters, CPU/loading/ISR costs, complete pictures,
 Boss/death/process, second-emulator and Windows acceptance remain open.
 
 
 Goal active; CPU1/nice19 serial and muted; no Windows GUI/focus/keys/audio.
+
+## DOS installed-owner wait recovery (v1408)
+
+Target-observed complete waits (38 bytes each, CS relative to the recorded
+MZ load segment) share one entry ownership test and two far returns:
+
+| Artifact | CS:entry | DGROUP | Owner offset | Count1 / Count2 offsets | Complete wait SHA-256 |
+| --- | --- | --- | --- | --- | --- |
+| MAIN | 0000:2462 | 2134 | 0774 | 2AB2 / 2AB4 | 5e5f6eaacf8833847359e88c6d2531d35d816533d5b8e49ee2a51cc454b1a5d6 |
+| OP decoded | 0000:2648 | 0F34 | 0856 | 1AC6 / 1AC8 | 989ba1d57373892c48f460097161f08d5391388535059d007327fda0f4e45b20 |
+| MAINE decoded | 0000:2206 | 0E53 | 0402 | 0EFA / 0EFC | 122568ac75a194b3118dd40772ae4e55352102a549344ffb08f2b3e3c53b21d0 |
+
+The installed path snapshots a WORD and loops until inequality. The unowned
+path finishes any current blank before waiting for a rising blank. Neither
+clears either counter. START forces its saved mask byte to FBh/FFh; END clears
+it. Maintained ASM adds only `_vsync_OwnerMask label byte` on this existing
+storage. The C++ consumer declares a volatile cdecl byte and branches once,
+retaining the literal-macro GDC expressions and large-model Pascal far ABI.
+No copied target instructions or extra owner flag are introduced.
+
+Compiler-observed: all four DOS products cold-built with pinned TC4J/TASM/TLINK,
+no object reuse; conservative 1,425-file freeze is
+`d9383fa59b0fbb61a8c9cae8e73511890e6a3d089afc2c6382672ccae7fdccd8`.
+The initial root representation has four pre-existing CRLF/mixed ASM inputs;
+the isolated freeze uses their Git/attributes LF representation. These are
+literal different source hashes; preserve old freezes rather than calling
+them identical. Compiler receipts, MAP module names and complete OMF CODE
+contributions attest 49-byte waits: MAIN 2276:0007, OP 0E42:0002, MAINE 0D81:0004.
+The public owner alias agrees with START/END's derived DGROUP offset.
+Links/MZ/IRQ vectors and MAIN bullet tables pass; ZUN also cold-replays.
+Historical 661/663 and library-excluded wait boundaries are not promoted.
+
+Runtime-observed at loads 1000/3333: 176 controls per artifact (528 total).
+Owners 0/1/FB/FF, WORD extremes, decrement and 256 changes test inequality and
+WORD reads. 72 actual original/compiled ISR/IRET injections test one/two/four
+cadence pulses, carry and FFFF wrap.24 midwait owner mutations retain the
+entry-selected path. 324 existing START/IRQ/END cases also pass. Counters,
+owner, ordered port events, stack and each artifact's callee-saved register
+seeds agree. Raw AX/DX/FLAGS returns and differing DS mappings are recorded
+separately; this is not whole-register equality or physical ISR latency.
+
+The real retained polling-only predecessor products reject 136 installed-owner
+cases each; 40 unowned cases remain equal. The reader records their actual
+GDC I/O, unchanged counts and complete instruction trace before rejection.
+A fresh muted GAME.BAT→OP→four-Demo capture passes all 15,984 gameplay plus 4
+terminal original selected input/score/RNG boundaries. Earlier complete
+pool/video acceptance is not reassigned to these new products.
+
+Three observer limitations are retained with narrow evidence. On original OP
+0000:2648 at load 1000, adding pinned Unicorn 1.0.2 unrestricted MEM_READ hooks
+breaks the GDC far return: four disabled-hook controls pass, four enabled-hook
+controls reject, independently of CODE tracing and IF seed. The reader uses
+explicit instruction-boundary Count1 operands without that hook. Paused IP
+at load 3333 is a low linear API address; real CODE landing/CS and IRET stack
+unwind establish logical return instead. Callback assertions in the first
+predecessor reader were swallowed and repeated; that owned run was stopped,
+its transcript archived, and final postconditions retain observed failures.
+No guest wait opcode, IRQ body, RETF or IRET is replaced.
+
+
+Published-main CI subsequently passes the actual Ghidra/JDK, live MAIN and
+Oracle mutation gates as well as all 451 tests and ledger/catalog checks.
+Four pre-existing mixed/CRLF source representations were backed up and
+normalized to Git/attributes LF, with zero logical/index diff; all 1,425
+live-main product inputs now equal the cold producer literally. The old
+raw source archive keeps its fb50205b identity. `root-eol-normalization.json`
+and `publication-final.json` retain the publication/identity guards.
+Live-main source-backed Python caches reclaim another 8.52 MiB after CI;
+total reclamation is 416.18 MiB, disjoint from frozen native cleanup.
 
 ## Joined native palette waits and text writers (v1412)
 
@@ -155,42 +254,6 @@ hashes and passes 15,988 original selected-state boundaries. GNU/UBSan output
 sets agree. This remains scoped runtime agreement, with no exact, complete
 picture, physical CPU/IRQ timing or Windows acceptance claim.
 
-
-## Native MAINE delay and black-fade boundaries (v1413)
-
-Isolated native producer 530/96e2008a restores shared Animation's logical
-WORD parameter boundaries. A zero frame_delay continues on the same call;
-negative arguments become unsigned WORD waits. Black fades align once, then
-use signed WORD speed: nonpositive values skip all per-group waits. The
-optional PaletteSink reports every fade-generated palette_show, including
-all 18 updates on one admission for zero speed. Explicit tone requests stay
-in RequestSink. This is a logical refresh projection, with no shared Count1
-owner, CPU execution cost or elapsed raster/IRQ timing claim.
-
-Both cold GNU and optimized UBSan/bounds build all 80 programs and pass all
-78 CTests. Complete original MAINE 0CC7:0033..0047 frame_delay and
-0000:0622..06A3 black fades pass 72 cases at loads 1000/3333; the actual
-0000:2206..222B wait executes inside each fade. Count1 pulses are explicit
-stimuli and palette_show is a guarded tone observer. All 36 native vectors
-match, including WORD truncation, zero and 7FFFh/8000h boundaries.
-
-The actual 9a7f380 Animation predecessor differs in all seven complete
-boundary traces. Current Congratulations retains 32 original branches,
-50 original fade/key clocks and 20 complete PI-page comparisons per compiler;
-verdict retains 916 state/request cases and 10 clock/key controls. Their
-pixel references retain their earlier native decoder producer. Eight muted
-startup/four-Demo/fresh-OP routes retain all 129 prior hashes per profile and
-15,988 original selected-state boundaries each. No exact/full-game promotion.
-
-Replay: `.analysis/reconstruction/probes/native-maine-animation-v1413/`;
-producer: `.analysis/worktrees/native-maine-animation-v1413/.analysis/port64/native-maine-animation-v1413/`.
-`focused-gnu.json`, `focused-ubsan.json` and `focused.json` record commands.
-Use `th04-port64-cutscene-contracts` for Congratulations/verdict helpers;
-frozen port readers need read-only `PYTHONPATH=ROOT` for the HDI parser.
-Failed missing-parser/wrong-program recipes remain. Verified retirement
-reclaims 505.69 MiB net; full source/projections, selected programs and
-predecessor remain. Continue actual elapsed scene wait ownership; physical
-timing, complete pictures, broader Boss/death/process and Windows stay open.
 
 ## Joined native MAINE wait consumers (v1416)
 
@@ -588,3 +651,6 @@ Initial producer548/e1668317 passed the first load but its callback compared
 Unicorn memory-hook linear EIP as segment IP at load3333 and rejected its own
 control. Failed source/programs/logs remain distinct; current Oracle normalizes
 EIP against the recorded load segment and traps callback errors explicitly.
+
+
+Published native head: `7db5699ef72067848ad4970bbf0e8da9d69e6c56`.

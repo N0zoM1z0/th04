@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "src/shared/rank.hpp"
 
 #include "src/shared/platform/types.hpp"
 #include "src/shared/platform/pc98.hpp"
@@ -15,11 +16,6 @@
 
 enum {
     STAGE_EXTRA = 6,
-    RANK_EASY = 0,
-    RANK_NORMAL = 1,
-    RANK_HARD = 2,
-    RANK_LUNATIC = 3,
-    RANK_EXTRA = 4,
     ES_BAD = 0xFE,
     ES_GOOD = 0xFF,
 };
@@ -45,18 +41,19 @@ extern char aTimes[], aTimes_0[], aPoint[], a_ude_txt[];
 extern char aBhbhbhbhbhbhu_[], aPicacovVVcvsfT[], aUde_pi[];
 }
 
-#if defined(TH04P)
 #pragma codeseg MAINE_01_TEXT GROUP_01
-#else
-#pragma codeseg MAINE_01_TEXT maine_01
-#endif
+// The original's order: the near calls between these functions depend on it.
+// Word alignment puts a 00h byte before the switch tables of sub_B9F2() and
+// sub_BB81(); it starts after the structures above.
+#pragma option -a2
 #include "src/maine/end/graph_3_digit_put.inl"
-#include "src/maine/end/graph_fraction_of_million_put.inl"
-#include "src/maine/end/skill_apply_and_graph_percentage_put.inl"
 #include "src/maine/end/sub_B81D.inl"
+#include "src/maine/end/skill_apply_and_graph_percentage_put.inl"
+#include "src/maine/end/graph_fraction_of_million_put.inl"
 #include "src/maine/end/sub_B9F2.inl"
 #include "src/maine/end/sub_BB81.inl"
 #include "src/maine/end/verdict_animate.inl"
+#pragma option -a.
 #pragma codeseg
 
 #undef byte_124EF

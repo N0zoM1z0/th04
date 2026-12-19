@@ -10,6 +10,8 @@ if GAME ge 2
 else
 	SUPERWAV_ARRAY_SIZE equ 64
 endif
+; master.lib's super_wave_put[bss]
+.data?
 wave_address	dw	SUPERWAV_ARRAY_SIZE dup (?)
 wave_shift	dw	SUPERWAV_ARRAY_SIZE dup (?)
 wave_mask	dw	SUPERWAV_ARRAY_SIZE dup (?)

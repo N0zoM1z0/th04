@@ -30,63 +30,80 @@ static const int HELP_TOP = CHOICE_TOP;
 static const int HELP_W = 46 * GLYPH_HALF_W;
 static const int HELP_LINES = 9;
 
-typedef void (near pascal *near setup_anim_t)(screen_x_t, screen_y_t);
-typedef void (near pascal *near setup_choice_t)(int, vc2);
-typedef void (near *near setup_help_t)(void);
 
 #pragma codeseg OP_NATIVE_TEXT OP_NATIVE_01
 
-static void near animate_window(
-    int left, int top, int content_w, int lines, setup_anim_t animate
-)
-{
-    window.w = (16 + content_w + 16) / 16;
-    if(lines != 1) {
-        window.h = (16 + lines * GLYPH_H) / 16;
-    }
-    animate(left - 16, top - 8);
+static const vc2 COL_INACTIVE = 0;
+static const vc2 COL_ACTIVE = V_WHITE;
+
+// ZUN's inline window animation and submenu macro, expanded in both menus as
+// in the original.
+inline void window_animate(
+	screen_x_t content_left,
+	screen_y_t content_top,
+	pixel_t content_w,
+	int content_lines,
+	void (near pascal *near animate_func)(screen_x_t, screen_y_t)
+) {
+	window.w = ((16 + content_w + 16) / 16);
+	if(content_lines != 1) {
+		window.h = (((8 * 2) + (content_lines * GLYPH_H)) / 16);
+	}
+	animate_func((content_left - 16), (content_top - 8));
 }
 
-static void near setup_submenu_impl(
-    int& selection, const shiftjis_t *caption, int choice_count,
-    int choice_default, setup_choice_t put_choice,
-    setup_help_t put_help, input_t increment_input
-)
-{
-    animate_window(CAPTION_LEFT, CAPTION_TOP, CAPTION_W, 1, singleline);
-    graph_putsa_fx(CAPTION_LEFT, CAPTION_TOP, V_WHITE, caption);
-
-    animate_window(CHOICE_LEFT, CHOICE_TOP, CHOICE_W, choice_count, dropdown);
-    for(selection = 0; selection < choice_count; selection++) {
-        put_choice(selection, selection == choice_default ? V_WHITE : 0);
-    }
-
-    animate_window(HELP_LEFT, HELP_TOP, HELP_W, HELP_LINES, dropdown);
-    put_help();
-
-    selection = choice_default;
-    for(;;) {
-        input_wait_for_change(0);
-        frame_delay(1);
-        if(key_det & (INPUT_OK | INPUT_SHOT)) break;
-        if(key_det & increment_input) {
-            put_choice(selection, 0);
-            selection = (selection + 1 == choice_count) ? 0 : selection + 1;
-            put_choice(selection, V_WHITE);
-        }
-        if(key_det & ((INPUT_UP | INPUT_DOWN) & ~increment_input)) {
-            put_choice(selection, 0);
-            selection = (selection == 0) ? choice_count - 1 : selection - 1;
-            put_choice(selection, V_WHITE);
-        }
-    }
-
-    animate_window(HELP_LEFT, HELP_TOP, HELP_W, HELP_LINES, rollup);
-    animate_window(CHOICE_LEFT, CHOICE_TOP, CHOICE_W, choice_count, rollup);
+#define setup_submenu( \
+	sel, \
+	caption, \
+	choice_count, \
+	choice_default, \
+	choice_put, \
+	help_put, \
+	increment_input \
+) { \
+	window_animate(CAPTION_LEFT, CAPTION_TOP, CAPTION_W, 1, singleline); \
+	graph_putsa_fx(CAPTION_LEFT, CAPTION_TOP, V_WHITE, caption); \
+	\
+	window_animate(CHOICE_LEFT, CHOICE_TOP, CHOICE_W, choice_count, dropdown); \
+	for(sel = 0; sel < choice_count; sel++) { \
+		choice_put( \
+			sel, ((sel == choice_default) ? COL_ACTIVE : COL_INACTIVE) \
+		); \
+	} \
+	\
+	window_animate(HELP_LEFT, HELP_TOP, HELP_W, HELP_LINES, dropdown); \
+	help_put(); \
+	\
+	sel = choice_default; \
+	while(1) { \
+		input_wait_for_change(0); \
+		frame_delay(1); \
+		if((key_det & INPUT_OK) || (key_det & INPUT_SHOT)) { \
+			break; \
+		} \
+		if(key_det & increment_input) { \
+			choice_put(sel, COL_INACTIVE); \
+			if(sel == (choice_count - 1)) { \
+				sel = 0; \
+			} else { \
+				sel++; \
+			} \
+			choice_put(sel, COL_ACTIVE); \
+		} \
+		if(key_det & (~increment_input & (INPUT_UP | INPUT_DOWN))) { \
+			choice_put(sel, COL_INACTIVE); \
+			if(sel == 0) { \
+				sel = (choice_count - 1); \
+			} else { \
+				sel--; \
+			} \
+			choice_put(sel, COL_ACTIVE); \
+		} \
+	} \
+	\
+	window_animate(HELP_LEFT, HELP_TOP, HELP_W, HELP_LINES, rollup); \
+	window_animate(CHOICE_LEFT, CHOICE_TOP, CHOICE_W, choice_count, rollup); \
 }
-
-#define setup_submenu(sel, caption, count, initial, choice, help, inc) \
-    setup_submenu_impl(sel, caption, count, initial, choice, help, inc)
 
 #include "src/op/setup/setup_bgm_menu.inl"
 #include "src/op/setup/setup_se_menu.inl"

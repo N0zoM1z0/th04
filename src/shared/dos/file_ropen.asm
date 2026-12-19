@@ -1,9 +1,14 @@
 ; Open one file for reading through the MASTER single-file state.
-; Near Pascal ABI: one near filename pointer, callee removes two bytes.
+; Pascal ABI: one filename pointer, removed by the callee. ZUN.COM passes a
+; near pointer; MAIN, OP and MAINE use master.lib's far version.
 
 .8086
 
+ifdef TH04_LARGE_PRODUCT
+extrn DOS_ROPEN:far
+else
 extrn DOS_ROPEN:near
+endif
 
 _DATA segment word public 'DATA' use16
 extrn file_BufferPos:dword
@@ -37,15 +42,10 @@ endif
     jne short ropen_done
 
 ifdef TH04_LARGE_PRODUCT
-    push ds
-    lds dx, dword ptr [bp+FILENAME_OFF]
-    mov ax, 3D00h
-    int 21h
-    pop ds
-else
+    push word ptr [bp+FILENAME_OFF+2]
+endif
     push word ptr [bp+FILENAME_OFF]
     call DOS_ROPEN
-endif
     sbb bx, bx
     or ax, bx
     mov file_Handle, ax

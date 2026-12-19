@@ -55,9 +55,10 @@ product tree has no checked-in asset owner, so no target-derived byte array is
 introduced. The receipt's partial MZ is 188,169 bytes with 1,163 relocations;
 it remains a link diagnostic, not a complete MAIN build or startup result.
 
-The MAIN probe explicitly excludes the portable far display-control owner
+The MAIN probe explicitly excluded the portable far display-control owner
 `src/shared/hardware/display_control.asm` so masters.lib's near `_TEXT` GRCG
-entry points remain authoritative. `super_cancel_pat` is placed in `_TEXT`
+entry points remained authoritative. (MAIN now links master.lib's own GRCG
+modules in `_TEXT`; see [master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md).) `super_cancel_pat` is placed in `_TEXT`
 inside the portable BFNT owner to satisfy masters.lib's same-segment near call;
 the rest of that owner remains SHARED. These are link-routing observations,
 not exact-promotion claims.

@@ -64,9 +64,8 @@ _mugetsu_transition_func dw ?
 _mugetsu_anchor            db 4 dup(?)
 _mugetsu_gather_frame_offset dw ?
 
-public _reimu_pattern_angle_delta, _reimu_orbs_visible
+public _reimu_pattern_angle_delta
 _reimu_pattern_angle_delta db ?
-_reimu_orbs_visible        db ?
 
 public _yuuka5_cloud_accum, _yuuka5_cloud_step, _yuuka5_sweep_x
 public _yuuka5_palette_tone
@@ -75,9 +74,7 @@ _yuuka5_cloud_step    db ?
 _yuuka5_sweep_x      dw ?
 _yuuka5_palette_tone db ?
 
-public _yuuka6_aux_state, _yuuka6_aux_pos, _yuuka6_pattern_prev
-_yuuka6_aux_state   db ?
-_yuuka6_aux_pos     db 4 dup(?)
+public _yuuka6_pattern_prev
 _yuuka6_pattern_prev db ?
 
 _BSS ends

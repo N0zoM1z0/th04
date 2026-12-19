@@ -2,6 +2,7 @@
 #include "src/shared/config/resident.hpp"
 #include "src/shared/formats/pi.hpp"
 #include "src/shared/hardware/frame_delay.hpp"
+#include "src/shared/hardware/grcg.hpp"
 #include "src/shared/hardware/v_colors.hpp"
 #include "src/shared/sound/api.hpp"
 

@@ -33,3 +33,6 @@ scope. Current headless GNU/UBSan clear evidence is new and separate. Broader
 shots/ranks/death/Continue, original/reconstructed DOS/native campaign parity,
 full pictures, physical CPU/I/O/scanout, active-PMD timing and Windows remain
 open. Historical exact stays661/663; full reconstruction/migration is active.
+
+
+Published native head: `c0a1060371c5f8ba758ca8b10f6cbc99063ba3d6`.

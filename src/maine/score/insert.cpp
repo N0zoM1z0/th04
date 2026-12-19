@@ -9,10 +9,6 @@ extern unsigned char entered_place;
 #define registration_place entered_place
 #define loaded_score_section hi
 
-#if defined(TH04P)
 #pragma codeseg SCORE_TEXT GROUP_01
-#else
-#pragma codeseg SCORE_TEXT score_01
-#endif
 #include "src/maine/score/score_insert.inl"
 #pragma codeseg

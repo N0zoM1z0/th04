@@ -9,6 +9,10 @@ The CSV ledgers remain authoritative when prose and generated reports disagree.
 - [Portable data preparation](PREPARE_DATA.md) — original media, HDI creation, font and rhythm data.
 - [Portable 64-bit](PORTABLE.md) — download, setup, controls and Windows/Linux builds.
 - [PC-98 DOS build](https://github.com/N0zoM1z0/th04/blob/main/docs/DOS_BUILD.md) — DOS setup and launchers.
+- [PC-98 hardware reuse](PC98_HARDWARE_REUSE.md) — fixes, measured performance, replay tools and claim limits.
+- [Semantic/native status and TODO](PORTING_STATUS.md) — current native work, components versus published GUI.
+- [Script catalog](../scripts/README.md) — all tools grouped by task.
+- [Private artifact retention](ANALYSIS_RETENTION.md) — protected tools/cache/input and archive recovery.
 
 ## Continue reconstruction
 

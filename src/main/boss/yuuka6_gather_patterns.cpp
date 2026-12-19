@@ -10,7 +10,7 @@
 #include "src/main/boss/boss.hpp"
 #endif
 
-extern SPPoint yuuka6_aux_pos;
+extern SPPoint yuuka6_mirror_pos;
 
 extern "C" void near y6_gather_side(void)
 {
@@ -105,8 +105,8 @@ extern "C" void near y6_gather_dual(void)
         gather_template.center.y.v = (boss.pos.cur.y.v + TO_SP(32));
         gather_template.center.x.v = boss.pos.cur.x.v;
         y6_gather_pair();
-        gather_template.center.y.v = (yuuka6_aux_pos.y.v + TO_SP(32));
-        gather_template.center.x.v = yuuka6_aux_pos.x.v;
+        gather_template.center.y.v = (yuuka6_mirror_pos.y.v + TO_SP(32));
+        gather_template.center.x.v = yuuka6_mirror_pos.x.v;
         y6_gather_pair();
         break;
 
@@ -120,8 +120,8 @@ extern "C" void near y6_gather_dual(void)
             (boss.pos.cur.y.v + TO_SP(32))
         );
         circles_add_shrinking(
-            yuuka6_aux_pos.x.v,
-            (yuuka6_aux_pos.y.v + TO_SP(32))
+            yuuka6_mirror_pos.x.v,
+            (yuuka6_mirror_pos.y.v + TO_SP(32))
         );
         circles_color = V_WHITE;
         break;

@@ -72,7 +72,7 @@ extern unsigned int player_state_unknown_0;
 extern unsigned int player_state_unknown_1;
 extern unsigned int player_state_unknown_2;
 extern unsigned int player_state_unknown_3;
-extern unsigned char player_miss_animation_frame;
+extern unsigned char player_respawn_motion_time;
 
 
 extern unsigned char miss_time;
@@ -304,7 +304,7 @@ void near stage_runtime_init(void)
     player_state_unknown_1 = 0x40;
     player_state_unknown_2 = 0x30;
     player_state_unknown_3 = 0x30;
-    player_miss_animation_frame = 0;
+    player_respawn_motion_time = 0;
     miss_time = 0;
     player_is_hit = false;
     player_invincibility_time = 64;

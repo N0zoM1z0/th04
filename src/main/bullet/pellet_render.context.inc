@@ -29,25 +29,14 @@ extrn _pellets_render:byte
 extrn _sPELLET:word
 extrn _sPELLET_BOTTOM:word
 
-B4M_UPDATE_TEXT segment word public 'CODE' use16
-B4M_UPDATE_TEXT ends
-main_03 group B4M_UPDATE_TEXT
+TILE_TEXT segment word public 'CODE' use16
+TILE_TEXT ends
+main_01 group TILE_TEXT
 
-B4M_UPDATE_TEXT segment word public 'CODE' use16
-assume cs:main_03
+TILE_TEXT segment word public 'CODE' use16
+assume cs:main_01
 
-ifdef TH04_LARGE_PRODUCT
-PELLET_PROC_DISTANCE textequ <far>
-PELLET_RETURN macro
-    retf
-endm
-else
-PELLET_PROC_DISTANCE textequ <near>
-PELLET_RETURN macro
-    retn
-endm
-endif
 
 ; TH04_NATIVE_BODY
-B4M_UPDATE_TEXT ends
+TILE_TEXT ends
 end

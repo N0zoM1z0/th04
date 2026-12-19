@@ -1,5 +1,9 @@
 # TH04 native gaiji storage and BFNT loader
 
+The C implementation described here was replaced on 2026-12-19 by master.lib's
+own assembly, byte-identical to the original; its runtime probe was retired.
+See [master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md).
+
 2026-09-27 product-build investigation. `src/shared/hardware/gaiji_storage.cpp`
 owns far Pascal `GAIJI_BACKUP`, `GAIJI_RESTORE`, and `GAIJI_ENTRY_BFNT`.
 Backup allocates 512 paragraphs in the TH04 heap for 256 two-byte-wide,

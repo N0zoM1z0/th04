@@ -166,12 +166,6 @@ cdg_load_all proc far
 
 @@loop:
 	call	cdg_free pascal, bp
-ifdef TH04_LARGE_PRODUCT
-	; The TH04-local C++ heap uses LES and may leave ES changed. CDG headers
-	; must always be copied into DGROUP, including after the first allocation.
-	push	ds
-	pop	es
-endif
 	; Copy the first 12 header bytes to each slot. Do not copy the two
 	; allocation-segment words: cdg_read_single owns their replacement.
 	mov	cx, (cdg_t.seg_alpha / dword)
