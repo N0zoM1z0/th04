@@ -1,5 +1,5 @@
-; TH04-local PC-98 beeper IRQ 8. The ISR owns no DOS calls or heap reads.
-; BGM_TICK is a far Pascal function over resident DGROUP state.
+; Timer interrupt (IRQ 0, vector 08h) of master.lib's beeper driver: reload
+; the timer, run BGM_TICK in bgm_beep.cpp, acknowledge the interrupt.
 
     .8086
     .model use16 large SHARED

@@ -227,12 +227,13 @@ original with fixed-up fields masked and compares the immediates of the
 functions it does not find. For each function it finds, every fixed-up field
 must also name the same symbol in the original: data references are compared
 with the recovered DGROUP address, near and far code references with the
-callee's original address. All 9,074 checkable references in MAIN, 426 in OP
+callee's original address. All 9,074 checkable references in MAIN, 427 in OP
 and 294 in MAINE do. The functions it does not find are reviewed in
 [a separate note](TH04_ORIGINAL_CODE_REVIEW.md). After these fixes the values
-it still reports are product interfaces: PI images passed by slot number instead of a header
-pointer, the product's BGM and sound code, and the faster path in the tiny
-sprite blitter, whose output equals the original's in a CPU test. It also
+it still reports are product interfaces: PI images passed by slot number
+instead of a header pointer, the C ports of library code, and the faster path
+in the tiny sprite blitter. [A CPU comparison](TH04_LIBRARY_DIFFERENTIAL.md)
+shows that they behave as the original does. It also
 checks that every text in initialized data occurs in the original; only two
 gaiji byte rows do not decode as text there.
 

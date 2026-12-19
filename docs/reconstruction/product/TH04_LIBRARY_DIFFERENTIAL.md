@@ -35,8 +35,8 @@ against that program's own copy.
 | `file_size` | MAINE | Without an open file the product returned -1 without asking DOS. | Asks DOS, as master.lib does |
 | `DOS_PUTS2` | OP | A different far rewrite with the same output. | master.lib's far version; now byte-identical |
 
-Run against the build before these fixes, the same tests fail for each of
-them.
+Run against the build before these fixes, the tests fail for every row but
+`DOS_PUTS2`, whose output was already the original's.
 
 Some master.lib quirks the ports keep: `pfopen` reports a missing member as
 an unknown type (5) after seeking the archive; a seek from the end ignores

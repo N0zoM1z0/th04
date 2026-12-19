@@ -18,8 +18,11 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/capture_th04_dos_demos.py](../probes/capture_th04_dos_demos.py) | command | Capture ordinary bundled DOS demos after replay input and at the terminal decision. |
 | [probes/capture_th04_dos_ordinary_prefix.py](../probes/capture_th04_dos_ordinary_prefix.py) | command | Capture ordinary DOS through original OP using observed menu-count keyboard API input. |
 | [probes/capture_th04_dos_sparse_fonts.py](../probes/capture_th04_dos_sparse_fonts.py) | command | Capture sparse original or own-MZ/MAP source MAIN font/video/RAM samples and optional declared-stage actor streams. |
+| [probes/capture_th04_pi_route.py](../probes/capture_th04_pi_route.py) | command | Capture one fixed route through MAIN and MAINE in DOSBox-X, for the original or a product build. |
 | [probes/check_th04_carpet_image_table.py](../probes/check_th04_carpet_image_table.py) | command | Check the complete initialized Stage4 carpet table against pinned MAIN instructions and data. |
+| [probes/check_th04_library.py](../probes/check_th04_library.py) | command | Run the original library routines and the product replacements on the same inputs in a CPU and compare everything they do. |
 | [probes/check_th04_midboss4_initial_state.py](../probes/check_th04_midboss4_initial_state.py) | command | Check the Stage4 midboss toggle initializer and DATA ownership against pinned MAIN. |
+| [probes/check_th04_super_put.py](../probes/check_th04_super_put.py) | command | Run the original and the product super_put() on the same sprites in a CPU. |
 | [probes/compare_th04_bounded_ordinary.py](../probes/compare_th04_bounded_ordinary.py) | command | Compare actual after-update ordinary prefixes with complete actor/RNG/terminal identity gates. |
 | [probes/compare_th04_demo_dgroup.py](../probes/compare_th04_demo_dgroup.py) | command | Compare complete demo pools and optional attested global states against ordinary trace controls. |
 | [probes/compare_th04_demo_video.py](../probes/compare_th04_demo_video.py) | command | Compare complete raw video streams and programmed GDC state with ordinary trace controls. |
@@ -32,6 +35,7 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/compare_th04_dos_titles.py](../probes/compare_th04_dos_titles.py) | command | Historical v1450 callback replay: BB calls reconstructed from after-scroll state are invalidated; use actual entry reader. State/row observations remain scoped. |
 | [probes/compare_th04_ordinary_pools.py](../probes/compare_th04_ordinary_pools.py) | command | Compare complete ordinary actor pools against pinned scalar controls and target/MAP owners. |
 | [probes/compare_th04_ordinary_video.py](../probes/compare_th04_ordinary_video.py) | command | Compare complete ordinary VRAM/palettes/display state with independent scalar controls. |
+| [probes/compare_th04_pi_route.py](../probes/compare_th04_pi_route.py) | command | Compare two route captures row by row, with saved files. |
 | [probes/compare_th04_stage3_route.py](../probes/compare_th04_stage3_route.py) | command | Compare continuous Stage3 DOS and native state, pools and private Midboss bytes. |
 | [probes/compare_th04_stage_clear.py](../probes/compare_th04_stage_clear.py) | command | Compare complete DOS/native Stage2 clear and Stage3 entry pools/state/input/RNG while retaining key/GDC failures. |
 | [probes/fixtures/pc98_keyboard_repeat.asm](../probes/fixtures/pc98_keyboard_repeat.asm) | fixture | Authored COM that reads two BIOS break/make cycles while one physical Shot press remains held. |
@@ -109,6 +113,7 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/th04_original_pic_gdb.py](../probes/th04_original_pic_gdb.py) | support | Observe original MAIN PIC controllers, CPU dispatch guards and separate BIOS/EOI boundaries without guest accessors or clock fitting. |
 | [probes/th04_primary_cpu_fault.gdb](../probes/th04_primary_cpu_fault.gdb) | fixture | Run the primary-emulator fault observer with configured symbols/event inputs. |
 | [probes/th04_product_surface.py](../probes/th04_product_surface.py) | support | Attest a same-run four-product source cohort and derive OP counter hooks from its own MAP and bytes. |
+| [probes/th04_route_observer.inl](../probes/th04_route_observer.inl) | support | DOSBox-X observer for the route capture: fixed input and per-frame game state. |
 | [probes/th04_sampler_scalars_gdb.py](../probes/th04_sampler_scalars_gdb.py) | support | Record original post-load AH values with a lazy rotating hardware watchpoint chain in the existing sampler slot. |
 | [probes/th04_score_video_checkpoints_gdb.py](../probes/th04_score_video_checkpoints_gdb.py) | support | Observe original complete video, font and DGROUP at the actual score-return instruction boundary. |
 | [probes/th04_sparse_profile.py](../probes/th04_sparse_profile.py) | support | Validate sparse observer fields, frame store, score return, initialization and GameOver seams against the executing MAIN and its own MAP. |
@@ -121,6 +126,7 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/verify_pc98_keyboard_device.py](../probes/verify_pc98_keyboard_device.py) | support | Compare a source-bound native keyboard component with every recorded request, timer tick, receive callback and CPU data read. |
 | [probes/verify_pc98_keyboard_irq.py](../probes/verify_pc98_keyboard_irq.py) | support | Compare separate UART requests, actual CPU interrupt acceptance and BIOS reads with source-bound native pending-IRQ ownership. |
 | [runtime/fixtures/good_ending.asm](../runtime/fixtures/good_ending.asm) | fixture | Private resident seed for real MAINE Ending tests; bypasses OP/gameplay initialization. |
+| [runtime/fixtures/pi_route.asm](../runtime/fixtures/pi_route.asm) | support | Stand-in OP.EXE for the route capture: seeds the resident and starts MAIN or MAINE. |
 | [runtime/verify_dos_gaiji.py](../runtime/verify_dos_gaiji.py) | command | Compare original and linked DOS Gaiji writes, port order and far-call return state across WORD address boundaries. |
 | [runtime/verify_dos_hud_popup.py](../runtime/verify_dos_hud_popup.py) | command | Execute original MAIN popup, CRT and text instructions at two load segments with complete TRAM and ABI observations. |
 | [runtime/verify_dos_hud_titles.py](../runtime/verify_dos_hud_titles.py) | support | Execute original title, CRT, text and BB instructions with guarded GRCG hardware and complete plane observations. |

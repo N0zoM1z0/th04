@@ -2,13 +2,16 @@
 """Run the original game's library routines and the product's replacements
 on the same inputs in a CPU and compare what they do.
 
-The product rewrites master.lib and similar routines in C. Each test here
-puts the same logical state into both programs, using the product's symbols
-and the original's addresses read from its code, and calls both with the
-same arguments. Return registers, port I/O, graphics VRAM (with GRCG
-emulation), text VRAM and the state variables afterwards must be identical.
-A difference is a lead to check against the original, not an error by
-itself; known intentional differences are listed with their test.
+The product rewrites master.lib and similar routines in C or its own
+assembly. Each test puts the same logical state into both programs, using the
+product's symbols and the original's addresses, and calls both with the same
+arguments; installed interrupt handlers are called directly. Return
+registers, port I/O and BIOS/DOS calls, graphics VRAM (GRCG and both pages),
+text VRAM, files, the heap layout and the state variables must be identical.
+Differences nothing can observe are filtered in the test that meets them,
+with the reason. OP and MAINE link a newer master.lib than MAIN; `again()`
+reruns a test against another program's copy.
+See docs/reconstruction/product/TH04_LIBRARY_DIFFERENTIAL.md.
 """
 from __future__ import annotations
 

@@ -13,8 +13,11 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [ghidra/SeedCodeEntries.java](../ghidra/SeedCodeEntries.java) | tool-script | Seed the DOS entry before headless auto-analysis; this is an analysis aid. |
 | [lib/__init__.py](../lib/__init__.py) | support | Shared helpers for TH04 reconstruction tooling. |
 | [lib/analysis.py](../lib/analysis.py) | support | Pinned analysis-tool identities and private Ghidra path policy. |
+| [lib/dos_short_tree.py](../lib/dos_short_tree.py) | support | Stage a C/C++ source and its include closure under DOS 8.3 names for the PC-98 IDE compiler. |
 | [lib/ghidra.py](../lib/ghidra.py) | support | Independent validation of private Ghidra MZ attestation exports. |
+| [lib/link_model.py](../lib/link_model.py) | support | Check linked DOS images against the symbolic references of their OMF inputs. |
 | [lib/omf.py](../lib/omf.py) | support | Strict, dependency-free Intel OMF record validation. |
+| [lib/omf_link.py](../lib/omf_link.py) | support | Read the link-relevant parts of OMF objects and libraries. |
 | [lib/pc98.py](../lib/pc98.py) | support | Small, dependency-free PC-98 target and DOS MZ helpers. |
 | [lib/reconstruction.py](../lib/reconstruction.py) | support | Shared strict and diagnostic views for reconstruction candidates. |
 | [lib/targets.py](../lib/targets.py) | support | Read hash-pinned private target artifacts without weakening provenance checks. |
