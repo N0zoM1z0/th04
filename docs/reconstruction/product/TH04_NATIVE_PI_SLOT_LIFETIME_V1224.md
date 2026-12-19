@@ -1,5 +1,10 @@
 # Standalone PI slot lifetime after the ending
 
+Since 2026-12-19 the DOS product uses ZUN's `pi_free()` macro again, which
+leaves the slot pointer as the original does; the fix described here stays
+with the Windows port
+([code review](TH04_ORIGINAL_CODE_REVIEW.md#deviations-removed)).
+
 The Windows invincible build was reported to show only background or remnants
 on the score-registration page after a Lunatic Good Ending; Esc then left a
 black screen. The copied user HDI is preserved under

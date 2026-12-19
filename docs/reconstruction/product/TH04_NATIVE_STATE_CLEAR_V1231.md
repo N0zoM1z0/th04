@@ -1,5 +1,10 @@
 # Native state clear and the playfield corner pellet
 
+Since 2026-12-19 the DOS product clears AX again, like the original: with
+the original's own code around it, no caller leaves upper EAX bits, and the
+routes match the original's bullets
+([code review](TH04_ORIGINAL_CODE_REVIEW.md#deviations-removed)).
+
 ## Confirmed initialization defect
 
 The 2026-10-03 Windows screenshots show a small white/blue-purple mark at the

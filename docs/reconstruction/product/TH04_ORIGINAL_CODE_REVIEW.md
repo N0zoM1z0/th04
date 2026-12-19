@@ -6,23 +6,24 @@ and then requires every checkable reference of a found function to name the
 same original symbol. This note records the review of every game function it
 did not find, the errors that review fixed, and why the rest still differ.
 
-| Program | Found before | Found now | Game functions still not found |
-| --- | ---: | ---: | ---: |
-| MAIN | 482 | 509 | 17 |
-| OP | 46 | 65 | 14 |
-| MAINE | 37 | 40 | 9 |
+Every game function of MAIN, OP and MAINE is now found in its original,
+including ZUN's shared code in `src/shared`, and no reference differs:
 
-Four of the 17 in MAIN, the seg1/seg3 copies of the GRCG colour and motion
-helpers, match byte for byte at two places but have no reference to choose
-between them. master.lib's routines, including OP's resident-palette,
-polygon and rectangle routines, are now its own code and found in every
-program ([master.lib](TH04_MASTER_LIB_ASSEMBLY.md)); MAIN no longer links
-ZUN's PI and background code, which its original does not contain. Of the
-shared game code in `src/shared`, OP's `pi_load()`, `pi_free()` and
-`pi_put_quarter_8()` and MAINE's `pi_load()` and `pi_free()` still differ,
-for the reasons below. OP's `frame_delay()` is byte-identical but occurs
-twice in the original, as `frame_delay()` and `frame_delay_2()`, with the
-same reference.
+| Program | Found (`--source src`) | Not found |
+| --- | ---: | ---: |
+| MAIN | 668 | 0 |
+| OP | 236 | 0 |
+| MAINE | 206 | 0 |
+
+master.lib's routines are its own code
+([master.lib](TH04_MASTER_LIB_ASSEMBLY.md)). The last differences were the
+product's deliberate deviations, its own segment layout and translation
+units split differently from the original's; the sections below say how
+each was resolved. With them, the routes and demos match the original
+everywhere, MAINE's verdict slowdown figures included: they count frames
+that overran a VSync, and the product now takes the original's time per
+frame. Data layout is not compared: MAIN's `HUD_*_COLORS` and
+`gCONTINUE_` tables sit next to other data than in the original.
 
 ## Method
 
@@ -59,30 +60,60 @@ same code.
 The OP and MAINE rank constants now come from `src/shared/rank.hpp`, which
 MAIN's `rank.hpp` includes.
 
-## Remaining differences
+## Deviations removed
 
-**Product interfaces and layout.** PI images are passed by slot number;
-the product links some callees into the caller's segment (`NOP; PUSH CS;
-CALL` instead of a far call) or into another one (the pellet renderers
-under `TH04P`). Many OP and MAINE functions differ only by these. MAIN's
-`SUPER_CLEAN` and `SUPER_ZOOM` now match: they call through master.lib's
-`_call` again ([master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md)). MAIN no
-longer links the unused `DOS_PUTS2` and `game_init_op()`, which its original
-does not contain.
+The DOS product kept a few fixes and optimizations of its own. The exact
+branch keeps the original's behaviour, so they are gone; the Windows port
+keeps its own copies.
 
-**Documented product deviations.**
+- `bullet_template_clip` no longer skips empty rings. On Easy, a Kurumi
+  pattern can reduce a six-bullet ring to none and divide by zero there, as
+  the original does (commit `659b106` had added the skip).
+- `CLEAR_DWORDS` clears AX again, not EAX. The upper EAX bits that once
+  reached it came from the product's own callers; with the original code the
+  routes and demos give the original's bullets.
+- The pellet renderers and the tiny sprite blitter lost their unrolled
+  "native" paths; the pellet renderers are near again, in `TILE_TEXT` of
+  `main_01`, as in the original.
+- OP no longer frees its resident palette before `execl()`. The release
+  was needed while the product's own `respal_create()` allocated the block
+  elsewhere; master.lib's puts it below OP, and the demos start MAIN from OP
+  as in the original.
+- `pi_free()` is ZUN's macro again and leaves the slot pointer, so the next
+  `pi_load()` into the slot frees that block once more
+  ([note](TH04_NATIVE_PI_SLOT_LIFETIME_V1224.md)). OP no longer links
+  `pi_put_quarter_8()`, which its original does not contain.
 
-- `bullet_template_clip` skips empty rings under `TH04P`; on Easy the
-  original would divide by zero in a Kurumi pattern (commit `659b106`). The
-  six Easy/Normal/Hard wrappers and the two `*_RAW` functions differ only in
-  the near-call distance this changes.
-- `CLEAR_DWORDS` clears all of EAX under `TH04_LARGE_PRODUCT`.
-- The tiny sprite blitter has a faster product path.
-- OP frees its resident palette block before `execl` under `TH04P`, so that
-  MAIN can load.
-- `pi_free` clears its slot under `TH04P`. The original leaves the pointer,
-  and the next `pi_load` into the slot frees that block again
-  ([note](TH04_NATIVE_PI_SLOT_LIFETIME_V1224.md)).
+## Module composition and alignment
+
+The remaining OP and MAINE differences were near calls between functions of
+one original module, which the product had split or ordered differently,
+and 00h bytes before switch tables. The findings, all compiler-observed with
+TC4J:
+
+- A near call inside one module has no fixup, so its displacement depends on
+  every function between caller and callee. `src/op/main/menu.cpp` is now
+  the original's module from `cfg_load()` to `main()`, `src/op/menu/selection.cpp`
+  the one from `raise_bg_allocate_and_snap()` to `playchar_menu()`, both in
+  the original's order (ReC98's `op_main.cpp` and `m_char.cpp`); MAINE's
+  `verdict.cpp` follows the original's order too.
+- `-a2` puts a 00h byte before a switch table that would start at an odd
+  offset of the module. It is needed from `main_unput_and_put()` on in
+  `menu.cpp`, before `zunsoft_animate()` and in `verdict.cpp`. It must not
+  reach a structure definition: it pads the 3-byte RGB entries of
+  `Palette8` to four bytes. TC4J fixes a structure's layout where it is
+  defined, so `-a2` follows the structures.
+- TC4J assigns a function to the code segment that is current at its first
+  declaration. A forward declaration before `#pragma codeseg` put
+  `raise_bg_free()` into the default segment, and TLINK then failed with a
+  general error.
+- The 90h between `egc_copy_rect_1_to_0_16()` and `egc_start_copy()`, which
+  the original places in `SHARED` in that order, is ReC98's `#pragma
+  codestring "\x90"`; neither `-a` nor `-a2` pads functions.
+
+`scripts/compare_th04_original_code.py` also accepts byte-identical copies
+without a deciding reference when the product has as many copies as the
+original, such as the seg1/seg3 helpers of MAIN.
 
 ## Inline assembly and the PC-98 IDE
 
@@ -114,6 +145,6 @@ module `M5A.CPP`; the comparison script includes that name.
 ## Replay
 
 ```sh
-python3 scripts/compare_th04_original_code.py --build-dir .analysis/build/pi-base \
-  --output .analysis/build/original-code.json
+python3 scripts/compare_th04_original_code.py --build-dir .analysis/build/NEW \
+  --source src th04/ M5A.CPP --output .analysis/build/NEW-original-code.json
 ```

@@ -9,11 +9,13 @@ vram_word_amount_t egcrect_w;
 #define DEFCONV pascal
 #define FLAGS_SIGN (_FLAGS & 0x80)
 
-#ifdef TH04P
-#pragma codeseg OP_NATIVE_TEXT OP_NATIVE_01
-#else
-#pragma codeseg SHARED egcrect_01
-#endif
-#include "src/op/hardware/egc_start_copy.inl"
+// The original places this module in SHARED, with the copier before its
+// setup helper and each function padded to an even address.
+#pragma codeseg SHARED
+static void near egc_start_copy(void);
+
 #include "src/op/hardware/egc_copy_rect_1_to_0_16.inl"
+#pragma codestring "\x90"
+#include "src/op/hardware/egc_start_copy.inl"
+#pragma codestring "\x90"
 #pragma codeseg

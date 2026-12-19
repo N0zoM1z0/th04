@@ -12,7 +12,9 @@ The checks run on a cold build of the product sources with the pinned
 Borland toolchain. The relinked programs were played through every stage,
 the Extra Stage, the endings and score registration. They match the unmoved
 build frame for frame. Against the original game, state, save files and
-every MAIN screen are identical; only the verdict's slowdown figures differ.
+every MAIN screen are identical. The verdict's slowdown figures differed
+until 2026-12-19; since the product runs the original's code throughout,
+they match too ([code review](TH04_ORIGINAL_CODE_REVIEW.md)).
 Comparing with the original also found twelve reconstruction errors, now
 fixed; they are listed [below](#reconstruction-errors-found).
 
@@ -174,9 +176,9 @@ with every fixed-up field masked, against the original images.
 the final `GENSOU.SCR` and `MIKO.CFG`. The moved layouts are `interleave`
 3/7/11 and `reverse`, which change the neighbour of every product module.
 
-The verdict samples that differ show the slowdown rate and its total. They
+The verdict samples that differed show the slowdown rate and its total. They
 count MAIN frames that took longer than one VSync in emulated time, and the
-product's library code does not take the original's cycles. The difference
+product's library code did not take the original's cycles. The difference
 repeats exactly in a second run; a dump of the screen shows only those
 figures and one line still being drawn.
 

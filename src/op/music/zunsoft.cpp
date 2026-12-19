@@ -41,5 +41,10 @@ extern "C" void pascal near zunsoft_palette_update_and_show(int);
 #include "src/op/music/zunsoft_pyro_new.inl"
 #include "src/op/music/zunsoft_update_and_render.inl"
 #include "src/op/music/zunsoft_palette_update_and_show.inl"
+// The switch table in zunsoft_animate() starts with a 00h byte that puts it
+// on an even offset: word alignment, which must not reach the 3-byte RGB
+// structures above.
+#pragma option -a2
 #include "src/op/music/zunsoft_animate.inl"
+#pragma option -a.
 #pragma codeseg

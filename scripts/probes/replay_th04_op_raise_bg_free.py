@@ -31,7 +31,7 @@ TARGET_SHA = "40a981a671657ea49c2f916058f27ab14ab53553f555f1be843b1c8e3e50695d"
 BASE_EXE_SHA = "c32633e0b679e8d8bd97f55b9280bb1a9beae82a4530fd33f4cbcc9d1f421274"
 BASE_MAP_SHA = "65d5d2768ac6c7d36dc9462b6e03487281f007af2350378d14d7d37f157580ee"
 RELOCATIONS = 804
-SOURCE = ROOT / "src/op/menu/raise_bg_free.cpp"
+SOURCE = ROOT / "src/op/menu/selection.cpp"
 BODY = ROOT / "src/op/menu/raise_bg_free.inl"
 START = 0xD1F3
 SIZE = 0x17
@@ -196,7 +196,7 @@ def main() -> int:
             raise RuntimeError(f"pinned input identity drift: {path}")
 
     source_hashes = {
-        "src/op/menu/raise_bg_free.cpp": sha_file(SOURCE),
+        "src/op/menu/selection.cpp": sha_file(SOURCE),
         "src/op/menu/raise_bg_free.inl": sha_file(BODY),
         "src/shared/memory/hmem.hpp": sha_file(ROOT / "src/shared/memory/hmem.hpp"),
     }
@@ -238,35 +238,6 @@ def main() -> int:
         hmem_dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(hmem_source, hmem_dest)
 
-        before = {path.name for path in (work / "obj/th04").glob("*.obj")}
-        tcc_op(work, output, f"v588-raise-bg-free-standalone-{label}",
-               "src/op/menu/raise_bg_free.cpp")
-        standalone = [path for path in (work / "obj/th04").glob("*.obj")
-                      if path.name not in before]
-        if len(standalone) != 1:
-            raise RuntimeError(f"{label}: expected one standalone object")
-        local_obj = standalone[0]
-        local_omf = describe_omf(local_obj.read_bytes())
-        local_code = loose_segment_bytes(local_obj, "OP_01_TEXT")
-        local_fixups = [
-            item
-            for record in parse_omf(local_obj.read_bytes())
-            if record.record_type == 0x9C
-            for item in fixup_locations(record.data)
-        ]
-        target_as_unlinked = (
-            body[:5] + b"\x02\x00" + body[7:8] + b"\0\0\0\0"
-            + body[12:14] + b"\x06\x00" + body[16:17] + b"\0\0\0\0"
-            + body[21:]
-        )
-        if (
-            not local_omf["valid"]
-            or "TC86 Borland C++ 4.02" not in local_omf["translator_comments"]
-            or local_code != target_as_unlinked
-            or local_fixups != [(3, 17), (1, 14), (3, 8), (1, 5)]
-        ):
-            raise RuntimeError(f"{label}: standalone raise_bg_free OMF/code drift")
-
         patched_source_sha = overlay_source(work)
         group_obj = work / "obj/th04/m_char.obj"
         group_obj.unlink()
@@ -302,10 +273,6 @@ def main() -> int:
         builds[label] = {
             "compact_snapshot": compact,
             "patched_upstream_tu_sha256": patched_source_sha,
-            "standalone_object_sha256": sha_file(local_obj),
-            "standalone_link_relevant_omf_sha256": link_relevant_omf_sha(local_obj),
-            "standalone_code_sha256": sha(local_code),
-            "standalone_fixup_sites": [list(item) for item in local_fixups],
             "group_object_sha256": sha_file(group_obj),
             "group_link_relevant_omf_sha256": link_relevant_omf_sha(group_obj),
             "group_code_sha256": sha(group_code),
@@ -320,8 +287,7 @@ def main() -> int:
         }
 
     stable_keys = (
-        "standalone_link_relevant_omf_sha256", "standalone_code_sha256",
-        "standalone_fixup_sites", "group_link_relevant_omf_sha256", "group_code_sha256",
+        "group_link_relevant_omf_sha256", "group_code_sha256",
         "linked_exe_sha256", "linked_map_sha256", "linked_program_sha256",
         "linked_function_sha256", "linked_producer_sha256",
         "raw_function_difference_count", "raw_producer_difference_count",
@@ -330,7 +296,7 @@ def main() -> int:
     if any(builds["a"][key] != builds["b"][key] for key in stable_keys):
         raise RuntimeError("independent OP raise_bg_free cold rounds differ")
     if (
-        sha_file(SOURCE) != source_hashes["src/op/menu/raise_bg_free.cpp"]
+        sha_file(SOURCE) != source_hashes["src/op/menu/selection.cpp"]
         or sha_file(BODY) != source_hashes["src/op/menu/raise_bg_free.inl"]
         or sha_file(ROOT / "src/shared/memory/hmem.hpp")
         != source_hashes["src/shared/memory/hmem.hpp"]

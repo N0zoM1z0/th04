@@ -661,7 +661,7 @@ def validate(
                 raise ValueError(f"{ident}: OP frame-delay-2 backend does not compile this producer")
         elif backend == "op-raise-bg-free-v588":
             if (artifact != "th04-op"
-                    or source_name != "src/op/menu/raise_bg_free.cpp"
+                    or source_name != "src/op/menu/selection.cpp"
                     or producer_start != OP_RAISE_BG_FREE_PRODUCER
                     or producer_size != 0xAB3):
                 raise ValueError(f"{ident}: OP raise-bg-free backend does not compile this producer")
@@ -725,31 +725,31 @@ def validate(
                 raise ValueError(f"{ident}: OP ZUNSOFT natural backend does not compile this producer")
         elif backend == "op-playchar-title-box-v638":
             if (artifact != "th04-op"
-                    or source_name != "src/op/menu/playchar_title_box_put.cpp"
+                    or source_name != "src/op/menu/selection.cpp"
                     or producer_start != OP_PLAYCHAR_TITLE_BOX_PRODUCER
                     or producer_size != 0xAB3):
                 raise ValueError(f"{ident}: OP playchar-title-box backend does not compile this producer")
         elif backend == "op-playchar-titles-v684":
             if (artifact != "th04-op"
-                    or source_name != "src/op/menu/playchar_titles_put.cpp"
+                    or source_name != "src/op/menu/selection.cpp"
                     or producer_start != OP_PLAYCHAR_TITLES_PRODUCER
                     or producer_size != 0xAB3):
                 raise ValueError(f"{ident}: OP playchar-titles backend does not compile this producer")
         elif backend == "op-pic-darken-v640":
             if (artifact != "th04-op"
-                    or source_name != "src/op/menu/pic_darken.cpp"
+                    or source_name != "src/op/menu/selection.cpp"
                     or producer_start != OP_PIC_DARKEN_PRODUCER
                     or producer_size != 0xAB3):
                 raise ValueError(f"{ident}: OP pic-darken backend does not compile this producer")
         elif backend == "op-shottype-menu-initial-v660":
             if (artifact != "th04-op"
-                    or source_name != "src/op/menu/shottype_menu_initial.cpp"
+                    or source_name != "src/op/menu/selection.cpp"
                     or producer_start != OP_SHOTTYPE_MENU_INITIAL_PRODUCER
                     or producer_size != 0xAB3):
                 raise ValueError(f"{ident}: OP shottype-menu-initial backend does not compile this producer")
         elif backend == "op-playchar-menu-initial-v658":
             if (artifact != "th04-op"
-                    or source_name != "src/op/menu/playchar_menu_initial.cpp"
+                    or source_name != "src/op/menu/selection.cpp"
                     or producer_start != OP_PLAYCHAR_MENU_INITIAL_PRODUCER
                     or producer_size != 0xAB3):
                 raise ValueError(f"{ident}: OP playchar-menu-initial backend does not compile this producer")
@@ -885,31 +885,31 @@ def validate(
                 raise ValueError(f"{ident}: OP setup-submenus backend does not compile this producer")
         elif backend == "op-start-extra-v662":
             if (artifact != "th04-op"
-                    or source_name != "src/op/start/start_extra.cpp"
+                    or source_name != "src/op/main/menu.cpp"
                     or producer_start != OP_START_EXTRA_PRODUCER
                     or producer_size != 0xD53):
                 raise ValueError(f"{ident}: OP start-extra backend does not compile this producer")
         elif backend == "op-start-game-v666":
             if (artifact != "th04-op"
-                    or source_name != "src/op/start/start_game.cpp"
+                    or source_name != "src/op/main/menu.cpp"
                     or producer_start != OP_START_GAME_PRODUCER
                     or producer_size != 0xD53):
                 raise ValueError(f"{ident}: OP start-game backend does not compile this producer")
         elif backend == "op-cfg-save-exit-v668":
             if (artifact != "th04-op"
-                    or source_name != "src/op/config/cfg_save_exit.cpp"
+                    or source_name != "src/op/main/menu.cpp"
                     or producer_start != OP_CFG_SAVE_EXIT_PRODUCER
                     or producer_size != 0xD53):
                 raise ValueError(f"{ident}: OP cfg-save-exit backend does not compile this producer")
         elif backend == "op-cfg-save-v673":
             if (artifact != "th04-op"
-                    or source_name != "src/op/config/cfg_save.cpp"
+                    or source_name != "src/op/main/menu.cpp"
                     or producer_start != OP_CFG_SAVE_PRODUCER
                     or producer_size != 0xD53):
                 raise ValueError(f"{ident}: OP cfg-save backend does not compile this producer")
         elif backend == "op-cfg-load-v680":
             if (artifact != "th04-op"
-                    or source_name != "src/op/config/cfg_load.cpp"
+                    or source_name != "src/op/main/menu.cpp"
                     or producer_start != OP_CFG_LOAD_PRODUCER
                     or producer_size != 0xD53):
                 raise ValueError(f"{ident}: OP cfg-load backend does not compile this producer")
@@ -921,7 +921,7 @@ def validate(
                 raise ValueError(f"{ident}: OP game-init-op backend does not compile this producer")
         elif backend == "op-menu-sel-update-v664":
             if (artifact != "th04-op"
-                    or source_name != "src/op/main/menu_sel_update.cpp"
+                    or source_name != "src/op/main/menu.cpp"
                     or producer_start != OP_MENU_SEL_UPDATE_PRODUCER
                     or producer_size != 0xD53):
                 raise ValueError(f"{ident}: OP menu-selection-update backend does not compile this producer")

@@ -18,21 +18,18 @@
 
 typedef unsigned char dots8_t;
 typedef int16_t vram_offset_t;
+typedef uint16_t uvram_offset_t;
+typedef unsigned long dots32_t;
 typedef unsigned char playchar_t;
 extern unsigned char playchar_menu_sel;
 extern unsigned char shottype_menu_sel;
 extern unsigned char far *raise_bg[2];
 extern bool selectable_with[2][2];
 extern unsigned char cleared_with[2][5];
+extern const char far *PLAYCHAR_TITLE[2][2];
 extern const char far *SHOTTYPE_TITLE[2][2];
 extern const char SHOTTYPE_CLEARED[];
 extern const char SHOTTYPE_CHOOSE[];
-
-void near playchar_menu_put_initial(void);
-void near shottype_menu_put_initial(void);
-void near raise_bg_free(void);
-void pascal near pic_darken(playchar_t playchar);
-void pascal near playchar_titles_put(int sel);
 
 enum { PLAYCHAR_REIMU = 0, PLAYCHAR_MARISA = 1, PLAYCHAR_COUNT = 2 };
 enum { SHOTTYPE_A = 0, SHOTTYPE_B = 1, SHOTTYPE_COUNT = 2 };
@@ -48,6 +45,12 @@ static const int RAISE_BG_SIZE = ((PIC_W * RAISE_H + RAISE_W * PIC_H) / BYTE_DOT
 static const int REIMU_LEFT = 48;
 static const int MARISA_LEFT = 336;
 static const int PLAYCHAR_TOP = 52;
+static const int PLAYCHAR_TITLE_TOP = 312;
+static const int PLAYCHAR_TITLE_OFFSET_X = 32;
+static const int PLAYCHAR_TITLE_W = 192;
+static const int PLAYCHAR_TITLE_H = 48;
+static const int SHOTTYPE_PIC_LEFT = 184;
+static const int SHOTTYPE_PIC_TOP = 44;
 static const int SHOTTYPE_BOX_TOP = 312;
 static const int SHOTTYPE_BOX_PADDING_Y = 4;
 static const int SHOTTYPE_CHOOSE_LEFT = 128;
@@ -108,6 +111,12 @@ inline void dropshadow_put(int left, int top) {
 		break; \
 	}
 
+#define playchar_title_left_for(left, playchar) \
+	switch(playchar) { \
+	case PLAYCHAR_REIMU:  left = (REIMU_LEFT + PLAYCHAR_TITLE_OFFSET_X); break; \
+	case PLAYCHAR_MARISA: left = (MARISA_LEFT + PLAYCHAR_TITLE_OFFSET_X); break; \
+	}
+
 inline void sync_pages_and_delay() {
     vsync_Count1 = 0;
     frame_delay(1);
@@ -118,16 +127,14 @@ inline void sync_pages_and_delay() {
     graph_showpage(0);
 }
 
-inline bool16 near playchar_menu_leave(bool16 cancel) {
-    palette_black_out(1);
-    raise_bg_free();
-    pi_free(0);
-    return cancel;
-}
-
+// The original's order: the near calls between these functions depend on it.
 #pragma codeseg OP_NATIVE_TEXT OP_NATIVE_01
 #include "src/op/menu/raise_bg_allocate_and_snap.inl"
 #include "src/op/menu/raise_bg_put.inl"
+#include "src/op/menu/raise_bg_free.inl"
+#include "src/op/menu/pic_darken.inl"
+#include "src/op/menu/playchar_titles_put.inl"
+#include "src/op/menu/playchar_title_box_put.inl"
 
 inline void pic_put_for(int selected, int selected_left, int other_left) {
     cdg_put_noalpha_8(selected_left - RAISE_W, PLAYCHAR_TOP - RAISE_H,
@@ -140,7 +147,17 @@ inline void pic_put_for(int selected, int selected_left, int other_left) {
 }
 
 #include "src/op/menu/pic_put.inl"
-#include "src/op/menu/shottype_title_box_put.inl"
 #include "src/op/menu/shottype_titles_put.inl"
+#include "src/op/menu/shottype_title_box_put.inl"
+#include "src/op/menu/shottype_menu_initial.inl"
+#include "src/op/menu/playchar_menu_initial.inl"
+
+inline bool16 near playchar_menu_leave(bool16 cancel) {
+    palette_black_out(1);
+    raise_bg_free();
+    pi_free(0);
+    return cancel;
+}
+
 #include "src/op/menu/playchar_menu.inl"
 #pragma codeseg
