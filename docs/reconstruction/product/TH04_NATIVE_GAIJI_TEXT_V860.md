@@ -1,5 +1,9 @@
 # TH04 native text VRAM gaiji writers
 
+The C implementation described here was replaced on 2026-12-19 by master.lib's
+own assembly, byte-identical to the original; its runtime probe was retired.
+See [master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md).
+
 ## Native memory owner (v1408)
 
 Native `TextPlane` now mirrors the recovered DOS writer addresses and store

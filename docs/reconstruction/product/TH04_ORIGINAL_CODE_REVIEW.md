@@ -8,19 +8,21 @@ did not find, the errors that review fixed, and why the rest still differ.
 
 | Program | Found before | Found now | Game functions still not found |
 | --- | ---: | ---: | ---: |
-| MAIN | 482 | 511 | 16 |
-| OP | 46 | 57 | 26 |
+| MAIN | 482 | 509 | 17 |
+| OP | 46 | 65 | 14 |
 | MAINE | 37 | 40 | 9 |
 
-Four of the 16 in MAIN, the seg1/seg3 copies of the GRCG colour and motion
+Four of the 17 in MAIN, the seg1/seg3 copies of the GRCG colour and motion
 helpers, match byte for byte at two places but have no reference to choose
-between them. The other 65 not-found MAIN functions are the product's
-replacements for master.lib (PI, palette, heap, gaiji, BGM, EGC and the PF
-archive layer); [a CPU comparison](TH04_LIBRARY_DIFFERENTIAL.md) checks
-them against the original instead. OP's count includes two static helpers
-of the ported polygon and rectangle routines, which the original has inline,
-and the ported resident-palette routines; the CPU comparison checks all of
-them.
+between them. master.lib's routines, including OP's resident-palette,
+polygon and rectangle routines, are now its own code and found in every
+program ([master.lib](TH04_MASTER_LIB_ASSEMBLY.md)); MAIN no longer links
+ZUN's PI and background code, which its original does not contain. Of the
+shared game code in `src/shared`, OP's `pi_load()`, `pi_free()` and
+`pi_put_quarter_8()` and MAINE's `pi_load()` and `pi_free()` still differ,
+for the reasons below. OP's `frame_delay()` is byte-identical but occurs
+twice in the original, as `frame_delay()` and `frame_delay_2()`, with the
+same reference.
 
 ## Method
 

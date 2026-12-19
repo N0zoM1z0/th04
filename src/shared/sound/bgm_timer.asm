@@ -1,142 +1,75 @@
-; Timer interrupt (IRQ 0, vector 08h) of master.lib's beeper driver: reload
-; the timer, run BGM_TICK in bgm_beep.cpp, acknowledge the interrupt.
+; Install and remove the beeper driver's timer interrupt, as master.lib's
+; _bgm_timer_init() and _bgm_timer_finish(). PC/AT machines use the RTC slot.
 
-    .8086
-    .model use16 large SHARED
-
+include src/shared/runtime/master_large.inc
+include src/shared/sound/bgm.inc
+extrn DOS_SETVECT:far
+extrn _BGM_TIMERHOOK:far
     .data
-public _bgm_timer_divisor, bgm_timer_divisor
-bgm_timer_divisor label word
-_bgm_timer_divisor dw 2458
-timer_hooked db 0
-timer_old_mask db 0
-timer_old_vect dd 0
+extrn glb:byte
+extrn Machine_State:word
+extrn timerorg:dword
+    .code _TEXT
+extrn rtc_int_set:near
 
-    ; BGM_TICK belongs to the C++ SHARED segment, not the IRQ segment.
-    .code SHARED
-extrn BGM_TICK:far
+RTC_SLOT_BGM		equ 0
 
-    ; The installed CS:offset IRQ vector needs this segment's own base.
-    .code TH04_BGM_TIMER_TEXT
-public BGM_TIMER_START, BGM_TIMER_STOP
+func _BGM_TIMER_INIT  ; _bgm_timer_init() {
+	test	Machine_State,10h  ; PC/AT
+	jnz	short @@INIT_PCAT
 
-BGM_TIMER_START proc far
-    pushf
-    push ax
-    push bx
-    push dx
-    push ds
-    push es
-    cmp timer_hooked, 0
-    jne short start_done
-    ; master.lib's _BGM_TIMER_INIT: save the interrupt mask, hook IRQ 0
-    ; through dos_setvect(), program the timer, unmask IRQ 0.
-    in al, 2
-    mov timer_old_mask, al
-    cli
-    mov ax, 3508h
-    int 21h
-    mov word ptr timer_old_vect, bx
-    mov word ptr timer_old_vect+2, es
-    push ds
-    push cs
-    pop ds
-    mov dx, offset bgm_irq
-    mov ax, 2508h
-    int 21h
-    pop ds
-    mov al, 36h
-    out 77h, al
-    mov ax, _bgm_timer_divisor
-    out 71h, al
-    mov al, ah
-    out 71h, al
-    mov al, timer_old_mask
-    and al, 0FEh
-    out 2, al
-    sti
-    mov timer_hooked, 1
-start_done:
-    pop es
-    pop ds
-    pop dx
-    pop bx
-    pop ax
-    popf
-    retf
-BGM_TIMER_START endp
+	in	AL,IMR
+	mov	AH,0
+	mov	glb.simr,AX
 
-BGM_TIMER_STOP proc far
-    pushf
-    push ax
-    push bx
-    push dx
-    push ds
-    push es
-    cmp timer_hooked, 0
-    je short stop_done
-    ; master.lib's _BGM_TIMER_FINISH: restore the vector through
-    ; dos_setvect(), then the saved interrupt mask.
-    cli
-    push ds
-    mov ax, 3508h
-    int 21h
-    mov dx, word ptr timer_old_vect
-    mov ax, word ptr timer_old_vect+2
-    mov ds, ax
-    mov ax, 2508h
-    int 21h
-    pop ds
-    mov al, timer_old_mask
-    out 2, al
-    sti
-    mov timer_hooked, 0
-stop_done:
-    pop es
-    pop ds
-    pop dx
-    pop bx
-    pop ax
-    popf
-    retf
-BGM_TIMER_STOP endp
+	CLI
 
-bgm_irq proc far
-    push ax
-    push bx
-    push cx
-    push dx
-    push si
-    push di
-    push bp
-    push ds
-    push es
-    mov ax, seg _bgm_timer_divisor
-    mov ds, ax
-    mov ax, _bgm_timer_divisor
-    out 71h, al
-    mov al, ah
-    out 71h, al
-    cld
-    ; TASM relaxes even CALL FAR PTR to PUSH CS / CALL rel16 here. TLINK
-    ; resolved that group-relative fixup to a wrong SHARED offset in the full
-    ; MAINE layout. Encode the ordinary 8086 far CALL with symbolic offset
-    ; and segment fixups so TLINK retains the load-time segment relocation.
-    db 09Ah
-    dw offset BGM_TICK
-    dw seg BGM_TICK
-    mov al, 20h
-    out 0, al
-    pop es
-    pop ds
-    pop bp
-    pop di
-    pop si
-    pop dx
-    pop cx
-    pop bx
-    pop ax
-    iret
-bgm_irq endp
+	push	8
+	push	seg _BGM_TIMERHOOK
+	push	offset _BGM_TIMERHOOK
+	call	DOS_SETVECT
+	mov	word ptr timerorg+2,DX
+	mov	word ptr timerorg,AX
+	mov	AL,36h
+	out	TIMER_SET,AL  ; 98
+	mov	AX,glb.tval
+	out	TIMER_CNT,AL  ; 98
+	mov	AL,AH
+	out	TIMER_CNT,AL  ; 98
+	mov	AL,byte ptr glb.simr
+	and	AL,not TIMERMASK
+	out	IMR,AL  ; 98
+
+	STI
+	ret
+
+@@INIT_PCAT:
+	mov	AX,offset _BGM_TIMERHOOK
+	mov	BX,RTC_SLOT_BGM
+	call	rtc_int_set
+	ret
+endfunc  ; }
+
+func _BGM_TIMER_FINISH  ; _bgm_timer_finish() {
+	CLI
+	test	Machine_State,10h  ; PC/AT
+	jnz	short @@FIN_PCAT
+
+	push	8
+	push	word ptr timerorg+2
+	push	word ptr timerorg
+	call	DOS_SETVECT
+	mov	AL,byte ptr glb.simr
+	out	IMR,AL  ; 98
+
+	STI
+	ret
+
+@@FIN_PCAT:
+	mov	AX,0
+	mov	BX,RTC_SLOT_BGM
+	call	rtc_int_set
+	ret
+endfunc  ; }
 
 end

@@ -94,7 +94,11 @@ def original_symbols(model: LinkModel, built: bytes, image: bytes) -> tuple[dict
                 if target.symbol and target.key and model.place[target.key].kind in ("DATA", "BSS"):
                     value = word(image, found[0] + fixup.offset - begin)
                     votes[target.symbol][(value - target.address + target.base) & 0xFFFF] += 1
-                    storage[value].add(target.address)
+                    # An end pointer, such as master.lib's esound+128, may name
+                    # the original's next variable; it is no object of its own.
+                    holder = model.place[target.key]
+                    if target.address < holder.start + holder.size:
+                        storage[value].add(target.address)
     data = {name: counter.most_common(1)[0][0] for name, counter in votes.items() if len(counter) == 1}
     # One original variable must be one product object, whatever its names.
     split = {f"{value:04X}": len(addresses) for value, addresses in storage.items() if len(addresses) > 1}

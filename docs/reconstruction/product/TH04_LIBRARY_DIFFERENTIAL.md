@@ -1,9 +1,9 @@
 # Library routines against the original, in a CPU
 
-The product rewrites master.lib and similar library routines in C or its own
-assembly. Byte comparison cannot check them, so
+The product once rewrote master.lib and similar library routines in C or its
+own assembly. Byte comparison could not check those, so
 `scripts/probes/check_th04_library.py` runs the original routine and the
-product's replacement under Unicorn on the same inputs and compares what they
+product's routine under Unicorn on the same inputs and compares what they
 do: return registers, port I/O and BIOS/DOS calls in order, graphics VRAM with
 GRCG emulation, text VRAM, files, the heap layout, and the state variables
 afterwards. Each test puts the same logical state into both programs, using
@@ -15,10 +15,11 @@ same position. Routines called only from other library code were found by
 reading those callers or the library's own entry points.
 
 Every routine is tested against the copy in the program that calls it. The
-three programs contain the same master.lib code. The product's master.lib
-assembly is now byte-identical to it in all three
-([master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md)); these tests check the
-C rewrites and the routines' behaviour.
+three programs contain the same master.lib code. The product now links
+master.lib's own code, byte-identical in all three
+([master.lib](TH04_MASTER_LIB_ASSEMBLY.md)), and the C rewrites are gone.
+The tests still check ZUN's game-side routines and keep the fixed behaviour
+below from coming back.
 
 ## Differences found and fixed
 
@@ -28,18 +29,18 @@ C rewrites and the routines' behaviour.
 | `gaiji_backup` | all | Each CG RAM row was read right half first; the original reads the left half first. | Same order |
 | `graph_pack_put_8` | all | For a row starting left of the screen, master.lib adds the negative byte column times four to the source; the product skipped forward. | Original arithmetic |
 | `graph_pack_put_8_noclip` | MAINE | The original stores R through the B segment at offset - 8000h, so from row 409 R and B swap. The game uses row 400. | Same store |
-| `super_put_rect` | OP | It called `super_put()`, which no longer clips. | Port of master.lib's clipped path |
-| `grcg_polygon_c` | OP | The product used its own edge formula; master.lib walks the edges with a 16-bit DDA. Music-room polygon edges differed. | Port of master.lib's algorithm |
-| `pfstart`, `pfend` and the `INT 21h` hook | all | The product's C rewrite matched member names after a path, served a second member while one was open, failed seeks past the end, validated the header, freed the directory at `pfend()` and allocated other buffers. Heap layout and file results differed. | Port of master.lib's `pfint21`, ZUN's `pfopen` and the member and buffered-file readers |
-| `bgm_init`, `bgm_read_sdata`, `bgm_finish` and the timer hook | all | The product's beeper driver parsed EFS data its own way, started over instead of appending, wrote different ports at start and end and freed in another order. | Port of master.lib's beeper driver (the effect path; PMD plays the music) |
-| `respal_create/free` | OP | The product only allocated 4 paragraphs. The original first looks for an existing resident palette in the DOS memory chain, allocates it below the program (best fit, else last fit), marks it ownerless and tags it `pal98 grb`; its `respal_free` has an inverted test. | Port of master.lib's routines |
+| `super_put_rect` | OP | It called `super_put()`, which no longer clips. | master.lib's code |
+| `grcg_polygon_c` | OP | The product used its own edge formula; master.lib walks the edges with a 16-bit DDA. Music-room polygon edges differed. | master.lib's code |
+| `pfstart`, `pfend` and the `INT 21h` hook | all | The product's C rewrite matched member names after a path, served a second member while one was open, failed seeks past the end, validated the header, freed the directory at `pfend()` and allocated other buffers. Heap layout and file results differed. | master.lib's `pfint21`, ZUN's `pfopen` and master.lib's member and buffered-file readers |
+| `bgm_init`, `bgm_read_sdata`, `bgm_finish` and the timer hook | all | The product's beeper driver parsed EFS data its own way, started over instead of appending, wrote different ports at start and end and freed in another order. | master.lib's beeper driver (the effect path; PMD plays the music) |
+| `respal_create/free` | OP | The product only allocated 4 paragraphs. The original first looks for an existing resident palette in the DOS memory chain, allocates it below the program (best fit, else last fit), marks it ownerless and tags it `pal98 grb`; its `respal_free` has an inverted test. | master.lib's code |
 | `file_size` | MAINE | Without an open file the product returned -1 without asking DOS. | Asks DOS, as master.lib does |
 | `DOS_PUTS2` | OP | A different far rewrite with the same output. | master.lib's far version; now byte-identical |
 
 Run against the build before these fixes, the tests fail for every row but
 `DOS_PUTS2`, whose output was already the original's.
 
-Some master.lib quirks the ports keep: `pfopen` reports a missing member as
+Some master.lib quirks the product keeps: `pfopen` reports a missing member as
 an unknown type (5) after seeking the archive; a seek from the end ignores
 its offset; force-duplicate (DOS 46h) always fails while the hook is
 installed; `pfend()` frees the directory only when a member is still open.

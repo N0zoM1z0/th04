@@ -1,5 +1,9 @@
 # TH04 shared process-local LCG semantics (v1246)
 
+Since 2026-12-19 `irand()` is master.lib's own assembly
+(`src/shared/runtime/random.asm`) with its seed in `random_state.asm`; the
+generator described here is unchanged.
+
 ## Scope
 
 This batch documents the 32-bit linear congruential generator implemented by

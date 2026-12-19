@@ -17,10 +17,7 @@ PROVIDERS = {
     "VSYNC_START": ("src/shared/hardware/vsync.asm", {
         0x0A: b"\x50\x1e\xb8", 0x18: b"\x9c\x2e\xff\x1e",
     }),
-    "BGM_TIMER_START": ("src/shared/sound/bgm_timer.asm", {
-        0x08: b"\x50\x53\x51\x52\x56\x57\x55\x1e\x06",
-    }),
-    "PF_HOOK_INSTALL": ("src/shared/formats/pf_int21.asm", {
+    "PFSTART": ("src/shared/formats/pfint21.asm", {
         0x21: b"\x2e\x80\x3e",
     }),
 }

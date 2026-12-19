@@ -1,6 +1,6 @@
 # TH04-local BGM beeper service and MAINE link closure
 
-The beeper driver described here was replaced on 2026-12-18 by a port of master.lib's; its runtime probe was retired. [The CPU comparison](TH04_LIBRARY_DIFFERENTIAL.md) checks the current code against the original.
+The beeper driver described here was replaced on 2026-12-18 by a port of master.lib's; its runtime probe was retired. Since 2026-12-19 the product links master.lib's own assembly instead ([master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md)). [The CPU comparison](TH04_LIBRARY_DIFFERENTIAL.md) checks the current code against the original.
 
 2026-09-28 native product-build batch. `src/shared/sound/bgm_beep.cpp` owns
 `BGM_INIT`, `BGM_FINISH`, `BGM_READ_SDATA`, `BGM_SOUND`, and the scheduler

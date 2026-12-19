@@ -1,5 +1,9 @@
 # TH04 native segmented heap
 
+The C implementation described here was replaced on 2026-12-19 by master.lib's
+own assembly, byte-identical to the original; its runtime probe was retired.
+See [master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md).
+
 2026-09-27 product-build investigation. `src/shared/memory/heap.cpp` owns
 `MEM_ASSIGN`, `MEM_ASSIGN_ALL`, `MEM_ASSIGN_DOS`, `MEM_UNASSIGN`, `HMEM_ALLOC`,
 `HMEM_ALLOCBYTE`, and `HMEM_FREE` in TH04 source. The public entries use the

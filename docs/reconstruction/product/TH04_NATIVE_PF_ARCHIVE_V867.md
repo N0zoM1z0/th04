@@ -1,6 +1,6 @@
 # TH04 PAR archive fixtures and native state owner
 
-The PF layer described here was replaced on 2026-12-18 by a port of the original (master.lib `pfint21` and ZUN's `pfopen`); its runtime probe was retired. [The CPU comparison](TH04_LIBRARY_DIFFERENTIAL.md) checks the current code against the original.
+The PF layer described here was replaced on 2026-12-18 by a port of the original (master.lib `pfint21` and ZUN's `pfopen`); its runtime probe was retired. Since 2026-12-19 the product links that assembly itself ([master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md)). [The CPU comparison](TH04_LIBRARY_DIFFERENTIAL.md) checks the current code against the original.
 
 2026-09-27 product-build investigation. The pinned HDI has two game archive
 files under `GENSO/`: the OP/ending container is 1,120,284 bytes with 132

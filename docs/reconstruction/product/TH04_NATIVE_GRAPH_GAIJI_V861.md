@@ -1,5 +1,9 @@
 # TH04 native graphics gaiji writers
 
+The C implementation described here was replaced on 2026-12-19 by master.lib's
+own assembly, byte-identical to the original; its runtime probe was retired.
+See [master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md).
+
 ## Complete DOS address and return-state recovery (v1406)
 
 The maintained `graph_gaiji.cpp` now carries the string's byte offset between

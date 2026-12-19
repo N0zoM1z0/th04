@@ -28,12 +28,11 @@ Product code was compared with the original in two ways:
 - Every library routine the game calls was run against the original in a
   CPU, in each program
   ([library differential](reconstruction/product/TH04_LIBRARY_DIFFERENTIAL.md)).
-  The PF archive layer, the beeper driver and OP's resident palette are
-  now ports of the original routines.
-- Every master.lib assembly routine is byte-identical to the original in
-  MAIN, OP and MAINE, and each program links only the master.lib members its
-  original contains ([master.lib assembly](reconstruction/product/TH04_MASTER_LIB_ASSEMBLY.md)).
-  The three programs use the same master.lib.
+- MAIN, OP and MAINE link master.lib's own code, byte-identical to the
+  original in each, and only the members each original contains
+  ([master.lib](reconstruction/product/TH04_MASTER_LIB_ASSEMBLY.md)). No C
+  rewrite of master.lib is left. The three programs use the same
+  master.lib.
 
 Known remaining differences:
 
@@ -41,20 +40,15 @@ Known remaining differences:
   frames that took longer than one VSync in emulated time, and the product's
   code takes other cycles than the original's; which frames overrun has not
   been traced.
-- master.lib's heap, palette, super sprite, gaiji, PF archive, beeper and
-  PI routines are still C rewrites, with five small assembly interfaces
-  (`cdg_load`'s ES reload, `pf_int21`, `smem_abi`, `planar_blit`,
-  `bgm_timer`) that change with them.
 - Deliberate `TH04P` fixes, listed in the review: `pi_free` clears its slot,
   OP frees the resident palette before `execl`, an Easy-mode division by
   zero is avoided, `CLEAR_DWORDS` clears all of EAX, and the tiny sprite
   blitter has a faster path.
-- 16 MAIN, 26 OP and 9 MAINE game functions are not byte-identical, for the
+- 17 MAIN, 14 OP and 9 MAINE game functions are not byte-identical, for the
   reasons recorded in the review (product interfaces and layout).
 
-Useful next steps: replace the C rewrites of master.lib with its assembly
-(the second phase of the master.lib work); trace which frames overrun for
-the verdict figures.
+Useful next steps: trace which frames overrun for the verdict figures;
+make the remaining OP menus and MAINE verdict functions byte-identical.
 
 ## Portable Windows build
 

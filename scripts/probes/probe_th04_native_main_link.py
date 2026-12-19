@@ -53,36 +53,26 @@ SOURCE_EXCLUSIONS = {
     "src/main/player/reimu_shot_b.cpp",
     "src/shared/core/game_exit.cpp",
     "src/shared/core/game_init_main.cpp",
+    # The original MAIN has no game_init_op(); master.lib's graph_start(),
+    # which only it calls, then stays unlinked.
     "src/shared/core/game_init_op.cpp",
-    # Only game_init_op() starts the graphics this way; the original MAIN
-    # contains neither function.
-    "src/shared/hardware/graph_start.cpp",
+    # ZUN's PI, background and measure-wait code that only OP and MAINE call.
+    "src/shared/formats/pi_load.cpp",
+    "src/shared/formats/pi_put.cpp",
+    "src/shared/formats/pi_put_quarter.cpp",
+    "src/shared/hardware/bgimage.cpp",
+    "src/shared/sound/delay_until_measure.cpp",
     "src/shared/hardware/input_wait.cpp",
     "src/shared/math/vector.cpp",
 }
-# Assembly that the original MAIN does not contain. Like master.lib's
-# library members, each object links only into the programs whose originals
-# have it.
+# Assembly that the original MAIN does not contain. master.lib's modules link
+# only when referenced (lib/product_link.py); these are ZUN's and MAIN's own.
 ASM_EXCLUSIONS = {
-    # MAIN is large-model: its runtime declaration passes a far string.
-    # Keep the near implementation for ZUN/small-model consumers and link the
-    # MAIN-owned far ABI implementation instead.
-    "src/shared/dos/dos_puts2.asm",
-    # master.lib members that only ZUN.COM links; the original MAIN has none.
-    "src/shared/dos/dos_free.asm",
-    "src/shared/dos/dos_maxfree.asm",
-    "src/shared/dos/resdata.asm",
-    "src/shared/runtime/master_version.asm",
-    # OP's key-beep and text-escape members, and graph_show(), which only
-    # graph_start() calls; the original MAIN has none of them.
-    "src/shared/hardware/key_beep.asm",
-    "src/shared/hardware/text_escape.asm",
-    "src/shared/hardware/graph_show.asm",
-    # Unreferenced in MAIN, and absent from the original.
+    # MAIN's unused far DOS_PUTS2, and ZUN's renderers that only OP and
+    # MAINE call.
     "src/main/dos/dos_puts2.asm",
     "src/shared/hardware/bgimager.asm",
     "src/shared/hardware/graph_putsa_fx.asm",
-    "src/shared/hardware/grcg_byteboxfill_x.asm",
 }
 # These maintained ASM files are intentionally body-only: the CIRCLE aggregate
 # wrapper supplies their historical segment/extern/structure context.  The
@@ -112,6 +102,7 @@ FLAGS = (
 sys.path.insert(0, str(ROOT / "scripts"))
 from lib.omf import describe_omf, parse_omf  # noqa: E402
 from lib.pc98 import parse_mz  # noqa: E402
+from lib.product_link import is_library_member, library_closure  # noqa: E402
 from probe_th04_native_main_manifest import audit  # noqa: E402
 from lib.th04_sprites import generate_sprite_sources  # noqa: E402
 
@@ -1471,11 +1462,20 @@ def main() -> int:
         raise RuntimeError("layout anchor assembled more than once")
     other_asm = [item for item in valid_asm
                  if item["source"] != LAYOUT_ANCHOR.as_posix()]
+    # master.lib's modules link only when referenced, as from a library.
     object_paths = [work / str(item["object"]) for item in anchor_records]
     object_paths.extend(work / str(item["objects"][0]) for item in ordered_records)
     object_paths.extend(work / str(item["object"]) for item in other_asm)
     object_paths.extend(work / str(item["object"]) for item in valid_state)
     object_paths.extend(work / str(item["object"]) for item in valid_sprites)
+    members = [work / str(item["object"]) for item in other_asm
+               if is_library_member(str(item["source"]))]
+    linked_members = set(library_closure(
+        [path for path in object_paths if path not in members], members))
+    unreferenced_members = sorted(str(item["source"]) for item in other_asm
+                                  if work / str(item["object"]) in members
+                                  and work / str(item["object"]) not in linked_members)
+    object_paths = [path for path in object_paths if path not in members or path in linked_members]
     link_result = link(work, output, object_paths, env, args.without_support)
 
     receipt = {
@@ -1530,6 +1530,7 @@ def main() -> int:
             for key, value in body_wrappers.items()
         },
         "link": link_result,
+        "unreferenced_library_members": unreferenced_members,
         "limit": (
             "Native product build; runtime validation is separate. Twelve "
             "body-only ASM owners use checked-in declaration contexts. Sprite "

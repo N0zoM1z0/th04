@@ -269,8 +269,11 @@ def relink(artifact: str, baseline: Path, product: dict, output: Path, layout: s
                        for row in receipt[key])
     else:
         object_rows = iter(receipt["objects"])
+    # master.lib members that nothing references are assembled but not linked.
+    unreferenced = set(receipt.get("unreferenced_library_members", []))
     hashes = {row["object"] if "object" in row else row["objects"][0]:
-              row["object_sha256"] for row in object_rows}
+              row["object_sha256"] for row in object_rows
+              if row.get("source") not in unreferenced}
     object_names = [name.replace("\\", "/") for name in args[4:]]
     if len(set(object_names)) != len(object_names) or set(hashes) != set(object_names):
         raise ValueError("response and receipt object inventories differ")

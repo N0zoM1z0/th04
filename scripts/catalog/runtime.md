@@ -69,10 +69,6 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_hdi_deleted_builds.py](../probes/probe_th04_hdi_deleted_builds.py) | command | Forensically check the pinned TH01-TH05 HDI for recoverable alternate TH04 builds. |
 | [probes/probe_th04_hdi_partial_trial_remnants.py](../probes/probe_th04_hdi_partial_trial_remnants.py) | command | Scan every FAT-free run in the pinned HDI for partial TH04 trial remnants. |
 | [probes/probe_th04_hdi_raw_code_remnants.py](../probes/probe_th04_hdi_raw_code_remnants.py) | command | Scan FAT-free HDI runs for anonymous raw-code remnants of final TH04 blockers. |
-| [probes/probe_th04_native_heap_runtime.py](../probes/probe_th04_native_heap_runtime.py) | command | Run a small DOS heap lifecycle program against the TH04-local owner. |
-| [probes/probe_th04_native_pack_put_runtime.py](../probes/probe_th04_native_pack_put_runtime.py) | command | Exercise clipped TH04 packed-pixel rows with four fake VRAM planes. |
-| [probes/probe_th04_native_pi_decode_runtime.py](../probes/probe_th04_native_pi_decode_runtime.py) | command | Compare TH04-local packed PI decoding with a pinned historical DOS oracle. |
-| [probes/probe_th04_native_super_runtime.py](../probes/probe_th04_native_super_runtime.py) | command | Run a TH04-only BFNT sprite lifecycle and fake-VRAM DOS differential. |
 | [probes/reduce_pc98_keyboard_repeat.py](../probes/reduce_pc98_keyboard_repeat.py) | command | Verify internal repeat calls, keyboard counters and six independent BIOS write-time comparisons. |
 | [probes/reduce_pc98_keyboard_uart.py](../probes/reduce_pc98_keyboard_uart.py) | command | Verify UART queue timing and CLI/STI admission controls without generalizing the real-mode fixture to TH04 V86 timing. |
 | [probes/reduce_th04_keyboard_admission.py](../probes/reduce_th04_keyboard_admission.py) | command | Bind original V86 request/repeat FIFO bytes to UART, IRQ, BIOS and independently observed sampler records; retain PIC bookkeeping discontinuities. |
@@ -127,14 +123,12 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/verify_pc98_keyboard_irq.py](../probes/verify_pc98_keyboard_irq.py) | support | Compare separate UART requests, actual CPU interrupt acceptance and BIOS reads with source-bound native pending-IRQ ownership. |
 | [runtime/fixtures/good_ending.asm](../runtime/fixtures/good_ending.asm) | fixture | Private resident seed for real MAINE Ending tests; bypasses OP/gameplay initialization. |
 | [runtime/fixtures/pi_route.asm](../runtime/fixtures/pi_route.asm) | support | Stand-in OP.EXE for the route capture: seeds the resident and starts MAIN or MAINE. |
-| [runtime/verify_dos_gaiji.py](../runtime/verify_dos_gaiji.py) | command | Compare original and linked DOS Gaiji writes, port order and far-call return state across WORD address boundaries. |
 | [runtime/verify_dos_hud_popup.py](../runtime/verify_dos_hud_popup.py) | command | Execute original MAIN popup, CRT and text instructions at two load segments with complete TRAM and ABI observations. |
 | [runtime/verify_dos_hud_titles.py](../runtime/verify_dos_hud_titles.py) | support | Execute original title, CRT, text and BB instructions with guarded GRCG hardware and complete plane observations. |
 | [runtime/verify_dos_popup_score.py](../runtime/verify_dos_popup_score.py) | command | Execute original popup and following score drain to observe retained bonus ownership at the return boundary. |
 | [runtime/verify_dos_smem_page_copy.py](../runtime/verify_dos_smem_page_copy.py) | command | Compare original and linked DOS SMEM allocation, release, shared HMEM boundaries and complete page-copy memory with seeded DOS/I/O replies. |
 | [runtime/verify_dos_text_gaiji.py](../runtime/verify_dos_text_gaiji.py) | command | Compare original and linked DOS text Gaiji memory, store order, wrapped attribute counts and far-call return state. |
 | [runtime/verify_dos_vsync_lifecycle.py](../runtime/verify_dos_vsync_lifecycle.py) | command | Compare relocated original and linked DOS START/IRQ instructions, including a seeded IRQ during BIOS query. |
-| [runtime/verify_dos_vsync_wait.py](../runtime/verify_dos_vsync_wait.py) | command | Compare original and linked DOS owner-dispatched VSync waits, word operands, ordered GDC reads and actual IRQ/IRET controls. |
 | [runtime/verify_gaiji_io_clock.py](../runtime/verify_gaiji_io_clock.py) | command | Verify original OP Gaiji port counts, complete relocated hooks and elapsed I/O clocks across CPU/delay controls. |
 | [runtime/verify_op_irq_clock.py](../runtime/verify_op_irq_clock.py) | command | Verify every original OP IRQ increment and armed callback against complete counter/GDC streams and derived raster phases. |
 | [runtime/verify_op_loading_clock.py](../runtime/verify_op_loading_clock.py) | command | Verify original OP loading phases, guest DOS return frames and fractional clocks; reject incomplete zero-exit captures. |
