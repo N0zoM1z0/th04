@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from lib.omf import describe_omf, parse_omf  # noqa: E402
 from lib.pc98 import parse_mz  # noqa: E402
+from lib.product_link import is_library_member, library_closure  # noqa: E402
 
 RUNNER = ROOT / "_reference/ReC98/bin/msdos.exe"
 RUNNER_SHA256 = "f7f6cb0a3e816c5edb13112d327c1bddbf7463fe7bf9a005ca1eb5317751bd02"
@@ -34,8 +35,15 @@ SOURCE_MANIFESTS = {
 }
 SOURCE_EXCLUSIONS = {
     # OP owns its release-specific implementation. MAINE uses the shared one.
-    "op": {"src/shared/sound/se_update.cpp", "src/shared/dos/dos_puts2.asm"},
-    "maine": set(),
+    # Each program links only the initialization its original contains: OP
+    # has no game_init_main(), and MAINE calls game_init_main(), so it has
+    # no game_init_op(). master.lib's modules, such as the graph_start() only
+    # game_init_op() calls, link only when referenced (lib/product_link.py).
+    # MAINE has no copy of ZUN's cdg_put_noalpha_8(), OP none of
+    # pi_put_quarter_8().
+    "op": {"src/shared/sound/se_update.cpp", "src/shared/core/game_init_main.cpp",
+           "src/shared/formats/pi_put_quarter.cpp"},
+    "maine": {"src/shared/core/game_init_op.cpp", "src/shared/formats/cdg_put_noalpha_8.asm"},
 }
 # The MS-DOS command tail is bounded. A longer product define makes TC4J
 # misread the longest MAINE source path's extension before compilation.
@@ -146,8 +154,8 @@ extern "C" void far maine_handoff_trace(unsigned marker, unsigned detail)
 def handoff_trace_overlay(work: Path) -> dict:
     """Record OP menu/cleanup/exec checkpoints only in the private build tree."""
     modified = {}
-    entry = work / "src/op/main/entry.cpp"
-    before = entry.read_text()
+    menu = work / "src/op/main/menu.cpp"
+    before = menu.read_text()
     helper = r'''
 extern "C" void far op_handoff_trace(unsigned marker, int detail)
 {
@@ -178,27 +186,23 @@ extern "C" void far op_handoff_trace(unsigned marker, int detail)
     anchor = '#include "src/op/main/main.inl"'
     if before.count(anchor) != 1:
         raise ValueError("OP handoff helper anchor changed")
-    after = '#include <dos.h>\n' + before.replace(anchor, helper + '\n' + anchor)
-    entry.write_text(after)
-    modified[str(entry.relative_to(work))] = {"original_sha256": hashlib.sha256(before.encode()).hexdigest(),
-                                            "overlay_sha256": sha(entry)}
-    for source in ("src/op/start/start_demo.cpp", "src/op/start/start_game.cpp",
-                   "src/op/start/start_extra.cpp"):
-        path = work / source
-        before = path.read_text()
-        after = '#include <errno.h>\nextern "C" void far op_handoff_trace(unsigned, int);\n' + before
-        if source.endswith("start_demo.cpp"):
-            after = after.replace('    main_cdg_free();', '    op_handoff_trace(0x10, 0);\n    main_cdg_free();\n    op_handoff_trace(0x11, 0);')
-            after = after.replace('    cfg_save();', '    cfg_save();\n    op_handoff_trace(0x12, 0);')
-            after = after.replace('    gaiji_restore();', '    gaiji_restore();\n    op_handoff_trace(0x13, 0);')
-            after = after.replace('    game_exit();', '    op_handoff_trace(0x14, 0);\n    game_exit();\n    op_handoff_trace(0x15, 0);')
-            for binary in ("BINARY_MAIN", "BINARY_DEB"):
-                statement = f'execl({binary}, {binary}, nullptr);'
-                after = after.replace(statement, 'op_handoff_trace(0x16, 0);\n        ' + statement
-                                      + '\n        op_handoff_trace(0x17, errno);')
-        path.write_text(after)
-        modified[source] = {"original_sha256": hashlib.sha256(before.encode()).hexdigest(),
-                            "overlay_sha256": sha(path)}
+    after = ('#include <dos.h>\n#include <errno.h>\nextern "C" void far op_handoff_trace(unsigned, int);\n'
+             + before.replace(anchor, helper + '\n' + anchor))
+    # start_demo()'s handoff through op_exit_into_main().
+    for marker, statement in ((0x11, '\tmain_cdg_free();'), (0x12, '\tcfg_save();'),
+                              (0x13, '\tgaiji_restore();'), (0x15, '\tgame_exit();')):
+        if after.count(statement + '\n') != 1:
+            raise ValueError(f"OP handoff anchor changed: {statement}")
+        after = after.replace(statement + '\n', statement + f'\n\top_handoff_trace(0x{marker:02X}, 0);\n')
+    after = after.replace('\tmain_cdg_free();\n', '\top_handoff_trace(0x10, 0);\n\tmain_cdg_free();\n')
+    after = after.replace('\tgame_exit();\n', '\top_handoff_trace(0x14, 0);\n\tgame_exit();\n')
+    for binary in ("GAMEPLAY_BINARY", "DEBUG_GAMEPLAY_BINARY"):
+        statement = f'execl({binary}, {binary}, nullptr);'
+        after = after.replace(statement, 'op_handoff_trace(0x16, 0);\n\t\t' + statement
+                              + '\n\t\top_handoff_trace(0x17, errno);')
+    menu.write_text(after)
+    modified[str(menu.relative_to(work))] = {"original_sha256": hashlib.sha256(before.encode()).hexdigest(),
+                                           "overlay_sha256": sha(menu)}
     for source in ("src/op/start/start_game.inl", "src/op/start/start_extra.inl"):
         path = work / source
         before = path.read_text()
@@ -206,7 +210,7 @@ extern "C" void far op_handoff_trace(unsigned marker, int detail)
         after = after.replace('\tmain_cdg_free();', '\top_handoff_trace(0x21, 0);\n\tmain_cdg_free();\n\top_handoff_trace(0x22, 0);')
         for marker, statement in ((0x23, 'cfg_save();'), (0x24, 'gaiji_restore();'), (0x25, 'game_exit();')):
             after = after.replace(statement, statement + f'\n\top_handoff_trace(0x{marker:02X}, 0);')
-        for binary in ("BINARY_MAIN", "BINARY_DEB"):
+        for binary in ("GAMEPLAY_BINARY", "DEBUG_GAMEPLAY_BINARY"):
             statement = f'execl({binary}, {binary}, nullptr);'
             after = after.replace(statement, 'op_handoff_trace(0x26, 0);\n\t\t' + statement
                                   + '\n\t\top_handoff_trace(0x27, errno);')
@@ -425,6 +429,15 @@ def main(artifact: str = "maine") -> int:
                         "link_relevant_sha256": link_relevant_sha(obj)})
         checkpoint()
 
+    # master.lib's modules link only when referenced, as from a library.
+    members = [path for path, record in zip(object_paths, records)
+               if is_library_member(record["source"])]
+    roots = [path for path in object_paths if path not in members]
+    linked_members = set(library_closure(roots, members))
+    object_paths = [path for path in object_paths if path not in members or path in linked_members]
+    unreferenced = sorted(record["source"] for path, record in zip(
+        [work / record["object"] for record in records], records)
+        if is_library_member(record["source"]) and path not in linked_members)
     objlist = " ".join(str(path.relative_to(work)).replace("/", "\\") for path in object_paths)
     response = work / f"obj/product/{artifact}.@l"
     libraries = ("emu.lib mathl.lib cl.lib" if args.without_support else
@@ -456,6 +469,7 @@ def main(artifact: str = "maine") -> int:
         "assembler_flags": ["/m", "/mx", "/kh32768", "/t", "/dGAME=4",
                             "/dTH04_LARGE_PRODUCT=1"],
         "objects": records,
+        "unreferenced_library_members": unreferenced,
         "reused_object_count": sum("reused_from" in record for record in records),
         "response_sha256": sha(response),
         "link_log_sha256": sha(link_log),

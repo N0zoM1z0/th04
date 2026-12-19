@@ -41,11 +41,10 @@ CDG_PUT_PLANE_ROLL_8 label far
 	mov	ax, @@plane_dst
 	mov	es, ax
 
-	mov	si, offset _cdg_slots
-	mov	ax, @@slot
-	mov	bx, size cdg_t
-	mul	bx
-	add	si, ax
+	; cdg_slot_offset: the slot times the 16-byte slot size
+	mov	si, @@slot
+	shl	si, 4
+	add	si, offset _cdg_slots
 
 	mov	di, @@left
 	sar	di, 3

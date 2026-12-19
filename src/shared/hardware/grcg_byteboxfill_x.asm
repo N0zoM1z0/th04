@@ -1,81 +1,115 @@
-; TH04-local GRCG byte-aligned rectangle. The caller owns GRCG color/mode.
-; Clips Y to the current graphics rectangle; X is a VRAM byte coordinate.
+; Fill a byte-aligned rectangle through the GRCG, as master.lib's large-model
+; grcg_byteboxfill_x(x1, y1, x2, y2). Far Pascal, RETF 8. X is a VRAM byte
+; column; Y is clipped to the graphics clip rectangle. The caller sets the
+; GRCG color and mode. Each row is filled with word stores and at most one
+; byte store at either end, from the bottom row upwards.
 
-    .8086
-    .model use16 large SHARED
-    .data
+.186
+
+_DATA segment word public 'DATA' use16
 extrn ClipYT:word, ClipYH:word, ClipYT_seg:word
+_DATA ends
+DGROUP group _DATA
 
-    .code SHARED
+_TEXT segment word public 'CODE' use16
+assume cs:_TEXT, ds:DGROUP
+
 public GRCG_BYTEBOXFILL_X
 
+X1_OFF equ 12
+Y1_OFF equ 10
+X2_OFF equ 8
+Y2_OFF equ 6
+
+box_return macro
+    pop di
+    retf 8
+    even
+endm
+
 GRCG_BYTEBOXFILL_X proc far
-    push bp
-    mov bp, sp
-    push si
     push di
-    push bx
-    push cx
-    push dx
+    mov di, sp
 
-    mov si, word ptr [bp+10] ; top relative to clipped origin
-    sub si, ClipYT
-    jns top_ready
-    xor si, si
-top_ready:
-    mov ax, word ptr [bp+6]  ; bottom relative to clipped origin
-    sub ax, ClipYT
-    cmp ax, ClipYH
-    jle bottom_ready
-    mov ax, ClipYH
-bottom_ready:
-    cmp ax, si
-    jl box_done
-    mov dx, ax
-
-    mov bx, word ptr [bp+12] ; left byte
-    mov cx, word ptr [bp+8]  ; right byte
-    cmp cx, bx
-    jl box_done
-    sub cx, bx
-    inc cx
-    mov dx, cx               ; width in bytes
-
-    mov ax, si
+    mov ax, ClipYT
+    mov cx, ax
+    mov bx, ss:[di+Y1_OFF]
+    sub bx, ax
+    jg short top_clipped
+    xor bx, bx
+top_clipped:
+    mov ax, bx                ; ES = segment of the top row
     shl ax, 2
-    add ax, si
+    add ax, bx
     add ax, ClipYT_seg
     mov es, ax
 
-    mov ax, word ptr [bp+6]
-    sub ax, ClipYT
-    cmp ax, ClipYH
-    jle count_bottom_ready
     mov ax, ClipYH
-count_bottom_ready:
-    sub ax, si
-    inc ax
-    mov si, ax               ; row count
+    mov dx, ss:[di+Y2_OFF]
+    sub dx, cx
+    cmp dx, ax
+    jl short bottom_clipped
+    mov dx, ax
+bottom_clipped:
+    sub dx, bx                ; DX = rows - 1
+    jl short box_done
 
-row_next:
-    mov di, bx
-    mov cx, dx
-    mov al, 0FFh
-    rep stosb
-    mov ax, es
-    add ax, 5                ; 80 VRAM bytes = five paragraphs
-    mov es, ax
-    dec si
-    jnz row_next
+    mov ax, ss:[di+X1_OFF]
+    mov bx, ss:[di+X2_OFF]
+    sub bx, ax                ; BX = bytes - 1
+    jl short box_done
+    inc bx
+    mov di, dx
+    shl di, 2
+    add di, dx
+    shl di, 4
+    add di, ax                ; DI = bottom row * 80 + x1
+    lea dx, [bx+80]           ; back to the start of the row above
+    mov ax, 0FFFFh
+    test di, 1
+    jnz short odd_start
+    shr bx, 1
+    jc short even_start_odd_length
 
+    even
+even_start_even_length:
+    mov cx, bx
+    rep stosw
+    sub di, dx
+    jnb short even_start_even_length
 box_done:
-    pop dx
-    pop cx
-    pop bx
-    pop di
-    pop si
-    pop bp
-    retf 8
+    box_return
+
+even_start_odd_length:
+    mov cx, bx
+    rep stosw
+    stosb
+    sub di, dx
+    jnb short even_start_odd_length
+    box_return
+
+odd_start:
+    shr bx, 1
+    jc short odd_start_odd_length
+    dec bx
+    even
+odd_start_even_length:
+    mov cx, bx
+    stosb
+    rep stosw
+    stosb
+    sub di, dx
+    jnb short odd_start_even_length
+    box_return
+
+odd_start_odd_length:
+    mov cx, bx
+    stosb
+    rep stosw
+    sub di, dx
+    jnb short odd_start_odd_length
+    box_return
 GRCG_BYTEBOXFILL_X endp
 
+_TEXT ends
 end

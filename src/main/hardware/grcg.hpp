@@ -1,15 +1,7 @@
 #ifndef TH04_MAIN_HARDWARE_GRCG_HPP
 #define TH04_MAIN_HARDWARE_GRCG_HPP
 
-#include "src/shared/hardware/graphics.hpp"
-
-// Direct GRCG mode switching used by TH04 gameplay code.
-#define grcg_setmode(mode) \
-	outportb(0x7C, mode)
-
-#undef grcg_off
-#define grcg_off() \
-	outportb(0x7C, 0)
+#include "src/shared/hardware/grcg.hpp"
 
 void near grcg_setmode_rmw(void);
 void near grcg_setmode_tdw(void);

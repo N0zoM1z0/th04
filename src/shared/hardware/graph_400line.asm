@@ -11,7 +11,7 @@ extrn ClipXL:word, ClipXW:word, ClipXR:word
 extrn ClipYT:word, ClipYH:word, ClipYB:word
 extrn ClipYT_seg:word, ClipYB_adr:word
 
-    .code SHARED
+    .code _TEXT
 public GRAPH_400LINE
 
 GRAPH_400LINE proc far

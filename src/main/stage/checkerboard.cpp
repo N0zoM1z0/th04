@@ -106,12 +106,15 @@ void near playfield_checkerboard_grcg_tdw_update_and_render(void)
 				_ES = vram_seg;
 				do {
 					_CX = ((PLAYFIELD_W / CHECKERBOARD_W) / 2);
-					do {
+					// ZUN's inline LOOP, as in ReC98; TC4J cannot emit it
+					// from C.
+					put_loop: {
 						*reinterpret_cast<dots_t(CHECKERBOARD_W) __es *>(
 							vram_off
 						) = _EAX;
 						vram_off += (CHECKERBOARD_VRAM_W * 2);
-					} while(--_CX);
+						asm { loop put_loop; }
+					}
 				} while((vram_off -= (ROW_SIZE + PLAYFIELD_VRAM_W)) >= 0);
 
 				// Move [vram_seg] to the next column and row, and continue if

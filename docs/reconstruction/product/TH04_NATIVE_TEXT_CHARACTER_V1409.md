@@ -27,7 +27,7 @@ contract; historical authored exact remains 661/663.
 
 ## Frozen DOS mutable text segment (v1410)
 
-`src/shared/runtime/text_putca_large.asm` and
+`src/shared/hardware/text_putca.asm` and
 `src/main/hardware/text_putsa.asm` now load the shared `_TextVramSeg` word.
 Its C++ owner remains in `gaiji_text.cpp`, initialized to A000h. Both functions
 read it before any far-string DS change. Their conversion, store order and

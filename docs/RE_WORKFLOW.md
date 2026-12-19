@@ -1,10 +1,19 @@
 # Working on TH04
 
+> Current workflow: follow the **Highest priority** section in `AGENTS.md`.
+> Prefer affected exact comparisons and useful Markdown knowledge. Ordinary
+> notes do not require full CI, native replay or document-hash/pin refreshes.
+> Older broad validation instructions apply only when their impact is relevant.
+
+
 Prioritize function recovery and migration with focused compiler or component
 checks. Defer long game campaigns until the remaining source work is ready.
-The active goal is standalone builds and normal PC-98 gameplay. Native builds
-need not match original executable bytes. Do not reopen MAIN's carpet or
-checkerboard exactness cases. Adapt necessary ReC98 shared implementation into
+Original Japanese DOS versus reconstructed DOS, then native x64 state/effect
+parity, remain the behavioral comparison goals. See [current handoff](RE_HANDOFF.md), [comparison handoff](reconstruction/product/TH04_REPLAY_DIFFERENTIAL.md)
+and [porting TODO](PORTING_STATUS.md). Native builds need not match original
+executable bytes. Do not reopen MAIN's carpet or checkerboard exactness cases.
+Resume semantic changes for a reproduced differential or concrete portable
+owner. Adapt necessary ReC98 shared implementation into
 local TH04 source; preserve functional ABI and hardware behavior.
 
 ## Start
@@ -35,6 +44,13 @@ copy; provenance remains `candidate-local-attested`.
   Build success and runtime acceptance remain separate.
 - Use `--only main` and the verified C++ cache for bounded MAIN ASM iterations.
   Finish a source migration with a fresh build before calling it complete.
+- Inline assembly in ReC98's form is accepted (decision of 2026-12-18): ZUN's
+  `asm { loop ... }`, `REP STOSD` with register pseudo-variables, `outport2`,
+  and one-instruction `asm` for register moves whose direction bit TC4J's code
+  generator cannot select. Use it only where the original's instruction
+  cannot be written in C, keep the rest of the function in C, and say why
+  next to it. Copied target bytes, `__emit__` byte arrays for whole bodies
+  and post-build patches remain excluded.
 
 ## Run
 

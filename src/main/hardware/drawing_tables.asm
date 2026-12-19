@@ -1,4 +1,5 @@
-; Public-domain math and edge tables from ReC98 master.lib.
+; Public-domain math tables from ReC98 master.lib. The edge and byte masks
+; are separate master.lib members (edges_state.asm, wordmask_state.asm).
 .386
 .model use16 large SHARED
 .data
@@ -80,33 +81,6 @@ SinTable7	db         0,   3,   6,   9,  12,  15,  18,  21
 ;	92/ 6/6
 ;	92/ 6/16 END追加
 ;	93/ 5/29 [M0.18] .CONST->.DATA
-
-	public EDGES
-
-EDGES		dw	0000000000000000b	; left: (NOT [EDGES+n*2])
-		dw	0000000010000000b	; right: ([EDGES+2+n*2])
-		dw	0000000011000000b
-		dw	0000000011100000b
-		dw	0000000011110000b
-		dw	0000000011111000b
-		dw	0000000011111100b
-		dw	0000000011111110b
-		dw	0000000011111111b
-		dw	1000000011111111b
-		dw	1100000011111111b
-		dw	1110000011111111b
-		dw	1111000011111111b
-		dw	1111100011111111b
-		dw	1111110011111111b
-		dw	1111111011111111b
-		dw	1111111111111111b
-
-;
-;	93/ 9/20 [M0.21] WORD_MASK廃止
-
-	public BYTE_MASK
-BYTE_MASK	DB	0ffh,7fh,3fh,1fh,0fh,07h,03h,01h
-
 
 .code SHARED
 	public LARGE_BYTE

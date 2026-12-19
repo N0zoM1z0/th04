@@ -1,5 +1,6 @@
 ; Flush and close helpers for the MASTER single-file state.
-; Both functions use near no-argument ABIs.
+; Both take no arguments. They are near in ZUN.COM and far, as in
+; master.lib's large model, in MAIN, OP and MAINE.
 
 .8086
 
@@ -18,7 +19,11 @@ assume cs:_TEXT, ds:DGROUP
 
 public FILE_FLUSH, FILE_CLOSE
 
+ifdef TH04_LARGE_PRODUCT
+FILE_FLUSH proc far
+else
 FILE_FLUSH proc near
+endif
     mov bx, file_Handle
     cmp bx, -1
     je short flush_ignore
@@ -44,7 +49,11 @@ flush_error:
 
 write_done:
     mov file_BufPtr, 0
+ifdef TH04_LARGE_PRODUCT
+    retf
+else
     ret
+endif
 
 flush_read:
     cmp file_InReadBuf, 0
@@ -64,7 +73,11 @@ flush_read:
     mov word ptr file_BufferPos+2, dx
 
 flush_ignore:
+ifdef TH04_LARGE_PRODUCT
+    retf
+else
     ret
+endif
 FILE_FLUSH endp
 
 even

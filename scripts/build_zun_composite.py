@@ -38,11 +38,12 @@ def directory(selector_size: int, component_sizes: tuple[int, ...]) -> bytes:
 
 def flat_payload(
     usage: bytes, selector: bytes, components: tuple[bytes, ...],
-    moveup: bytes, customization: bytes,
+    moveup: bytes, customization: bytes, *, moved_stub: bool = False,
 ) -> tuple[bytes, dict[str, bytes]]:
     if len(components) != len(NAMES):
         raise ValueError("four ZUN components are required")
-    if len(selector) != 223 or len(moveup) != 8 or len(customization) != 68:
+    # build_th04_zun_pi.py pads the selector to test that the directory follows.
+    if (len(selector) != 223 and not moved_stub) or len(moveup) != 8 or len(customization) != 68:
         raise ValueError("launcher stub size drift")
     generated_directory = directory(len(selector), tuple(map(len, components)))
     inner = selector + generated_directory + b"".join(components) + moveup

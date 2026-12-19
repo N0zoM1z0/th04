@@ -1512,6 +1512,9 @@ scaffold_include_mappings = [
   { local = "src/main/sprites/main_pat.hpp", occurrence = 2, scaffold = ["th04/sprites/main_pat.h"] },
   { local = "src/main/math/overlap.hpp", scaffold = ["th01/math/overlap.hpp"] },
 ]
+scaffold_constant_mappings = [
+  { local = "BULLET_ANGLE_HALF_TURN", scaffold = "0x80", header = "src/main/bullet/types.hpp" },
+]
 map_module = "th04/bullet_u.cpp"
 map_mode = "contains"
 object_path = "obj/th04/bullet_u.obj"
@@ -4913,9 +4916,9 @@ text = "public _end_extra_binary\r\n_end_extra_binary label byte\r\n"
 [[units]]
 id = "th04-main-end-family-v99"
 default_enabled = true
-# endmain.cpp consumes _maine_binary, whose public is published by the
-# game-over/GameExecl assembler transform below; keep that owner in focused
-# replay closure instead of relying on the default aggregate.
+# endmain.cpp consumes the three ending strings published above. It keeps the
+# GameExecl owner in focused replay closure instead of relying on the default
+# aggregate.
 requires_units = ["th04-main-gengetsu-update-v98", "th04-main-gameexecl-v169"]
 repo_source = "src/main/end/ending.cpp"
 overlay_path = "th04/endmain.cpp"
@@ -11075,9 +11078,11 @@ map_size = "0xAE"
 target_file_offset = "0x137C8"
 size = "0xAE"
 
+# 2026-12-18: ZUN's inline LOOP is accepted in ReC98's form, so the whole
+# maintained checkerboard source is replayed.
 [[units]]
 id = "th04-main-module-th04-checkerb-cpp-12076"
-default_enabled = false
+default_enabled = true
 requires_units = ["th04-main-main013-grcg-asm-v194"]
 repo_source = "src/main/stage/checkerboard.cpp"
 overlay_path = "th04/checkerb.cpp"
@@ -11095,7 +11100,7 @@ size = "0xAE"
 # intentionally leave the historical LOOP in place with zero credit.
 [[units]]
 id = "th04-main-checkerboard-prefix-v408"
-default_enabled = true
+default_enabled = false
 requires_units = ["th04-main-main013-grcg-asm-v194"]
 repo_source = "src/main/stage/checkerboard_prefix.inl"
 source_mode = "fragment"
@@ -11109,7 +11114,7 @@ size = "0x3E"
 
 [[units]]
 id = "th04-main-checkerboard-store-v408"
-default_enabled = true
+default_enabled = false
 requires_units = ["th04-main-main013-grcg-asm-v194"]
 repo_source = "src/main/stage/checkerboard_store.inl"
 source_mode = "fragment"
@@ -11123,7 +11128,7 @@ size = "0x7"
 
 [[units]]
 id = "th04-main-checkerboard-suffix-v408"
-default_enabled = true
+default_enabled = false
 requires_units = ["th04-main-main013-grcg-asm-v194"]
 repo_source = "src/main/stage/checkerboard_suffix.inl"
 source_mode = "fragment"
@@ -13142,7 +13147,7 @@ size = "0x1A"
 # mismatch instructions remain outside these extents with zero credit.
 [[units]]
 id = "th04-main-carpet-setup-indices-v409"
-default_enabled = true
+default_enabled = false
 repo_source = "src/main/stage/carpet_setup_indices.inl"
 source_mode = "fragment"
 patch_path = "th04/main/stage/stages.cpp"
@@ -13155,7 +13160,7 @@ size = "0x06"
 
 [[units]]
 id = "th04-main-carpet-anim-row-level-v409"
-default_enabled = true
+default_enabled = false
 repo_source = "src/main/stage/carpet_anim_row_level.inl"
 source_mode = "fragment"
 patch_path = "th04/main/stage/stages.cpp"
@@ -13168,7 +13173,7 @@ size = "0x07"
 
 [[units]]
 id = "th04-main-carpet-image-base-v409"
-default_enabled = true
+default_enabled = false
 repo_source = "src/main/stage/carpet_image_base.inl"
 source_mode = "fragment"
 patch_path = "th04/main/stage/stages.cpp"
@@ -13181,7 +13186,7 @@ size = "0x03"
 
 [[units]]
 id = "th04-main-carpet-column-count-v409"
-default_enabled = true
+default_enabled = false
 repo_source = "src/main/stage/carpet_column_count.inl"
 source_mode = "fragment"
 patch_path = "th04/main/stage/stages.cpp"
@@ -13194,7 +13199,7 @@ size = "0x03"
 
 [[units]]
 id = "th04-main-carpet-active-test-v409"
-default_enabled = true
+default_enabled = false
 repo_source = "src/main/stage/carpet_active_test.inl"
 source_mode = "fragment"
 patch_path = "th04/main/stage/stages.cpp"
@@ -13207,7 +13212,7 @@ size = "0x04"
 
 [[units]]
 id = "th04-main-carpet-tile-store-v409"
-default_enabled = true
+default_enabled = false
 repo_source = "src/main/stage/carpet_tile_store.inl"
 source_mode = "fragment"
 patch_path = "th04/main/stage/stages.cpp"
@@ -13220,7 +13225,7 @@ size = "0x0F"
 
 [[units]]
 id = "th04-main-carpet-dirty-advance-v409"
-default_enabled = true
+default_enabled = false
 repo_source = "src/main/stage/carpet_dirty_advance.inl"
 source_mode = "fragment"
 patch_path = "th04/main/stage/stages.cpp"
@@ -13236,7 +13241,7 @@ size = "0x12"
 # remain outside these extents with zero credit.
 [[units]]
 id = "th04-main-carpet-function-entry-v410"
-default_enabled = true
+default_enabled = false
 repo_source = "src/main/stage/carpet_function_entry.inl"
 source_mode = "fragment"
 patch_path = "th04/main/stage/stages.cpp"
@@ -13249,7 +13254,7 @@ size = "0x05"
 
 [[units]]
 id = "th04-main-carpet-function-exit-v410"
-default_enabled = true
+default_enabled = false
 repo_source = "src/main/stage/carpet_function_exit.inl"
 source_mode = "fragment"
 patch_path = "th04/main/stage/stages.cpp"
@@ -13259,12 +13264,12 @@ object_path = "obj/th04/stages.obj"
 map_segment = "STAGES_TEXT"
 target_file_offset = "0x102DE"
 size = "0x06"
-# v422 quarantine: keep the complete carpet unit as a non-default natural-C++
-# semantic baseline only. The v421 raw-exact hybrid replay remains diagnostic
-# evidence, but exactness cannot supply its missing historical source provenance.
+# 2026-12-18: the complete carpet function in ReC98's inline-asm form, with
+# the six direction-sensitive register moves as one-instruction inline asm
+# (the v394 precedent). This replaces the v422 quarantine.
 [[units]]
 id = "th04-main-carpet-lighting-v174"
-default_enabled = false
+default_enabled = true
 repo_source = "src/main/stage/carpet_lighting.inl"
 source_mode = "replace"
 patch_path = "th04/main/stage/stages.cpp"
@@ -13275,6 +13280,9 @@ replace_sha256 = "38eeca85c565a3a5b43f445c58f59cf1e669978db40cccce4e72cbb12593dc
 map_module = "th04/stages.cpp"
 map_mode = "contains"
 object_path = "obj/th04/stages.obj"
+map_segment = "STAGES_TEXT"
+target_file_offset = "0x1028A"
+size = "0x5A"
 
 # v836: complete MAIN snd_load owner. This supersedes the historical partial
 # ownership rows while retaining their evidence. The maintained full loader

@@ -15,6 +15,12 @@ These notes explain bounded target observations, compiler experiments, replay
 receipts, and unresolved producer questions. They support the ledgers; they do
 not define current progress or exactness by themselves.
 
+Probes that needed private inputs deleted from `.analysis/` (the v489 ReC98
+snapshot, the v228 and v218 DIET round trips, old boundary exports) were
+retired on 2026-12-19, among them the OP/MAINE/ZUN decoded-function replays
+([acceptance plane](packed/TH04_DECODED_FUNCTION_ACCEPTANCE_V508.md)). Notes
+that name them record what they showed; git history keeps the scripts.
+
 Versioned notes are historical snapshots unless a current-state document
 explicitly reaffirms a claim.
 Historical .analysis/reconstruction/probes/... paths record where evidence was
@@ -22,6 +28,20 @@ produced; the expanded worktree may have been pruned after its receipt and
 digests were archived. Re-run the checked-in command or restore the private
 receipt archive rather than treating a missing probe directory as missing
 source evidence.
+
+## Current operation and reuse
+
+- [PC-98 hardware reuse](../PC98_HARDWARE_REUSE.md) — fixes, measured performance, replay tools and claim limits.
+- [DOS build/testing](../DOS_BUILD.md) — Windows fast builds and ordinary/invincible launchers.
+- [DOS position independence](product/TH04_DOS_POSITION_INDEPENDENCE.md) — every linked reference, moved and interleaved layouts, whole-game routes against the original, and the reconstruction errors they found.
+- [Product code against the original](product/TH04_ORIGINAL_CODE_REVIEW.md) — every game function the code comparison does not find, the errors fixed and why the rest differ.
+- [master.lib assembly against each original](product/TH04_MASTER_LIB_ASSEMBLY.md) — every master.lib assembly routine byte-identical in MAIN, OP and MAINE, the members each program links, and what still differs.
+- [Library routines against the original, in a CPU](product/TH04_LIBRARY_DIFFERENTIAL.md) — every library routine the game calls, run against the original in each program; the differences fixed and the routines ported.
+- [Windows x64 background functional smoke and runtime patches](product/TH04_WINDOWS_FUNCTIONAL_SMOKE.md) — current functional scope, replay plans and manual preview.
+- [Semantic/native status and TODO](../PORTING_STATUS.md) — current products, comparison priorities and scoped host validation.
+- [Original/reconstructed DOS and native differential handoff](product/TH04_REPLAY_DIFFERENTIAL.md) — complete Stage2 clear/Stage3 entry, actual player input owners, full pools/RNG/video gates, retained key/GDC and collector failures, and recovery.
+- [Script catalog](../../scripts/README.md) — all tools grouped by task.
+- [Private artifact retention](../ANALYSIS_RETENTION.md) — protected tools/cache/input and archive recovery.
 
 ## Current open questions
 
@@ -69,10 +89,11 @@ notes explain the remaining source and container gaps:
 - [Native Ending CDG instruction ownership](product/TH04_NATIVE_ENDING_CDG_CS_V1230.md)
 - [Native state-clear contamination and corner pellet](product/TH04_NATIVE_STATE_CLEAR_V1231.md)
 - [Native text VRAM gaiji writers](product/TH04_NATIVE_GAIJI_TEXT_V860.md)
+- [Native ordinary text character writers](product/TH04_NATIVE_TEXT_CHARACTER_V1409.md)
 - [Native graphics gaiji writers](product/TH04_NATIVE_GRAPH_GAIJI_V861.md)
 - [Native graphics page copy and TC4J loop scope](product/TH04_NATIVE_GRAPH_COPY_V862.md)
 - [Native segmented heap and TC4J merged-return counterexample](product/TH04_NATIVE_HEAP_V863.md)
-- [Native VSync ownership, palette waits and DOS vector lifecycle](product/TH04_NATIVE_VSYNC_V864.md)
+- [Native/DOS VSync wait ownership, palette waits and vector lifecycle](product/TH04_NATIVE_VSYNC_V864.md)
 - [Native gaiji backup, restore, and BFNT loader](product/TH04_NATIVE_GAIJI_STORAGE_V865.md)
 - [Native packed-row renderer and PI decoder handoff](product/TH04_NATIVE_PACK_PUT_V866.md)
 - [Native PAR archive fixtures and DOS file service](product/TH04_NATIVE_PF_ARCHIVE_V867.md)
@@ -246,35 +267,32 @@ replay boundary. Keep live priorities in
 generated progress reports. Notes outside current open questions are retained
 evidence; do not scan them during routine handoff.
 
-The VSync and ordinary-text notes now include the combined v1412 native producer,
-complete GNU/UBSan graphs, original corpus replay and cleanup recovery.
+VSync and ordinary-text notes include the joined v1412 native producer and
+full GNU/UBSan, original corpus, default-route and retention checks.
 
-The VSync note includes MAINE logical WORD delay/black-fade boundaries (v1413),
-complete original controls, current consumers and recovery.
+The VSync note includes the v1416 joined MAINE wait producer, both complete
+compiler graphs, independent original controls and retained parent evidence.
 
-The VSync note includes MAINE logical WORD delay/black-fade boundaries (v1416),
-complete original controls, current consumers and recovery.
+The VSync note routes the v1417 live delay/bulk counter owner and preserved
+parent source, original cases, full compiler graphs and recovery.
 
-The VSync note includes the v1417 live WORD delay and bulk IRQ/raster owner,
-original controls, full compiler graphs and recovery.
+The VSync note routes v1423 actual elapsed MAINE consumers and phase handoff,
+original controls, whole-route pages/current DAC projection and owned archives.
 
-The VSync note routes v1423 actual elapsed MAINE consumers, original controls,
-whole-route pages/current DAC projections and owned archive recovery.
+The VSync note routes v1424 Staff elapsed waits and inherited Count1,
+original time/request and actual-page controls, failures and archive restore.
 
-The VSync note routes v1424 actual Staff elapsed waits, inherited Count1,
-whole original time/request controls and source/failed-probe archive recovery.
+The VSync note routes v1425 Cutscene elapsed requests and high-byte Escape projection,
+original time/request and actual-page controls, failures and archive restore.
 
-The VSync note routes v1425 actual Cutscene elapsed requests, white fades,
-Escape-byte projection, complete original scripts and archived transcript recovery.
+The VSync note routes v1426 MAIN good/bad/Extra elapsed fade16 and same-admission input,
+original time/request and actual-page controls, failures and archive restore.
 
-The VSync note routes v1426 actual MAIN good/bad/Extra elapsed fade16,
-original exit/counter controls, same-admission input failure and archive recovery.
+The VSync note routes v1427 whole Game Over elapsed counters/input,
+Continue/Quit real saves and complete displays, failures and archive recovery.
 
-The VSync note routes v1427 full Game Over elapsed E/K/counter controls,
-Continue/Quit suspension/host writes, full displays and lossless trace recovery.
-
-The VSync note routes v1428 registration elapsed loops, all three callers,
-file failure freeze, unsafe short-read boundary and lossless evidence recovery.
+The VSync note routes v1428 elapsed registration/all callers, original loops/files,
+failed writer freeze, unresolved short-input graphics and verified archive recovery.
 
 The VSync note routes v1429 registration signed numeral requests and WORD slots,
 exhaustive original controls, actual drawings and unowned-memory limits.

@@ -20,10 +20,6 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[2]
 PROBES = (ROOT / ".analysis/reconstruction/probes").resolve()
 RET_POP_MAINE = {
-    # The IRQ wrapper calls this C++ far Pascal entry directly.
-    "BGM_TICK": 0,
-    "BGM_TIMER_START": 0,
-    "BGM_TIMER_STOP": 0,
     "GAIJI_PUTCA": 8,
     "GAIJI_PUTSA": 10,
     "GAIJI_BACKUP": 0,
@@ -44,7 +40,6 @@ RET_POP_MAINE = {
     "GRAPH_GAIJI_PUTS": 12,
     "GRAPH_PACK_PUT_8": 10,
     "GRAPH_PI_FREE": 8,
-    "GRAPH_START": 0,
     "GRAPH_SCROLLUP": 2,
     "GRCG_BYTEBOXFILL_X": 8,
     "HMEM_ALLOC": 2,
@@ -54,7 +49,6 @@ RET_POP_MAINE = {
     "MEM_ASSIGN_ALL": 0,
     "MEM_ASSIGN_DOS": 2,
     "MEM_UNASSIGN": 0,
-    "PALETTE_INIT": 0,
     "VSYNC_START": 0,
     "VSYNC_END": 0,
 }
@@ -198,11 +192,6 @@ def main() -> int:
         calls = far_call_sites(body, start)
         if any(site + 3 not in reloc_sites for site in calls):
             raise ValueError(f"{name} has an unrelocated far-call segment")
-        if name == "BGM_TICK":
-            timer_segment, timer_offset = publics["BGM_TIMER_STOP"]
-            irq_start = timer_segment * 16 + timer_offset
-            if len(calls) != 1 or not irq_start < calls[0] < irq_start + 128:
-                raise ValueError("BGM IRQ does not contain one relocated far call to BGM_TICK")
         # TC4J can implement a far call within CS as PUSH CS; CALL rel16.
         # Its far callee still needs RETF, but the near displacement needs no
         # MZ relocation because CS supplies the segment at run time.

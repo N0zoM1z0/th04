@@ -1,5 +1,9 @@
 # TH04-local BFNT sprite service
 
+The C implementation described here was replaced on 2026-12-19 by master.lib's
+own assembly, byte-identical to the original; its runtime probe was retired.
+See [master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md).
+
 2026-09-28 native product-build batch. `super_sprite.cpp` owns BFNT pattern
 registration, cancellation, release, and `SUPER_PUT` for MAINE. The separate
 `super_state.asm` owns `super_buffer`, `super_patnum`, `super_patdata[512]`, and
@@ -282,3 +286,6 @@ checks actual CA0600 and the original return stack, then adapts only that
 return boundary. Failed source/programs/trace remain distinct. CPU timing,
 physical GRCG/scanout, unowned malformed-score RAM, other waits, broader gameplay
 and Windows remain open. Historical exact stays661/663; the full goal is active.
+
+
+Published native head: `58383ea13fc6d5b942777c9a4cbbc01097e2d571`.

@@ -290,9 +290,9 @@ bool near yuuka6_phase2_fly(void)
 // Target-local auxiliary state used while moving Yuuka in phase 2. The
 // original ASM kept these labels private; exact replay exposes zero-byte
 // aliases without changing their storage or layout.
-extern unsigned char yuuka6_aux_state;
+extern unsigned char yuuka6_mirror_state;
 extern unsigned char yuuka6_aux_flag;
-extern SPPoint yuuka6_aux_pos;
+extern SPPoint yuuka6_mirror_pos;
 extern unsigned char yuuka6_sprite_flag;
 extern "C" bool near yuuka6_anim_vanish(void);
 extern "C" bool near yuuka6_anim_appear(void);
@@ -317,10 +317,10 @@ bool pascal near yuuka6_move_towards(
     case 64:
         boss.pos.cur.x.v = x;
         boss.pos.cur.y.v = y;
-        if(yuuka6_aux_state != 0) {
-            yuuka6_aux_state = 2;
-            yuuka6_aux_pos.x.v = (TO_SP(PLAYFIELD_W) - x);
-            yuuka6_aux_pos.y.v = y;
+        if(yuuka6_mirror_state != 0) {
+            yuuka6_mirror_state = 2;
+            yuuka6_mirror_pos.x.v = (TO_SP(PLAYFIELD_W) - x);
+            yuuka6_mirror_pos.y.v = y;
         }
         break;
 

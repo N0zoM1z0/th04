@@ -1,5 +1,10 @@
 # TH04 current handoff
 
+> Current workflow: follow the **Highest priority** section in `AGENTS.md`.
+> Prefer affected exact comparisons and useful Markdown knowledge. Ordinary
+> notes do not require full CI, native replay or document-hash/pin refreshes.
+> Older broad validation instructions apply only when their impact is relevant.
+
 Current priority (2026-10-27): native Windows x64 functional playability.
 The user authorizes muted background Windows testing with process-local input
 hooks and temporary no-life-loss patches. Overall flow takes priority over
@@ -142,3 +147,47 @@ Default `python3 scripts/ci.py` is private-input-free and does not compile,
 launch analyzers or regenerate documentation. Run affected exact/tool checks
 separately. Build heavy jobs serially, headless and muted; preserve game-specific
 writable state. Root `main` and `port/modern-64` are separate worktrees.
+
+## DOS reconstruction (2026-12-19)
+
+Synced from `main`; DOS reconstruction work continues there.
+
+The DOS MAIN, OP, MAINE and ZUN.COM meet TH08's position-independence
+checks. Every linked reference is checked against its OMF fixup, and the
+programs were relinked with every module separated or in reverse order. On
+four whole-game routes and the bundled demos, the moved programs match the
+unmoved build frame for frame.
+[PI evidence](reconstruction/product/TH04_DOS_POSITION_INDEPENDENCE.md).
+
+Against the original game, the same routes give identical state, save files
+and MAIN screens. The cold replay of all 265 MAIN exact units passes
+(`ev-th04-main-exact-replay-full-pi`).
+
+Product code was compared with the original in two ways:
+
+- Every game function of MAIN, OP and MAINE is found in its original with
+  fixed-up fields masked, and every reference names the same original
+  symbol: MAIN 668, OP 236, MAINE 206, none missing
+  ([review](reconstruction/product/TH04_ORIGINAL_CODE_REVIEW.md)). The
+  product's deliberate fixes and optimizations are gone from the DOS build;
+  OP's and MAINE's modules follow the original's composition, order and word
+  alignment.
+- Every library routine the game calls was run against the original in a
+  CPU, in each program
+  ([library differential](reconstruction/product/TH04_LIBRARY_DIFFERENTIAL.md)).
+- MAIN, OP and MAINE link master.lib's own code, byte-identical to the
+  original in each, and only the members each original contains
+  ([master.lib](reconstruction/product/TH04_MASTER_LIB_ASSEMBLY.md)).
+- The four bundled demos and the Normal, Extra, Marisa and Good Ending
+  routes are identical to the original in every logged field, screen and
+  saved file, the verdict's slowdown figures included.
+
+Known remaining differences: the executables are not identical as files.
+Their module and data order differs, and the originals are DIET packed. The
+data that found code references and all relocations match, except the `90h`
+fill after `vsync_OldMask`, which TASM 5 does not write. The OP/MAINE/ZUN
+decoded-function replays were retired with their deleted inputs.
+
+Whole executables identical as files were judged not worth their cost on
+2026-12-19: every function, the referenced data, the relocations and the
+behaviour already match.

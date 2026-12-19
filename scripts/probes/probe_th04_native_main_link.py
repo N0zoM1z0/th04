@@ -12,7 +12,6 @@ calibration only; ``--without-support`` is the TH04-source-only control.
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -54,18 +53,26 @@ SOURCE_EXCLUSIONS = {
     "src/main/player/reimu_shot_b.cpp",
     "src/shared/core/game_exit.cpp",
     "src/shared/core/game_init_main.cpp",
+    # The original MAIN has no game_init_op(); master.lib's graph_start(),
+    # which only it calls, then stays unlinked.
+    "src/shared/core/game_init_op.cpp",
+    # ZUN's PI, background and measure-wait code that only OP and MAINE call.
+    "src/shared/formats/pi_load.cpp",
+    "src/shared/formats/pi_put.cpp",
+    "src/shared/formats/pi_put_quarter.cpp",
+    "src/shared/hardware/bgimage.cpp",
+    "src/shared/sound/delay_until_measure.cpp",
     "src/shared/hardware/input_wait.cpp",
     "src/shared/math/vector.cpp",
 }
-# MAIN's large-model support library already owns the near `_TEXT` GRCG
-# entry points consumed by its `superzom`/`supercln` modules.  The maintained
-# far display-control owner is still used by OP/MAINE, but linking it here
-# shadows masters.lib and creates unavoidable near-call fixup overflows.
+# Assembly that the original MAIN does not contain. master.lib's modules link
+# only when referenced (lib/product_link.py); these are ZUN's and MAIN's own.
 ASM_EXCLUSIONS = {
-    # MAIN is large-model: its runtime declaration passes a far string.
-    # Keep the near implementation for ZUN/small-model consumers and link the
-    # MAIN-owned far ABI implementation instead.
-    "src/shared/dos/dos_puts2.asm",
+    # MAIN's unused far DOS_PUTS2, and ZUN's renderers that only OP and
+    # MAINE call.
+    "src/main/dos/dos_puts2.asm",
+    "src/shared/hardware/bgimager.asm",
+    "src/shared/hardware/graph_putsa_fx.asm",
 }
 # These maintained ASM files are intentionally body-only: the CIRCLE aggregate
 # wrapper supplies their historical segment/extern/structure context.  The
@@ -95,6 +102,7 @@ FLAGS = (
 sys.path.insert(0, str(ROOT / "scripts"))
 from lib.omf import describe_omf, parse_omf  # noqa: E402
 from lib.pc98 import parse_mz  # noqa: E402
+from lib.product_link import is_library_member, library_closure  # noqa: E402
 from probe_th04_native_main_manifest import audit  # noqa: E402
 from lib.th04_sprites import generate_sprite_sources  # noqa: E402
 
@@ -1035,6 +1043,34 @@ EXTRA_ALIASES = {
 }
 
 
+# Translation units that are exact only with TC4J's PC-98 integrated compiler,
+# as the exact replay builds them (scripts/compile_tc4j_pc98_ide.py). The IDE
+# reads only 8.3 names, so the include closure is staged under short names.
+PC98_IDE_SOURCES = frozenset({"src/main/boss/mugetsu_main033.cpp"})
+
+
+def compile_cpp_pc98_ide(source: Path, alias: str, index: int, work: Path,
+                         output: Path) -> subprocess.CompletedProcess:
+    from lib.dos_short_tree import stage
+
+    stage_root = work / "ide" / f"{index:03d}"
+    if stage_root.exists():
+        shutil.rmtree(stage_root)
+    staged = stage(work / source.relative_to(ROOT), [work, work / "src/main/include"],
+                   work, stage_root)
+    obj_dir = work / "obj/cpp" / f"{index:03d}"
+    command = [sys.executable, str(ROOT / "scripts/compile_tc4j_pc98_ide.py"),
+               "--source-root", str(stage_root), "--source", staged.as_posix(),
+               "--output", "ide.obj", "--receipt", "ide.json", "--game", "4"]
+    log = output / f"compile-{index:03d}.log"
+    with log.open("wb") as stream:
+        result = subprocess.run(command, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
+                                check=False)
+    if result.returncode == 0:
+        shutil.copy2(stage_root / "ide.obj", obj_dir / f"{Path(alias).stem}.obj")
+    return result
+
+
 def compile_cpp(source: Path, alias: str, index: int, work: Path,
                 output: Path, env: dict[str, str]) -> dict[str, object]:
     relative = source.relative_to(ROOT).as_posix()
@@ -1047,10 +1083,13 @@ def compile_cpp(source: Path, alias: str, index: int, work: Path,
     obj_dir = work / "obj/cpp" / f"{index:03d}"
     obj_dir.mkdir(parents=True)
     alias_relative = compile_source.relative_to(work).as_posix()
-    command = ["wine", str(RUNNER), "-e", "-x", "tcc", *FLAGS,
-               f"-nobj/cpp/{index:03d}/", alias_relative]
     log = output / f"compile-{index:03d}.log"
-    result = run(command, work, env, log)
+    if relative in PC98_IDE_SOURCES:
+        result = compile_cpp_pc98_ide(source, alias, index, work, output)
+    else:
+        command = ["wine", str(RUNNER), "-e", "-x", "tcc", *FLAGS,
+                   f"-nobj/cpp/{index:03d}/", alias_relative]
+        result = run(command, work, env, log)
     objects = sorted(obj_dir.glob("*.obj"))
     omf = describe_omf(objects[0].read_bytes()) if len(objects) == 1 else None
     primary, has_code, groups = code_group(objects[0]) if omf else ("none", False, ())
@@ -1060,6 +1099,7 @@ def compile_cpp(source: Path, alias: str, index: int, work: Path,
         "source_sha256": sha256(copied),
         "compile_alias": alias,
         "compile_alias_sha256": sha256(compile_source),
+        "compiler": "pc98-ide" if relative in PC98_IDE_SOURCES else "tcc",
         "compile_exit": result.returncode,
         "log": log.relative_to(output).as_posix(),
         "objects": [item.relative_to(work).as_posix() for item in objects],
@@ -1298,6 +1338,9 @@ def main() -> int:
             raise RuntimeError("C++ cache toolchain/options differ")
         for record in prior["root_records"]:
             staged = work / record["source"]
+            wanted = "pc98-ide" if record["source"] in PC98_IDE_SOURCES else "tcc"
+            if record.get("compiler", "tcc") != wanted:
+                continue
             if (record["compile_exit"] != 0 or not record["omf_valid"]
                     or not staged.is_file() or sha256(staged) != record["source_sha256"]):
                 continue
@@ -1419,11 +1462,20 @@ def main() -> int:
         raise RuntimeError("layout anchor assembled more than once")
     other_asm = [item for item in valid_asm
                  if item["source"] != LAYOUT_ANCHOR.as_posix()]
+    # master.lib's modules link only when referenced, as from a library.
     object_paths = [work / str(item["object"]) for item in anchor_records]
     object_paths.extend(work / str(item["objects"][0]) for item in ordered_records)
     object_paths.extend(work / str(item["object"]) for item in other_asm)
     object_paths.extend(work / str(item["object"]) for item in valid_state)
     object_paths.extend(work / str(item["object"]) for item in valid_sprites)
+    members = [work / str(item["object"]) for item in other_asm
+               if is_library_member(str(item["source"]))]
+    linked_members = set(library_closure(
+        [path for path in object_paths if path not in members], members))
+    unreferenced_members = sorted(str(item["source"]) for item in other_asm
+                                  if work / str(item["object"]) in members
+                                  and work / str(item["object"]) not in linked_members)
+    object_paths = [path for path in object_paths if path not in members or path in linked_members]
     link_result = link(work, output, object_paths, env, args.without_support)
 
     receipt = {
@@ -1478,6 +1530,7 @@ def main() -> int:
             for key, value in body_wrappers.items()
         },
         "link": link_result,
+        "unreferenced_library_members": unreferenced_members,
         "limit": (
             "Native product build; runtime validation is separate. Twelve "
             "body-only ASM owners use checked-in declaration contexts. Sprite "

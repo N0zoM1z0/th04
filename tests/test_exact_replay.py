@@ -45,6 +45,39 @@ class MapContributionTests(unittest.TestCase):
                 )
 
 
+class NamedConstantMappingTests(unittest.TestCase):
+    def _repo(self, temporary: str, definition: str) -> Path:
+        root = Path(temporary)
+        (root / "src").mkdir()
+        (root / "src/types.hpp").write_text(definition, encoding="ascii")
+        return root
+
+    def test_constant_is_matched_as_its_defined_literal(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self._repo(temporary, "#define HALF_TURN 0x80\n")
+            source, used = replay.rewrite_named_constants_for_scaffold(
+                b"a = (HALF_TURN - a);", [{"local": "HALF_TURN", "scaffold": "0x80", "header": "src/types.hpp"}], root
+            )
+            self.assertEqual(source, b"a = (0x80 - a);")
+            self.assertEqual(used[0]["count"], 1)
+
+    def test_mapping_must_match_the_header_definition(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self._repo(temporary, "#define HALF_TURN 0x80\n")
+            with self.assertRaisesRegex(RuntimeError, "does not define"):
+                replay.rewrite_named_constants_for_scaffold(
+                    b"HALF_TURN", [{"local": "HALF_TURN", "scaffold": "0x40", "header": "src/types.hpp"}], root
+                )
+
+    def test_unused_mapping_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self._repo(temporary, "#define HALF_TURN 0x80\n")
+            with self.assertRaisesRegex(RuntimeError, "not used"):
+                replay.rewrite_named_constants_for_scaffold(
+                    b"a = 1;", [{"local": "HALF_TURN", "scaffold": "0x80", "header": "src/types.hpp"}], root
+                )
+
+
 class UnitDependencyTests(unittest.TestCase):
     def test_dependency_closure_preserves_manifest_order(self) -> None:
         entries = [

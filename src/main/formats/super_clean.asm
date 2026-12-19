@@ -2,8 +2,9 @@
 include src/shared/runtime/master_large.inc
 .data
 extrn super_patnum:word
-.code SHARED
-extrn SUPER_CANCEL_PAT:far
+; master.lib's _TEXT, with the super_cancel_pat() it calls through _call.
+.code _TEXT
+extrn SUPER_CANCEL_PAT:near
 ; superimpose & master library module
 ;
 ; Description:

@@ -5,7 +5,8 @@
 // in C++; retain only the cross-game-corroborated low-level PC-98 primitives
 // symbolically.
 //
-// No emitted opcode arrays, codestrings, or post-build patches.
+// The original has no stack frame for this helper.
+#pragma option -k-
 static void near egc_start_copy(void)
 {
 	// GRCG TDW mode + BIOS 0000:0495 shadow update, preserving FLAGS and ES,
@@ -44,3 +45,4 @@ static void near egc_start_copy(void)
 
 	outport(EGC_BITLENGTHREG, 0xF);
 }
+#pragma option -k.

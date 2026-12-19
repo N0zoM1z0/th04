@@ -3,10 +3,11 @@ include src/shared/runtime/master_large.inc
 .data
 extrn super_patdata:word
 extrn super_patsize:word
-.code SHARED
-extrn GRCG_SETCOLOR:far
-extrn GRCG_BOXFILL:far
-extrn GRCG_OFF:far
+; master.lib's _TEXT, with the GRCG routines it calls through _call.
+.code _TEXT
+extrn GRCG_SETCOLOR:near
+extrn GRCG_BOXFILL:near
+extrn GRCG_OFF:near
 ; superimpose & master library module
 ;
 ; Description:

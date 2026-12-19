@@ -1,4 +1,5 @@
 #include "src/shared/platform/types.hpp"
+#include "src/shared/rank.hpp"
 #include "src/maine/score/scoredat.hpp"
 #include "src/maine/score/playchar.hpp"
 #include "src/shared/config/resident.hpp"
@@ -29,8 +30,6 @@ extern unsigned char gALPHABET[51];
 // alphabet. Keep this scope separate from the unrelated MAIN rank system.
 enum {
     STAGE_EXTRA = 6,
-    RANK_EASY = 0,
-    RANK_EXTRA = 4,
     SHOTTYPE_A = 0,
     ES_BAD = 0xFE,
     ES_GOOD = 0xFF,
@@ -59,10 +58,6 @@ void pascal near name_cursor_put(
     int place, unsigned char rendered_playchar, unsigned char cursor
 );
 
-#if defined(TH04P)
 #pragma codeseg SCORE_TEXT GROUP_01
-#else
-#pragma codeseg SCORE_TEXT score_01
-#endif
 #include "src/maine/score/regist_menu.inl"
 #pragma codeseg

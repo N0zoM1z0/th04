@@ -4,6 +4,10 @@
 investigation, not a new exactness or runtime acceptance claim. The two MAIN
 authored-function residuals remain deferred for this lane.
 
+The display, text, joystick, VSync, file and EMS owners named here were
+later replaced by master.lib's own modules; see
+[master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md).
+
 ## Acceptance model
 
 The TH095 Windows i386 product build supplies the useful separation: close the
@@ -675,10 +679,135 @@ The first palette support owner adds `palette_state.asm` and
 exports both C and Pascal spellings for `PaletteTone` and the 48-byte
 `Palettes` array. `PALETTE_SHOW` writes 16 analog palette entries through
 PC-98 ports `0xA8`, `0xAC`, `0xAA`, and `0xAE`; tone 0..100 scales each
-component's high nibble toward black and 100..200 toward white. This follows
-the analog branch of the bounded ReC98 reference. Its LCD-specific path and
-hardware timing remain unobserved, so this is a semantic product candidate,
-not exact or runtime-accepted source.
+component's high nibble toward black and 100..200 toward white. That first owner followed only the analog branch of the bounded ReC98
+reference. The complete LCD branch is recovered below under v1415; physical display timing remains open.
+
+### Complete native Demo blackout parameters and publications (v1421)
+
+The remaining Demo fade wrapper treated speed as a host unsigned value and
+rejected zero. It now uses the original signed WORD condition, retains the
+initial refresh and publishes all eighteen updates for nonpositive speeds on
+that admission. Positive speeds retain 1+17*speed waits. Nineteen original tone
+stores are observable, including -2 followed by 0 at the final transition.
+The actual entry consumer caches colors on each palette publication.
+
+Both cold compilers agree on twelve vectors with 48 complete original OP/MAINE
+blackout controls and all full wait carriers. Each has 216 palette shows and
+228 tone stores. The actual prior Demo source, compiled unchanged with a
+read-only bounded driver, rejects seven vectors: constructor rejection or a
+pending old wait where the original has already finished. The driver stops
+after the original's expected refresh count plus two; it does not wait billions
+of old refreshes. Earlier entry captures retain all 4,608,000 projected pixels
+per compiler with no MAIN update. Native CI 345 passes.
+
+Producer 538/07b8ebd6 and its original/input/program proofs are under
+`.analysis/worktrees/native-demo-fade-word-v1421/.analysis/port64/native-demo-fade-word-v1421/`.
+The full source, original wait streams, current shows/stores, actual prior
+source/program and independent parent pins remain. The model counts explicit
+logical refreshes; physical IRQ/CPU costs and whole-scene integration remain
+separate. Historical exact status is unchanged.
+
+### Indexed native Demo entry palette (v1420)
+
+The remaining `FrontEnd::render(demo_start)` path scaled expanded RGB8 pixels.
+It now saves the menu's raw palette alongside its complete pixel indices and
+uses `pc98_palette::argb()` to apply the recovered DAC4 conversion once to
+the sixteen colors. The menu comes from the current title resources, including
+the retained background after Music Room reload. Indices preserve duplicate
+palette colors without attempting to recover them from RGB.
+
+Actual frontend capture covers preparation and seventeen pending OP refreshes;
+MAIN receives no update. GNU/optimized UBSan each agree on eighteen complete
+640x400 frames with the original OP palette function's DAC projection:
+4,608,000 pixels per compiler. The original executes its full 266-byte body at
+two loads for each palette/tone, retaining all 36 I/O/return controls. The old
+RGB8 formula projection fails on sixteen of the frames. This is a component
+palette projection, not a complete original menu/scanout claim.
+
+Cold 537/08ff3fc2 and final 537/6175165a keep separate archives. The final
+reader uses the actual reset-receipt schema, and the capture include enables
+normal physical-score storage before demo preparation. Only that include
+recompiles in each frontend; both core library hashes remain the original
+cold hashes. The old executables and both initial failures stay retained.
+Two related CTests per compiler and native CI 345 pass. The private reader in
+`.analysis/worktrees/native-demo-palette-v1420/.analysis/port64/native-demo-palette-v1420/`
+checks both input sets, full images/I/O and inherited palette/counter proofs.
+
+### Native shared palette recovery and counter integration (v1418/v1419)
+
+`pc98_palette::show()` now models the complete original analog and notebook
+LCD function. It truncates the caller's tone to a signed WORD before the
+0..200 clamp. This replaces the separate calculations in startup, Setup,
+ranking, Music Room, registration, Game Over and the frontend. DAC conversion
+runs once on the sixteen palette entries before indexed pixels become RGB8.
+The startup renderer also accepts the explicit notebook flag/query inputs.
+
+Both fresh compilers agree with all 20,832 original v1415 ordered port records,
+including the real startup DAC and query dispatch. Compiling the actual
+c2d8363 startup owner rejects 288 of 1,368 analog controls because its wider
+host integer is clamped before WORD truncation. Its missing notebook API is
+outside that negative comparison.
+
+The initial 534/c61549d2 producer and joined 536/3ba0ba42 producer retain
+separate source archives and outputs. The join contains counter-delay source
+dcbe8f7 and palette source 3add0fd. Its fresh GNU/optimized UBSan builds each
+cover the complete core/frontend and nine selected component programs, with
+nine CTests and the original counter/integer vectors. Both native CI gates
+pass 345 tests. The earlier full 82-program/80-CTest counter graph keeps its
+own producer. The join's closure checks 5,945 frozen parent pins and reads the
+complete palette streams; physical LCD scanout remains separate.
+
+Private replay is in `.analysis/worktrees/native-palette-show-join-v1419/`
+under `.analysis/port64/native-palette-show-join-v1419/`; source and component
+commands are recorded. Continue live scene-wait consumers after this shared
+function recovery. Historical authored exact counts are unchanged.
+
+### Complete palette output, including notebook LCD (v1415)
+
+The three originals contain the same 266-byte control flow with different
+data operands: MAIN 0000:1F04..200E, OP 0000:1DE0..1EEA, and MAINE
+0000:19EC..1AF6 (ends exclusive). `PaletteNote` is a WORD: zero selects
+analog RGB; nonzero takes the LCD path. `PaletteTone` is interpreted as a
+signed WORD and clamped to 0..200.
+
+The recovered LCD path writes A0h to port F6h and reads 871Eh. An FFh
+response triggers the fallback read at AE8Eh, shifted right two. The selected
+low bit controls polarity. For each color, the original masks red's high
+nibble and blue's **low** nibble with the inversion byte; green uses its high
+nibble. After tone scaling, it weights the components as
+`2*r + 4*g + b + max(r,g,b)` and quantizes them to eight levels. Port output
+is A8h for the color index, then AEh, ACh, AAh for the three shade bits.
+The typed implementation preserves these masks and the complete I/O order.
+The original patches one CS byte per LCD call to apply polarity; its full
+instructions, including that write, execute in the comparison.
+
+Producer 1425/491e4afa changes only `palette_show.cpp` and
+`palette_state.asm` from the frozen v1411 product inputs. It cold-builds
+MAIN, OP and MAINE with no historical palette archive. All three link and
+pass IRQ audits; MAIN's bullet switch tables also pass. The new exported
+`PaletteNote` storage defaults to zero. Hardware selection is supplied as an
+explicit input in the function comparisons.
+
+The maintained `scripts/runtime/verify_dos_palette_show.py` captures the
+complete original functions, then executes each linked replacement. Each
+artifact has 3,472 palette/tone/query fixtures at two DOS loads: 6,944 ordered
+port transcripts. Fixtures cover signed/truncated WORD boundaries, zero and
+nonzero notebook flags, both query routes/polarities, and all 4,096 RGB
+high-nibble combinations with varied low nibbles. All 20,832 comparisons
+agree, including far-return stack and preserved palette/tone/note storage.
+The actual v1411 MAIN predecessor fails 6,488 LCD comparisons while all 456
+analog controls agree. Rebuilt VSync waits and lifecycle functions pass
+528 and 324 additional controls, respectively, after the DGROUP change.
+This is instruction-level I/O recovery; it does not promote historical bytes
+or measure physical LCD scanout.
+
+Private receipts and replay commands are under
+`.analysis/worktrees/dos-palette-note-v1415/.analysis/reconstruction/probes/dos-palette-note-v1415/`.
+`commands.json` and `hardware-commands.json` retain each invocation;
+`verify_closure.py --require-ci` reads full comparison streams, source and
+parent pins. The first producer completed MAIN before an OP input-link
+failure; its original verifier and MAIN transcript remain bound to that run.
+Fresh OP/MAINE producers follow the repaired input link.
 
 The 105-object no-archive link now has 42 unresolved names, down exactly
 `PALETTE_SHOW`, `_PaletteTone`, and `_Palettes`, with zero warnings. Two cold

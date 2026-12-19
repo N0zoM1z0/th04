@@ -1,8 +1,10 @@
-; TH04 large-model single-file size query. Returns DX:AX and preserves the
-; current physical file position, matching the existing file_* state owner.
-; The DOS AH=42h interface is the source of size and error status.
+; Size of the MASTER single file, as master.lib's large-model file_size().
+; Far, no arguments. Returns DX:AX from DOS_FILESIZE, or -1 on error.
+; DOS is asked even when no file is open.
 
 .8086
+
+extrn DOS_FILESIZE:near
 
 _DATA segment word public 'DATA' use16
 extrn file_Handle:word
@@ -11,48 +13,21 @@ DGROUP group _DATA
 
 _TEXT segment word public 'CODE' use16
 assume cs:_TEXT, ds:DGROUP
+
 public FILE_SIZE
 
 FILE_SIZE proc far
-    push bx
-    push si
-    push di
-    mov bx, file_Handle
-    cmp bx, -1
-    je short size_error
+    push file_Handle
+    push cs                   ; master.lib's _call of the far DOS_FILESIZE
+    call DOS_FILESIZE
+    jc short size_fault
+    retf
 
-    mov ax, 4201h             ; query current physical position
-    xor cx, cx
-    xor dx, dx
-    int 21h
-    jc short size_error
-    push ax                   ; original low word
-    push dx                   ; original high word
-
-    mov ax, 4202h             ; seek to end
-    xor cx, cx
-    xor dx, dx
-    int 21h
-    mov si, ax
-    mov di, dx
-
-    pop cx                    ; original high word
-    pop dx                    ; original low word
-    mov ax, 4200h             ; restore original position
-    int 21h
-    mov ax, si
-    mov dx, di
-    jmp short size_done
-
-size_error:
-    mov ax, -1
-    mov dx, ax
-size_done:
-    pop di
-    pop si
-    pop bx
+size_fault:
+    mov ax, dx                ; DX is already -1
     retf
 FILE_SIZE endp
 
+even
 _TEXT ends
 end

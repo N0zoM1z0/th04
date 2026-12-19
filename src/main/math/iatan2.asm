@@ -2,7 +2,7 @@
 include src/shared/runtime/master_large.inc
 .data
 extrn AtanTable8:byte
-.code SHARED
+.code _TEXT
 ; Description:
 ;	atan2の整数(256度系)版
 ;
