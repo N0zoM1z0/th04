@@ -9,7 +9,7 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | --- | --- | --- |
 | [audit_compat_dependencies.py](../audit_compat_dependencies.py) | command | Inventory and validate the temporary compat/rec98 migration boundary. |
 | [compare_th04_original_code.py](../compare_th04_original_code.py) | command | Find each product function in the original executable and check its references; list what is not found. |
-| [decoded_function_acceptance.py](../decoded_function_acceptance.py) | command | Validate and cold-replay artifact-local decoded TH04 function acceptance. |
+| [decoded_function_acceptance.py](../decoded_function_acceptance.py) | command | Validate the decoded TH04 function acceptance ledger. |
 | [mine_shared_blocks.py](../mine_shared_blocks.py) | command | Mine relocation-normalized cross-game byte blocks as routing candidates only. |
 | [probes/audit_th04_native_maine_mz.py](../probes/audit_th04_native_maine_mz.py) | command | Audit a successful native TH04 MZ at two DOS load segments. |
 | [probes/audit_th04_native_op_mz.py](../probes/audit_th04_native_op_mz.py) | command | Audit a successful standalone TH04 OP MZ and every relocation site. |
@@ -67,8 +67,6 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_op_assembly_backend_frontier.py](../probes/probe_th04_op_assembly_backend_frontier.py) | command | Bound TC4J's -B/TASM32 producer path on the remaining natural OP blockers. |
 | [probes/probe_th04_op_hi_view_boundaries.py](../probes/probe_th04_op_hi_view_boundaries.py) | command | Review five OP hi_view physical functions, including Ghidra's truncated rank_render. |
 | [probes/probe_th04_op_music_segment_order.py](../probes/probe_th04_op_music_segment_order.py) | command | Replay TH04 OP's OP_MUSIC_TEXT as a separate OMF contribution. |
-| [probes/probe_th04_op_snd_load_provenance_v823.py](../probes/probe_th04_op_snd_load_provenance_v823.py) | command | Bound TH04 OP SND_LOAD to one two-byte source-provenance question. |
-| [probes/probe_th04_op_snd_se_shared.py](../probes/probe_th04_op_snd_se_shared.py) | command | Bound the TH04 OP sound blockers with same-game producer evidence. |
 | [probes/probe_th04_op_sound_state.py](../probes/probe_th04_op_sound_state.py) | command | Attest OP's shared TH04 sound tables and initial SE state. |
 | [probes/probe_th04_op_title_trace.py](../probes/probe_th04_op_title_trace.py) | command | Cold-build an OP title trace overlay and restore every product input. |
 | [probes/probe_th04_opmusic_nopoly_hybrid.py](../probes/probe_th04_opmusic_nopoly_hybrid.py) | command | Replay the cross-game-corroborated TH04 OP nopoly_B_put copy core. |
@@ -105,97 +103,15 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/replay_th04_enemy_helpers_natural.py](../probes/replay_th04_enemy_helpers_natural.py) | command | Compile the three MAIN enemy-script helpers without exact promotion. |
 | [probes/replay_th04_enemy_script_natural.py](../probes/replay_th04_enemy_script_natural.py) | command | Compile the MAIN enemy VM and compare its complete switch topology. |
 | [probes/replay_th04_item_splashes_init_natural.py](../probes/replay_th04_item_splashes_init_natural.py) | command | Compile the maintained natural item_splashes_init() source. |
-| [probes/replay_th04_maine_alphabet_cursor.py](../probes/replay_th04_maine_alphabet_cursor.py) | command | Accept the bounded natural MAINE SCORE_TEXT alphabet cursor renderer. |
-| [probes/replay_th04_maine_box_animate.py](../probes/replay_th04_maine_box_animate.py) | command | Cold-compile one maintained MAINE cutscene helper and relink CUTSCENE_TEXT. |
-| [probes/replay_th04_maine_box_bg_free.py](../probes/replay_th04_maine_box_bg_free.py) | command | Cold-compile maintained TH04 box_bg_free and relink MAINE CUTSCENE_TEXT. |
-| [probes/replay_th04_maine_box_bg_put.py](../probes/replay_th04_maine_box_bg_put.py) | command | Cold-compile maintained MAINE box_bg_put and relink CUTSCENE_TEXT. |
-| [probes/replay_th04_maine_box_bg_snap.py](../probes/replay_th04_maine_box_bg_snap.py) | command | Cold-replay maintained natural C++ for MAINE box_bg_allocate_and_snap. |
-| [probes/replay_th04_maine_cfg_resident_ptr.py](../probes/replay_th04_maine_cfg_resident_ptr.py) | command | Cold-compile maintained MAINE cfg_load_resident_ptr and relink MAINE_E_TEXT. |
-| [probes/replay_th04_maine_cursor_advance.py](../probes/replay_th04_maine_cursor_advance.py) | command | Cold-compile maintained MAINE cursor_advance_and_animate and relink CUTSCENE_TEXT. |
-| [probes/replay_th04_maine_cutscene_animate.py](../probes/replay_th04_maine_cutscene_animate.py) | command | Cold-replay maintained natural C++ for MAINE cutscene_animate. |
-| [probes/replay_th04_maine_cutscene_script_free.py](../probes/replay_th04_maine_cutscene_script_free.py) | command | Cold-compile the maintained TH04 cutscene-script no-op and relink MAINE. |
-| [probes/replay_th04_maine_end_animate.py](../probes/replay_th04_maine_end_animate.py) | command | Cold-compile maintained MAINE end_animate and relink MAINE_E_TEXT. |
-| [probes/replay_th04_maine_game_exit_and_exec.py](../probes/replay_th04_maine_game_exit_and_exec.py) | command | Cold-compile maintained MAINE game_exit_and_exec and relink MAINE_E_TEXT. |
-| [probes/replay_th04_maine_game_init_main.py](../probes/replay_th04_maine_game_init_main.py) | command | Cold-compile maintained MAINE game_init_main and verify TLINK same-segment call optimization. |
-| [probes/replay_th04_maine_main.py](../probes/replay_th04_maine_main.py) | command | Cold-replay maintained natural C++ for MAINE's 400-byte _main. |
-| [probes/replay_th04_maine_name_cursor.py](../probes/replay_th04_maine_name_cursor.py) | command | Accept the bounded natural MAINE SCORE_TEXT name cursor renderer. |
-| [probes/replay_th04_maine_pic_copy_to_other.py](../probes/replay_th04_maine_pic_copy_to_other.py) | command | Cold-compile maintained MAINE pic_copy_to_other and relink CUTSCENE_TEXT. |
-| [probes/replay_th04_maine_pic_put_both_masked.py](../probes/replay_th04_maine_pic_put_both_masked.py) | command | Cold-replay maintained natural C++ for MAINE pic_put_both_masked. |
-| [probes/replay_th04_maine_place_row.py](../probes/replay_th04_maine_place_row.py) | command | Accept the bounded natural MAINE SCORE_TEXT score-entry row renderer. |
-| [probes/replay_th04_maine_places.py](../probes/replay_th04_maine_places.py) | command | Accept the bounded natural MAINE SCORE_TEXT row dispatcher. |
-| [probes/replay_th04_maine_script_load.py](../probes/replay_th04_maine_script_load.py) | command | Cold-compile maintained TH04 cutscene_script_load and relink MAINE. |
-| [probes/replay_th04_maine_script_op.py](../probes/replay_th04_maine_script_op.py) | command | Cold-replay maintained natural C++ for MAINE's large script dispatcher. |
-| [probes/replay_th04_maine_script_param_first.py](../probes/replay_th04_maine_script_param_first.py) | command | Cold-compile maintained TH04 script_param_read_number_first and relink MAINE. |
-| [probes/replay_th04_maine_script_param_second.py](../probes/replay_th04_maine_script_param_second.py) | command | Cold-compile maintained TH04 script_param_read_number_second and relink MAINE. |
-| [probes/replay_th04_maine_skill_percentage.py](../probes/replay_th04_maine_skill_percentage.py) | command | Cold-replay maintained natural C++ for MAINE skill_apply_and_graph_percentage_put. |
-| [probes/replay_th04_maine_snd_load_hybrid_v829.py](../probes/replay_th04_maine_snd_load_hybrid_v829.py) | command | Replay TH04 MAINE SND_LOAD from the maintained v828 hybrid source. |
-| [probes/replay_th04_maine_snd_se_crossgame_v830.py](../probes/replay_th04_maine_snd_se_crossgame_v830.py) | command | Replay TH04 MAINE shared sound functions from maintained cross-game hybrid source. |
-| [probes/replay_th04_maine_staff_dissolves.py](../probes/replay_th04_maine_staff_dissolves.py) | command | Cold-replay six maintained natural-C++ MAINE staff dissolve helpers. |
-| [probes/replay_th04_maine_staffroll_animate.py](../probes/replay_th04_maine_staffroll_animate.py) | command | Cold-replay maintained natural C++ for MAINE staffroll_animate. |
-| [probes/replay_th04_maine_stage_put.py](../probes/replay_th04_maine_stage_put.py) | command | Accept the bounded natural MAINE SCORE_TEXT stage renderer. |
-| [probes/replay_th04_maine_sub_b81d.py](../probes/replay_th04_maine_sub_b81d.py) | command | Cold-replay maintained natural C++ for MAINE sub_B81D. |
-| [probes/replay_th04_maine_sub_b9f2.py](../probes/replay_th04_maine_sub_b9f2.py) | command | Cold-replay maintained natural C++ for MAINE sub_B9F2 and its switch table. |
-| [probes/replay_th04_maine_verdict_owner.py](../probes/replay_th04_maine_verdict_owner.py) | command | Cold-replay maintained natural C++ for MAINE sub_BB81 + verdict_animate. |
-| [probes/replay_th04_op_big_menu_title.py](../probes/replay_th04_op_big_menu_title.py) | command | Cold-replay maintained natural C++ for OP op_animate and playchar_menu. |
-| [probes/replay_th04_op_cfg_load.py](../probes/replay_th04_op_cfg_load.py) | command | Cold-compile maintained OP cfg_load and relink OP_MAIN_TEXT. |
-| [probes/replay_th04_op_cfg_save.py](../probes/replay_th04_op_cfg_save.py) | command | Cold-compile maintained OP cfg_save and relink OP_MAIN_TEXT. |
-| [probes/replay_th04_op_cfg_save_exit.py](../probes/replay_th04_op_cfg_save_exit.py) | command | Cold-compile maintained OP cfg_save_exit and relink OP_MAIN_TEXT. |
-| [probes/replay_th04_op_clear_sprites.py](../probes/replay_th04_op_clear_sprites.py) | command | Probe OP's bounded natural registration-view clear/sprite initializer. |
-| [probes/replay_th04_op_cmt_fadein_both_animate.py](../probes/replay_th04_op_cmt_fadein_both_animate.py) | command | Cold-compile maintained OP cmt_fadein_both_animate and relink OP_MUSIC_TEXT. |
-| [probes/replay_th04_op_cmt_load.py](../probes/replay_th04_op_cmt_load.py) | command | Cold-compile maintained OP cmt_load and relink OP_MUSIC_TEXT. |
-| [probes/replay_th04_op_cmt_load_unput_and_put_both_animate.py](../probes/replay_th04_op_cmt_load_unput_and_put_both_animate.py) | command | Cold-compile maintained OP cmt_load_unput_and_put_both_animate and relink OP_MUSIC_TEXT. |
-| [probes/replay_th04_op_cmt_put.py](../probes/replay_th04_op_cmt_put.py) | command | Cold-compile maintained OP cmt_put and relink OP_MUSIC_TEXT. |
-| [probes/replay_th04_op_cmt_unput_both_animate.py](../probes/replay_th04_op_cmt_unput_both_animate.py) | command | Cold-compile maintained OP cmt_unput_both_animate and relink OP_MUSIC_TEXT. |
-| [probes/replay_th04_op_dropdown.py](../probes/replay_th04_op_dropdown.py) | command | Cold-compile maintained OP dropdown animation and relink OP_SETUP_TEXT. |
-| [probes/replay_th04_op_frame_delay_2.py](../probes/replay_th04_op_frame_delay_2.py) | command | Cold-relink OP with the maintained second frame-delay producer. |
-| [probes/replay_th04_op_game_exit_to_dos.py](../probes/replay_th04_op_game_exit_to_dos.py) | command | Cold-compile maintained OP game_exit_to_dos and verify TLINK call optimization. |
-| [probes/replay_th04_op_game_init_op.py](../probes/replay_th04_op_game_init_op.py) | command | Cold-compile maintained OP game_init_op and verify TLINK same-segment call optimization. |
 | [probes/replay_th04_op_help_put.py](../probes/replay_th04_op_help_put.py) | command | Cold-compile maintained OP BGM/SE help renderers and relink OP_SETUP_TEXT. |
-| [probes/replay_th04_op_main_cdg_free.py](../probes/replay_th04_op_main_cdg_free.py) | command | Cold-compile maintained OP main_cdg_free and relink OP_TITLE_TEXT. |
-| [probes/replay_th04_op_main_cdg_load.py](../probes/replay_th04_op_main_cdg_load.py) | command | Cold-compile maintained OP main_cdg_load and relink OP_TITLE_TEXT. |
-| [probes/replay_th04_op_main_remaining.py](../probes/replay_th04_op_main_remaining.py) | command | Cold-replay six maintained natural-C++ OP_MAIN_TEXT bodies with TC86 -S boundary evidence. |
 | [probes/replay_th04_op_maine_cdg_load.py](../probes/replay_th04_op_maine_cdg_load.py) | command | Compatibility entry point for historical CDG module replay commands. |
-| [probes/replay_th04_op_maine_game_exit.py](../probes/replay_th04_op_maine_game_exit.py) | command | Cold-compile maintained shared game_exit and relink OP or MAINE. |
 | [probes/replay_th04_op_maine_shared_asm.py](../probes/replay_th04_op_maine_shared_asm.py) | command | Cold-replay a maintained ASM module in its OP/MAINE artifact owners. |
-| [probes/replay_th04_op_mchar_remaining.py](../probes/replay_th04_op_mchar_remaining.py) | command | Cold-replay five maintained natural-C++ OP m_char.cpp function bodies. |
-| [probes/replay_th04_op_menu_sel_update.py](../probes/replay_th04_op_menu_sel_update.py) | command | Cold-compile maintained OP menu_sel_update_and_render and relink OP_MAIN_TEXT. |
-| [probes/replay_th04_op_music_remaining.py](../probes/replay_th04_op_music_remaining.py) | command | Cold-replay natural-C++ OP polygons_update_and_render + musicroom_menu. |
-| [probes/replay_th04_op_music_update_render_and_flip.py](../probes/replay_th04_op_music_update_render_and_flip.py) | command | Cold-compile maintained OP music_update_render_and_flip and relink OP_MUSIC_TEXT. |
-| [probes/replay_th04_op_nopoly_b_put_hybrid_v826.py](../probes/replay_th04_op_nopoly_b_put_hybrid_v826.py) | command | Replay TH04 OP nopoly_B_put() from a narrowed cross-game hybrid source. |
-| [probes/replay_th04_op_nopoly_free.py](../probes/replay_th04_op_nopoly_free.py) | command | Cold-compile maintained OP nopoly_B_free and relink OP_MUSIC_TEXT. |
-| [probes/replay_th04_op_nopoly_snap.py](../probes/replay_th04_op_nopoly_snap.py) | command | Cold-compile maintained OP nopoly_B_snap and relink OP_MUSIC_TEXT. |
-| [probes/replay_th04_op_pic_darken.py](../probes/replay_th04_op_pic_darken.py) | command | Cold-compile maintained OP pic_darken and relink OP_01_TEXT. |
-| [probes/replay_th04_op_place_put.py](../probes/replay_th04_op_place_put.py) | command | Accept the bounded natural OP SCORE_TEXT two-column row renderer. |
 | [probes/replay_th04_op_playchar_menu_initial.py](../probes/replay_th04_op_playchar_menu_initial.py) | command | Cold-compile maintained OP playchar_menu_put_initial and relink OP_01_TEXT. |
 | [probes/replay_th04_op_playchar_title_box_put.py](../probes/replay_th04_op_playchar_title_box_put.py) | command | Cold-compile maintained OP playchar_title_box_put and relink OP_01_TEXT. |
-| [probes/replay_th04_op_playchar_titles_put.py](../probes/replay_th04_op_playchar_titles_put.py) | command | Cold-compile maintained OP playchar_titles_put and relink OP_01_TEXT. |
-| [probes/replay_th04_op_polygon_build.py](../probes/replay_th04_op_polygon_build.py) | command | Cold-compile maintained OP polygon_build and relink OP_MUSIC_TEXT. |
-| [probes/replay_th04_op_raise_bg_free.py](../probes/replay_th04_op_raise_bg_free.py) | command | Cold-compile maintained OP raise_bg_free and relink OP_01_TEXT. |
-| [probes/replay_th04_op_rank_render.py](../probes/replay_th04_op_rank_render.py) | command | Accept the bounded natural OP SCORE_TEXT rank renderer with its reachable tail. |
-| [probes/replay_th04_op_rollup.py](../probes/replay_th04_op_rollup.py) | command | Cold-compile maintained OP rollup and relink OP_SETUP_TEXT. |
-| [probes/replay_th04_op_se_choice_put.py](../probes/replay_th04_op_se_choice_put.py) | command | Cold-compile maintained OP se_choice_put and relink OP_SETUP_TEXT. |
-| [probes/replay_th04_op_setup_menu.py](../probes/replay_th04_op_setup_menu.py) | command | Cold-compile maintained OP setup_menu and relink OP_SETUP_TEXT. |
-| [probes/replay_th04_op_setup_submenus.py](../probes/replay_th04_op_setup_submenus.py) | command | Cold-replay maintained natural C++ for OP setup_bgm_menu + setup_se_menu. |
-| [probes/replay_th04_op_shottype_menu_initial.py](../probes/replay_th04_op_shottype_menu_initial.py) | command | Cold-compile maintained OP shottype_menu_put_initial and relink OP_01_TEXT. |
-| [probes/replay_th04_op_singleline.py](../probes/replay_th04_op_singleline.py) | command | Cold-compile maintained OP singleline and relink OP_SETUP_TEXT. |
-| [probes/replay_th04_op_snd_load_hybrid_v828.py](../probes/replay_th04_op_snd_load_hybrid_v828.py) | command | Replay TH04 OP SND_LOAD from complete maintained hybrid source. |
-| [probes/replay_th04_op_snd_se_crossgame_v827.py](../probes/replay_th04_op_snd_se_crossgame_v827.py) | command | Replay TH04 OP shared sound functions with TH05 release-target provenance. |
 | [probes/replay_th04_op_stage_put.py](../probes/replay_th04_op_stage_put.py) | command | Cold-compile OP's maintained high-score stage renderer and relink SCORE_TEXT. |
-| [probes/replay_th04_op_start_extra.py](../probes/replay_th04_op_start_extra.py) | command | Cold-compile maintained OP start_extra and relink OP_MAIN_TEXT. |
-| [probes/replay_th04_op_start_game.py](../probes/replay_th04_op_start_game.py) | command | Cold-compile maintained OP start_game and relink OP_MAIN_TEXT. |
-| [probes/replay_th04_op_track_put_both.py](../probes/replay_th04_op_track_put_both.py) | command | Cold-compile maintained OP track_put_both and relink OP_MUSIC_TEXT. |
-| [probes/replay_th04_op_tracklist_put_both.py](../probes/replay_th04_op_tracklist_put_both.py) | command | Cold-compile maintained OP tracklist_put_both and relink OP_MUSIC_TEXT. |
-| [probes/replay_th04_op_window_dropdown_put.py](../probes/replay_th04_op_window_dropdown_put.py) | command | Cold-compile maintained OP window_dropdown_put and relink OP_SETUP_TEXT. |
-| [probes/replay_th04_op_window_rollup_put.py](../probes/replay_th04_op_window_rollup_put.py) | command | Cold-compile maintained OP window_rollup_put and relink OP_SETUP_TEXT. |
-| [probes/replay_th04_op_zunsoft_natural.py](../probes/replay_th04_op_zunsoft_natural.py) | command | Cold-replay the four maintained natural-C++ TH04 OP ZUNSOFT functions. |
 | [probes/replay_th04_scroll_driver_natural.py](../probes/replay_th04_scroll_driver_natural.py) | command | Compile the maintained MAI_TEXT scroll driver without ReC98 source. |
 | [probes/replay_th04_scroll_tile_ring_natural.py](../probes/replay_th04_scroll_tile_ring_natural.py) | command | Compile the maintained END_TEXT tile-ring helper from checked-in source. |
 | [probes/replay_th04_shared_delay_measure.py](../probes/replay_th04_shared_delay_measure.py) | command | Cold-relink OP and MAINE with the maintained shared delay-until-measure TU. |
-| [probes/replay_th04_shared_frame_delay.py](../probes/replay_th04_shared_frame_delay.py) | command | Cold-relink OP and MAINE with the maintained shared frame-delay TU. |
-| [probes/replay_th04_shared_input_wait.py](../probes/replay_th04_shared_input_wait.py) | command | Cold-relink the maintained shared input-wait TU into OP and MAINE. |
-| [probes/replay_th04_shared_mode.py](../probes/replay_th04_shared_mode.py) | command | Cold-relink OP and MAINE with the maintained shared sound-mode detection TU. |
-| [probes/replay_th04_shared_se_reset.py](../probes/replay_th04_shared_se_reset.py) | command | Cold-relink the maintained shared sound-effect reset producer into OP/MAINE. |
-| [probes/replay_th04_shared_vram.py](../probes/replay_th04_shared_vram.py) | command | Cold-relink OP and MAINE with the maintained shared VRAM-plane TU. |
 | [probes/replay_th04_zun_cfg_init.py](../probes/replay_th04_zun_cfg_init.py) | command | Diagnostic A/B ZUN.COM replay with maintained cfg_init source. |
 | [probes/replay_th04_zun_compact_master.py](../probes/replay_th04_zun_compact_master.py) | command | Cold-link the TH04 ZUN resident without the external 640-member masters.lib. |
 | [probes/replay_th04_zun_launcher_tails.py](../probes/replay_th04_zun_launcher_tails.py) | command | Cold-link the two short ZUN launcher tail stubs from maintained ASM. |
@@ -204,7 +120,6 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/replay_th04_zun_mixed_composite.py](../probes/replay_th04_zun_mixed_composite.py) | command | Check the local flat ZUN builder with mixed maintained and external inputs. |
 | [probes/replay_th04_zun_ongchk.py](../probes/replay_th04_zun_ongchk.py) | command | Cold-link the maintained ONGCHK library component against TH04 ZUN. |
 | [probes/replay_th04_zun_resdata.py](../probes/replay_th04_zun_resdata.py) | command | Cold-replace ZUN's resident-data library member with checked-in TASM source. |
-| [probes/replay_th04_zun_resident_bmode.py](../probes/replay_th04_zun_resident_bmode.py) | command | Cold-replay the TH04 ZUN resident through TC4J's assembly backend. |
 | [probes/replay_th04_zun_selector.py](../probes/replay_th04_zun_selector.py) | command | Cold-link the maintained 223-byte ZUN launcher selector stub. |
 | [probes/replay_th04_zun_separate_link.py](../probes/replay_th04_zun_separate_link.py) | command | Cold-link the two checked-in ZUN C++ units with pinned external support. |
 | [probes/replay_th04_zun_source_composite.py](../probes/replay_th04_zun_source_composite.py) | command | Cold-build maintained ZUN COM parts and verify their mixed flat composite. |
