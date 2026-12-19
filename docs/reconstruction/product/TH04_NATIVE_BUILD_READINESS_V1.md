@@ -4,6 +4,10 @@
 investigation, not a new exactness or runtime acceptance claim. The two MAIN
 authored-function residuals remain deferred for this lane.
 
+The display, text, joystick, VSync, file and EMS owners named here were
+later replaced by master.lib's own modules; see
+[master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md).
+
 ## Acceptance model
 
 The TH095 Windows i386 product build supplies the useful separation: close the

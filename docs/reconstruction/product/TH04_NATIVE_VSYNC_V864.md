@@ -1,5 +1,11 @@
 # TH04 native VSync interrupt owner
 
+Since 2026-12-19 the product uses master.lib's own vsync module
+(`src/shared/hardware/vsync.asm`), byte-identical to the original in MAIN, OP
+and MAINE; see [master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md). The
+probe below now links that module and passes again. The rest of this note
+describes the earlier TH04-local implementation.
+
 2026-09-27 product-build investigation. `src/shared/hardware/vsync_irq.asm`
 owns `VSYNC_START`, `VSYNC_END`, `_vsync_Count1`, `_vsync_Count2`, and
 `_vsync_Proc` for the TH04 product build. Its far Pascal entry points install

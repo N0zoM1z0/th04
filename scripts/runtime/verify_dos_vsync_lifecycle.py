@@ -161,7 +161,7 @@ def candidate(exe, mp, source):
     dgp, proc = public("_vsync_Proc")
     assert dg == dg2 == dgp
     spans = re.findall(
-        r"(?m)^\s*([0-9A-F]{4}):([0-9A-F]{4})\s+([0-9A-F]{4})\s+C=CODE\b.*\bM=src\\shared\\hardware\\vsync_irq.asm\s",
+        r"(?m)^\s*([0-9A-F]{4}):([0-9A-F]{4})\s+([0-9A-F]{4})\s+C=CODE\b.*\bM=src\\shared\\hardware\\vsync.asm\s",
         text,
     )
     spans = [tuple(int(x, 16) for x in row) for row in spans if int(row[2], 16)]

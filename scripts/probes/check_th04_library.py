@@ -666,7 +666,7 @@ def _palette_show_lcd(machine: Machine, names: dict, rng: random.Random) -> Resu
 
 
 VSYNC = {"original_data": {"owner": 0x774, "count": 0x2AB2},
-         "product": {"owner": "_vsync_OwnerMask", "count": "_vsync_Count1"}}
+         "product": {"owner": "_vsync_OldMask", "count": "_vsync_Count1"}}
 
 
 @test(name="vsync_wait", artifact="main",
@@ -1303,7 +1303,7 @@ def _vector(machine: Machine, number: int) -> tuple[int, int]:
       original_code={"start": 0x2552, "end": 0x2600},
       original_data={"count1": 0x1AC6, "count2": 0x1AC8, "owner": 0x856, "proc": 0x850},
       product_names={"start": "VSYNC_START", "end": "VSYNC_END", "count1": "_vsync_Count1",
-                     "count2": "_vsync_Count2", "owner": "_vsync_OwnerMask", "proc": "_vsync_Proc"},
+                     "count2": "_vsync_Count2", "owner": "_vsync_OldMask", "proc": "_vsync_Proc"},
       trials=60,
       note="vsync_start() twice, the installed VSync and CRT BIOS handlers fired, vsync_end(); "
            "24 and 31 kHz modes, with and without vsync_Proc.")

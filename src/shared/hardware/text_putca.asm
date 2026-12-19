@@ -1,15 +1,11 @@
-; TH04 large-model text_putca support.
-;
-; The pinned ReC98 masters.lib member is assembled for the small/near model
-; and returns with RET 8.  MAIN declares TEXT_PUTCA as a far Pascal function,
-; so keep the text-RAM algorithm local with the large-model RETF 8 ABI.  This
-; is a maintained ABI owner, not a target-byte exactness claim.
+; Write one character with an attribute to the PC-98 text screen, as
+; master.lib's large-model text_putca(x, y, chr, atrb). Far Pascal, RETF 8.
 
     .8086
     .model use16 large SHARED
     .data
     extrn _TextVramSeg:word
-    .code SHARED
+    .code _TEXT
 
 public TEXT_PUTCA
 

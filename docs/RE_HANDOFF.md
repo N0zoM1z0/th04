@@ -26,10 +26,14 @@ Product code was compared with the original in two ways:
   assembly in ReC98's form is accepted; the native build compiles the
   Mugetsu unit with the PC-98 IDE, as the replay does.
 - Every library routine the game calls was run against the original in a
-  CPU, in each program's own master.lib version
+  CPU, in each program
   ([library differential](reconstruction/product/TH04_LIBRARY_DIFFERENTIAL.md)).
   The PF archive layer, the beeper driver and OP's resident palette are
   now ports of the original routines.
+- Every master.lib assembly routine is byte-identical to the original in
+  MAIN, OP and MAINE, and each program links only the master.lib members its
+  original contains ([master.lib assembly](reconstruction/product/TH04_MASTER_LIB_ASSEMBLY.md)).
+  The three programs use the same master.lib.
 
 Known remaining differences:
 
@@ -37,18 +41,20 @@ Known remaining differences:
   frames that took longer than one VSync in emulated time, and the product's
   code takes other cycles than the original's; which frames overrun has not
   been traced.
-- In OP and MAINE, the product's assembly library rewrites follow MAIN's
-  older master.lib. They behave like OP's and MAINE's own copies but are not
-  byte-identical.
+- master.lib's heap, palette, super sprite, gaiji, PF archive, beeper and
+  PI routines are still C rewrites, with five small assembly interfaces
+  (`cdg_load`'s ES reload, `pf_int21`, `smem_abi`, `planar_blit`,
+  `bgm_timer`) that change with them.
 - Deliberate `TH04P` fixes, listed in the review: `pi_free` clears its slot,
   OP frees the resident palette before `execl`, an Easy-mode division by
   zero is avoided, `CLEAR_DWORDS` clears all of EAX, and the tiny sprite
   blitter has a faster path.
-- 20 MAIN, 26 OP and 9 MAINE functions are not byte-identical, for the
+- 16 MAIN, 26 OP and 9 MAINE game functions are not byte-identical, for the
   reasons recorded in the review (product interfaces and layout).
 
-Useful next steps: trace which frames overrun for the verdict figures; give
-OP and MAINE assembly in their own master.lib versions.
+Useful next steps: replace the C rewrites of master.lib with its assembly
+(the second phase of the master.lib work); trace which frames overrun for
+the verdict figures.
 
 ## Portable Windows build
 

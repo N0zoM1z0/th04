@@ -5,8 +5,11 @@
 .8086
 
 ; The historical GRP object deliberately declares this external without a
-; FIXUPP so TLINK pulls the VERSION member from MASTER.LIB.
+; FIXUPP so TLINK pulls the VERSION member from MASTER.LIB. ZUN.COM has that
+; member; MAIN, OP and MAINE contain no master.lib version text.
+ifndef TH04_LARGE_PRODUCT
 extrn _Master_Version:byte
+endif
 
 _TEXT segment word public 'CODE' use16
 _TEXT ends

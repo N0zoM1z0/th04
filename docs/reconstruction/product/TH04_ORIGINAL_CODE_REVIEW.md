@@ -8,13 +8,13 @@ did not find, the errors that review fixed, and why the rest still differ.
 
 | Program | Found before | Found now | Game functions still not found |
 | --- | ---: | ---: | ---: |
-| MAIN | 482 | 509 | 20 |
+| MAIN | 482 | 511 | 16 |
 | OP | 46 | 57 | 26 |
 | MAINE | 37 | 40 | 9 |
 
-Four of the 20 in MAIN, the seg1/seg3 copies of the GRCG colour and motion
+Four of the 16 in MAIN, the seg1/seg3 copies of the GRCG colour and motion
 helpers, match byte for byte at two places but have no reference to choose
-between them. The other 67 not-found MAIN functions are the product's
+between them. The other 65 not-found MAIN functions are the product's
 replacements for master.lib (PI, palette, heap, gaiji, BGM, EGC and the PF
 archive layer); [a CPU comparison](TH04_LIBRARY_DIFFERENTIAL.md) checks
 them against the original instead. OP's count includes two static helpers
@@ -61,9 +61,12 @@ MAIN's `rank.hpp` includes.
 
 **Product interfaces and layout.** PI images are passed by slot number;
 the product links some callees into the caller's segment (`NOP; PUSH CS;
-CALL` instead of a far call) or into another one (`SUPER_CLEAN`,
-`SUPER_ZOOM`, the pellet renderers under `TH04P`); MAIN's `DOS_PUTS2` has
-the product's far ABI. Many OP and MAINE functions differ only by these.
+CALL` instead of a far call) or into another one (the pellet renderers
+under `TH04P`). Many OP and MAINE functions differ only by these. MAIN's
+`SUPER_CLEAN` and `SUPER_ZOOM` now match: they call through master.lib's
+`_call` again ([master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md)). MAIN no
+longer links the unused `DOS_PUTS2` and `game_init_op()`, which its original
+does not contain.
 
 **Documented product deviations.**
 

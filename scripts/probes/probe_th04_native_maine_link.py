@@ -32,12 +32,37 @@ SOURCE_MANIFESTS = {
     "op": ROOT / "config/native_op_sources.toml",
     "maine": ROOT / "config/native_maine_sources.toml",
 }
+# master.lib members that ZUN.COM links but OP and MAINE do not contain.
+ZUN_ONLY_ASM = {"src/shared/dos/dos_free.asm", "src/shared/dos/dos_maxfree.asm",
+                "src/shared/dos/resdata.asm", "src/shared/dos/dos_puts2.asm",
+                "src/shared/runtime/master_version.asm"}
+# MAIN's master.lib members and large-model helpers; the original OP and
+# MAINE have none of them, and no EMS code.
+MAIN_ONLY_ASM = {*(f"src/shared/memory/ems_{name}.asm" for name in (
+                     "allocate", "enablepageframe", "exist", "free", "movememoryregion",
+                     "read", "setname", "space", "write")),
+                 "src/shared/hardware/super_roll_put.asm",
+                 "src/shared/hardware/super_roll_put_1plane.asm",
+                 "src/shared/hardware/grc_setclip.asm",
+                 "src/shared/hardware/super_convert_tiny.asm",
+                 "src/shared/hardware/text_fillca.asm",
+                 "src/shared/hardware/text_putca.asm"}
 SOURCE_EXCLUSIONS = {
     # OP owns its release-specific implementation. MAINE uses the shared one.
-    # The original OP and MAINE contain no EMS code; only MAIN links it.
-    "op": {"src/shared/sound/se_update.cpp", "src/shared/dos/dos_puts2.asm",
-           "src/shared/runtime/ems_large.asm"},
-    "maine": {"src/shared/runtime/ems_large.asm"},
+    # Each program links only the master.lib members and initialization its
+    # original contains. OP has no file_size()/dos_filesize() and no
+    # game_init_main(); MAINE calls game_init_main(), so it has neither
+    # game_init_op() nor the graph_start(), key-beep and text-escape members
+    # that only game_init_op() uses.
+    "op": {"src/shared/sound/se_update.cpp",
+           "src/shared/core/game_init_main.cpp",
+           "src/shared/dos/file_size.asm", "src/shared/dos/dos_filesize.asm",
+           "src/shared/hardware/graph_hide.asm", "src/shared/hardware/graph_scrollup.asm",
+           "src/shared/hardware/gdc_outpw.asm",
+           *MAIN_ONLY_ASM, *ZUN_ONLY_ASM},
+    "maine": {"src/shared/core/game_init_op.cpp", "src/shared/hardware/graph_start.cpp",
+              "src/shared/hardware/key_beep.asm", "src/shared/hardware/text_escape.asm",
+              "src/shared/formats/cdg_put_noalpha_8.asm", *MAIN_ONLY_ASM, *ZUN_ONLY_ASM},
 }
 # The MS-DOS command tail is bounded. A longer product define makes TC4J
 # misread the longest MAINE source path's extension before compilation.

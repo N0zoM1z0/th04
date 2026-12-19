@@ -59,7 +59,7 @@ def linked_wait(exe,mp,source,receipt):
     spans=[tuple(int(x,16)for x in row)for row in spans if int(row[2],16)];assert len(spans)==1
     cs,off,size=spans[0];assert cs==seg and off==entry
     l['irq_cs']=l['cs'];l['cs']=seg;l=layout_wait(l,entry,size)
-    aliases=set(re.findall(r'(?m)^\s*([0-9A-F]{4}):([0-9A-F]{4})\s+(?:idle\s+)?_vsync_OwnerMask\s*$',text))
+    aliases=set(re.findall(r'(?m)^\s*([0-9A-F]{4}):([0-9A-F]{4})\s+(?:idle\s+)?_vsync_OldMask\s*$',text))
     if aliases:assert aliases=={(f'{l["dg"]:04X}',f'{l["owner"]:04X}')}
     l['owner_public_alias']=bool(aliases)
     return l

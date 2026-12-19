@@ -44,7 +44,6 @@ RET_POP_MAINE = {
     "GRAPH_GAIJI_PUTS": 12,
     "GRAPH_PACK_PUT_8": 10,
     "GRAPH_PI_FREE": 8,
-    "GRAPH_START": 0,
     "GRAPH_SCROLLUP": 2,
     "GRCG_BYTEBOXFILL_X": 8,
     "HMEM_ALLOC": 2,
@@ -54,7 +53,6 @@ RET_POP_MAINE = {
     "MEM_ASSIGN_ALL": 0,
     "MEM_ASSIGN_DOS": 2,
     "MEM_UNASSIGN": 0,
-    "PALETTE_INIT": 0,
     "VSYNC_START": 0,
     "VSYNC_END": 0,
 }
