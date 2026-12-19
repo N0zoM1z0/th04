@@ -11,27 +11,20 @@ import argparse,hashlib,itertools,json
 from pathlib import Path
 from datetime import datetime,timezone
 from verify import source_manifest
+from verify_mugetsu_join import original_dialogues
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 def validate(frontend,original,extra_clear=False,extra_maine=False):
  producer=json.loads((original/'receipt.json').read_text());assert producer['passed'] and producer['resource_cases']==512 and producer['loads']==['1000','2000']
  assert producer['target_sha256']=='077440a3c4e9ab52e72e9bae411276c47edc11995b5c2b83dfc83fbc039dc58b'
  assert sha(original/'resource-original.txt')==producer['resource_trace_sha256']
- resources=(original/'resource-original.txt').read_text().splitlines();wanted=None
- for load in ('1000','2000'):
-  path=original/f'script-{load}-0.txt';record=next(r for r in producer['scripts'] if r['load']==load and r['held']==0);assert sha(path)==record['trace_sha256']
-  scenes=[[],[],[]];scene=0
-  for line in path.read_text().splitlines():
-   if line.startswith('END '):assert int(line.split()[1])==[987,1736,1961][scene];scene+=1;continue
-   fields=line.split()
-   if fields[-1]!='-':fields[-1]=bytes.fromhex(fields[-1]).decode('ascii')
-   scenes[scene].append(' '.join(fields))
-  assert wanted is None or wanted==scenes;wanted=scenes
+ resources=(original/'resource-original.txt').read_text().splitlines()
+ references=original_dialogues(original,producer)
  result=[]
  for character,shot,shooting,paint in itertools.product(range(2),range(2),(1,) if extra_clear else range(2),range(2)):
   name=f'{character}-{shot}-{shooting}-{paint}';lines=(frontend/(name+'.txt')).read_text().splitlines()
   for owner in range(3 if extra_clear else 2):
    actual=[line.split(' ',1)[1] for line in lines if line.startswith(f'dialog{owner} ')]
-   assert actual==wanted[owner],f'{name}: dialogue{owner} requests differ'
+   assert actual==references[character][owner],f'{name}: dialogue{owner} requests differ'
   expected=[]
   for calls in (0,1):
    row=resources[character*256+calls].split();assert row[0]==str(calls+1)
@@ -44,13 +37,13 @@ def validate(frontend,original,extra_clear=False,extra_maine=False):
    assert phases==([0,1,2,3,4,5,6,7,254,255] if not owner else [0,1,2,3,4,5,6,7,8,9,254,255]),f'{name}: phases differ'
    if not owner:assert records[0][1:4]==[11197,0,1]
    else:assert records[0][2:4]==[0,0] and records[0][5:7]==[3072,1536]
-  pending=next(line for line in lines if line.startswith('pending ')).split();assert pending[0]=='pending' and int(pending[10])==1736
+  pending=next(line for line in lines if line.startswith('pending ')).split();assert pending[0]=='pending' and int(pending[10])==(1736,1481)[character]
   numbers=list(map(int,pending[1:]));assert numbers[12]>0 and numbers[13]>0 and numbers[14]>0
   assert numbers[1]>1000 and numbers[2]>1000
   if shooting:assert numbers[5]>0 and numbers[6]>0 and numbers[7:9]==[227,227]
   else:assert numbers[5:9]==[0,0,0,0]
   if extra_clear:
-   clear=next(line for line in lines if line.startswith('extra_clear ')).split();assert clear[0]=='extra_clear' and list(map(int,clear[2:4]))==[416,1] and int(clear[5])==1961
+   clear=next(line for line in lines if line.startswith('extra_clear ')).split();assert clear[0]=='extra_clear' and list(map(int,clear[2:4]))==[416,1] and int(clear[5])==(1961,1672)[character]
    expected3=[]
    for calls in (0,1,2):
     row=resources[character*256+calls].split();assert row[0]==str(calls+1)

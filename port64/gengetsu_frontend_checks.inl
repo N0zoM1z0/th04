@@ -8,6 +8,9 @@ void run_gengetsu_checks(const PiImage& background,const CdgSheet& numerals,
     for(unsigned character=0;character<2;++character)for(unsigned shot_type=0;shot_type<2;++shot_type)
         for(unsigned shooting=complete_extra ? 1u : 0u;shooting<2;++shooting)for(unsigned paint=0;paint<2;++paint) {
         const auto name=std::to_string(character)+"-"+std::to_string(shot_type)+"-"+std::to_string(shooting)+"-"+std::to_string(paint);
+        const std::array<unsigned,3> section_ends=character
+            ? std::array<unsigned,3>{815,1481,1672}
+            : std::array<unsigned,3>{987,1736,1961};
         auto input=assets;
         if(maine_extra)input.save_directory=(directory/name/"save").string();
         FrontEnd scene(background,numerals,labels,cursors,selection_background,portraits,&input,gameplay::Mode::actor_control);
@@ -67,7 +70,7 @@ void run_gengetsu_checks(const PiImage& background,const CdgSheet& numerals,
             for(const auto& e:state.orange_events())if(e.type==orange::EventType::sound && e.value==4)++hits[owner];
             if(state.bomb_frame().active)++bomb_frames[owner];
             if(!begun[owner]) {
-                begun[owner]=true;require_view(scene.dialog_offset()==(owner ? 1736u : 987u),"Extra retained dialogue cursor changed");
+                begun[owner]=true;require_view(scene.dialog_offset()==section_ends[owner],"Extra retained dialogue cursor changed");
                 if(owner)require_view(boss.phase==0 && boss.phase_frame==0 && boss.position.current.x==3072 && boss.position.current.y==1536 && boss.additional[0]==1,"Gengetsu initial update preceded the resumed suffix");
                 for(const auto& e:scene.completed_dialog_events())trace<<"dialog"<<owner<<' '<<int(e.kind)<<' '<<e.a<<' '<<e.b<<' '<<e.c<<' '<<e.d<<' '<<(e.name.empty() ? "-" : e.name)<<'\n';
             }
@@ -125,7 +128,7 @@ void run_gengetsu_checks(const PiImage& background,const CdgSheet& numerals,
                     ++completed;
                     for(const auto& e:state.orange_events())if(e.type==orange::EventType::stage_bonus)++clears;
                     if(completed==1) {
-                        require_view(state.boss_snapshot().phase_frame==1 && state.clear_bonus() && !scene.dialog_active() && scene.dialog_offset()==1961,"third dialogue resumed an incorrect caller suffix");
+                        require_view(state.boss_snapshot().phase_frame==1 && state.clear_bonus() && !scene.dialog_active() && scene.dialog_offset()==section_ends[2],"third dialogue resumed an incorrect caller suffix");
                         for(const auto& e:scene.completed_dialog_events())trace<<"dialog2 "<<int(e.kind)<<' '<<e.a<<' '<<e.b<<' '<<e.c<<' '<<e.d<<' '<<(e.name.empty() ? "-" : e.name)<<'\n';
                         capture("all-clear");
                     }

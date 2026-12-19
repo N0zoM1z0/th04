@@ -20,6 +20,33 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def original_dialogues(original, producer):
+    references = []
+    for character, ends in enumerate(((987, 1736, 1961), (815, 1481, 1672))):
+        reference = None
+        for load in producer['loads']:
+            path = original / f'script-{character}-{load}-0.txt'
+            record = next(row for row in producer['scripts']
+                          if row['character'] == character and row['load'] == load and row['held'] == 0)
+            assert sha(path) == record['trace_sha256']
+            sections, events = [], []
+            for line in path.read_text().splitlines():
+                fields = line.split()
+                if fields[0] == 'END':
+                    assert int(fields[1]) == ends[len(sections)]
+                    sections.append(events)
+                    events = []
+                else:
+                    if fields[-1] != '-':
+                        fields[-1] = bytes.fromhex(fields[-1]).decode('ascii')
+                    events.append(' '.join(fields))
+            assert len(sections) == len(ends) and all(sections) and not events
+            assert reference is None or reference == sections
+            reference = sections
+        references.append(reference)
+    return references
+
+
 def validate(frontend, original):
     producer = json.loads((original / 'receipt.json').read_text())
     assert producer['passed'] and producer['resource_cases'] == 512
@@ -27,30 +54,15 @@ def validate(frontend, original):
     assert producer['target_sha256'] == '077440a3c4e9ab52e72e9bae411276c47edc11995b5c2b83dfc83fbc039dc58b'
     assert sha(original / 'resource-original.txt') == producer['resource_trace_sha256']
     resources = (original / 'resource-original.txt').read_text().splitlines()
-    wanted = None
-    for load in ('1000', '2000'):
-        script = original / f'script-{load}-0.txt'
-        record = next(row for row in producer['scripts'] if row['load'] == load and row['held'] == 0)
-        assert sha(script) == record['trace_sha256']
-        lines = script.read_text().splitlines()
-        end = next(i for i, line in enumerate(lines) if line.startswith('END '))
-        assert lines[end].split()[1] == '987'
-        decoded = []
-        for line in lines[:end]:
-            fields = line.split()
-            if fields[-1] != '-':
-                fields[-1] = bytes.fromhex(fields[-1]).decode('ascii')
-            decoded.append(' '.join(fields))
-        assert wanted is None or wanted == decoded
-        wanted = decoded
-    assert len(wanted) == 699
+    references = original_dialogues(original, producer)
+    assert [len(sections[0]) for sections in references] == [699, 571]
     scenes = []
     for character, shot, shooting, paint in itertools.product(range(2), repeat=4):
         name = f'{character}-{shot}-{shooting}-{paint}'
         path = frontend / (name + '.txt')
         lines = path.read_text().splitlines()
         actual = [line.removeprefix('dialog ') for line in lines if line.startswith('dialog ')]
-        assert actual == wanted, f'{name}: actual dialog requests differ from original'
+        assert actual == references[character][0], f'{name}: actual dialog requests differ from original'
         actual_resources = [line.split()[1:] for line in lines if line.startswith('resource ')]
         reference = resources[character * 256].split()
         assert reference[:2] == ['1', '13']
@@ -61,7 +73,7 @@ def validate(frontend, original):
         assert phases == [0, 1, 2, 3, 4, 5, 6, 7, 254, 255], f'{name}: lifecycle phases differ'
         assert records[0][0:3] == [11197, 0, 1]
         pending = lines[-1].split()
-        assert pending[0] == 'pending' and int(pending[7]) == 987
+        assert pending[0] == 'pending' and int(pending[7]) == (987, 815)[character]
         assert int(pending[2]) > 1000
         if shooting:
             assert int(pending[4]) > 0 and int(pending[5]) > 0 and int(pending[6]) == 227
@@ -70,7 +82,7 @@ def validate(frontend, original):
         captures = sorted(frontend.glob(name + '-*.bmp'))
         assert len(captures) == 12
         scenes.append(dict(name=name, frames=int(pending[1]), battle_ticks=int(pending[2]),
-                           dialog_ticks=int(pending[3]), hit_frames=int(pending[4]),
+                           dialog_ticks=int(pending[3]), dialog_events=len(actual), hit_frames=int(pending[4]),
                            wing_frames=int(pending[5]), bomb_frames=int(pending[6])))
     files = {p.name: sha(p) for p in sorted(frontend.iterdir()) if p.is_file()}
     assert len(files) == 208
@@ -94,7 +106,7 @@ def main():
     assert linux_scenes == ubsan_scenes and linux_files == ubsan_files, 'native hosts differ'
     manifest = source_manifest(Path(__file__).resolve().parents[1])[0]
     receipt = dict(passed=True, source_manifest=manifest, scenes=linux_scenes,
-                   files=linux_files, bmp_count=192, dialog_events=699,
+                   files=linux_files, bmp_count=192,
                    original_producer_receipt_sha256=sha(args.original_dir / 'receipt.json'),
                    executed_hosts=['GNU8.4', 'optimized UBSan'],
                    utc=datetime.now(timezone.utc).isoformat(), scope=__doc__)
