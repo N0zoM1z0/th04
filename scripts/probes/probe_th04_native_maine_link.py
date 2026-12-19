@@ -37,12 +37,11 @@ SOURCE_EXCLUSIONS = {
     # OP owns its release-specific implementation. MAINE uses the shared one.
     # Each program links only the initialization its original contains: OP
     # has no game_init_main(), and MAINE calls game_init_main(), so it has
-    # neither game_init_op() nor the graph_start() only game_init_op() uses.
-    # master.lib's modules link only when referenced (lib/product_link.py).
+    # no game_init_op(). master.lib's modules, such as the graph_start() only
+    # game_init_op() calls, link only when referenced (lib/product_link.py).
     # MAINE has no copy of ZUN's cdg_put_noalpha_8().
     "op": {"src/shared/sound/se_update.cpp", "src/shared/core/game_init_main.cpp"},
-    "maine": {"src/shared/core/game_init_op.cpp", "src/shared/hardware/graph_start.cpp",
-              "src/shared/formats/cdg_put_noalpha_8.asm"},
+    "maine": {"src/shared/core/game_init_op.cpp", "src/shared/formats/cdg_put_noalpha_8.asm"},
 }
 # The MS-DOS command tail is bounded. A longer product define makes TC4J
 # misread the longest MAINE source path's extension before compilation.

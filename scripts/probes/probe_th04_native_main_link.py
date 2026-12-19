@@ -53,10 +53,15 @@ SOURCE_EXCLUSIONS = {
     "src/main/player/reimu_shot_b.cpp",
     "src/shared/core/game_exit.cpp",
     "src/shared/core/game_init_main.cpp",
+    # The original MAIN has no game_init_op(); master.lib's graph_start(),
+    # which only it calls, then stays unlinked.
     "src/shared/core/game_init_op.cpp",
-    # Only game_init_op() starts the graphics this way; the original MAIN
-    # contains neither function.
-    "src/shared/hardware/graph_start.cpp",
+    # ZUN's PI, background and measure-wait code that only OP and MAINE call.
+    "src/shared/formats/pi_load.cpp",
+    "src/shared/formats/pi_put.cpp",
+    "src/shared/formats/pi_put_quarter.cpp",
+    "src/shared/hardware/bgimage.cpp",
+    "src/shared/sound/delay_until_measure.cpp",
     "src/shared/hardware/input_wait.cpp",
     "src/shared/math/vector.cpp",
 }

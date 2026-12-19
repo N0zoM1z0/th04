@@ -1,5 +1,9 @@
 # TH04 native PI cleanup owner
 
+The C implementation described here was replaced on 2026-12-19 by master.lib's
+own assembly, byte-identical to the original; its runtime probe was retired.
+See [master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md).
+
 2026-09-27 product-build investigation. `src/shared/hardware/graph_pi_free.cpp`
 owns the far Pascal `GRAPH_PI_FREE(PiHeader*, image)` entry. The bounded
 historical master-library reference frees the comment, machine-extension,

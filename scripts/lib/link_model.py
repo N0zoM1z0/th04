@@ -16,6 +16,10 @@ from .omf_link import FAR16, OFFSET16, WIDTH, Fixup, Module
 
 INITIALIZED = {"CODE", "DATA", "CONST", "INITDATA", "EXITDATA", "FAR_DATA"}
 NEAR_FORMS = (b"\x90\x0e\xe8", b"\x90\x90\xe9")
+# Table bases that an index register brings back into the table. master.lib's
+# _bgm_play() reads note_dat[BX - 'A' * 2] with BX = note * 2, so the field
+# names note_dat - 130 although every access lands inside note_dat.
+INDEXED_TABLE_BASES = {("note_dat", -130)}
 
 
 class Contribution(NamedTuple):
@@ -211,7 +215,9 @@ def check_fixups(model: LinkModel, image: bytes, relocations: list[int]) -> dict
                 (near_frames if near else far_frames)[key].add(
                     row.frame if form == "far transfer made near" else target.frame)
             holder = model.place[key]
-            if not holder.start <= target.address <= holder.start + holder.size:
+            if (target.symbol, target.address - target.base) in INDEXED_TABLE_BASES:
+                beyond[holder.module, target.symbol, target.address - target.base, None].append(where)
+            elif not holder.start <= target.address <= holder.start + holder.size:
                 problems.append(f"{where}: {target.symbol or kind}{target.address - target.base:+d} leaves {holder.module}")
             elif target.symbol and target.address != target.base:
                 names = model.symbols[key]

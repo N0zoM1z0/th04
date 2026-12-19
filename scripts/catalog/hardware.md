@@ -20,7 +20,6 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_native_bullet_load.py](../probes/probe_th04_native_bullet_load.py) | command | Bounded bullet-pool CPU and GRCG stress controls, not a complete Lunatic route. |
 | [probes/probe_th04_native_cdg_cs.py](../probes/probe_th04_native_cdg_cs.py) | command | Replay native MAINE CDG instruction patches with real, pinned staff assets. |
 | [probes/probe_th04_native_clear_dwords.py](../probes/probe_th04_native_clear_dwords.py) | command | Replay CLEAR_DWORDS with independently seeded upper EAX bits. |
-| [probes/probe_th04_native_gaiji_storage_runtime.py](../probes/probe_th04_native_gaiji_storage_runtime.py) | command | Run BFNT and backup lifecycle checks against TH04-local gaiji storage. |
 | [probes/probe_th04_native_main_gaiji_header.py](../probes/probe_th04_native_main_gaiji_header.py) | command | Compare the product-owned TH04 MAIN gaiji API with pinned headers. |
 | [probes/probe_th04_native_main_planar_header.py](../probes/probe_th04_native_main_planar_header.py) | command | Compare the product-owned TH04 MAIN planar API with ReC98. |
 | [probes/probe_th04_native_planar_kernels.py](../probes/probe_th04_native_planar_kernels.py) | command | Compare complete planar draw calls with independent scalar pixel models. |

@@ -139,7 +139,7 @@ def main():
     receipt=dict(passed=not diffs,diagnostic=args.diagnostic,artifact=args.artifact,
         original=reference['pins'],candidate=current['pins'],controls=controls,differences=diffs,
         original_entries=dict(putca=[0,putca],putsa=[0,putsa]),candidate_entries={k:list(current[k]) for k in ('putca','putsa')},
-        source_sha256=sha((ROOT/'src/shared/hardware/gaiji_text.cpp').read_bytes()),producer_sha256=sha(Path(__file__).read_bytes()),
+        source_sha256=sha((ROOT/'src/shared/hardware/gaiji_putca.asm').read_bytes()),producer_sha256=sha(Path(__file__).read_bytes()),
         files={p.name:sha(p.read_bytes()) for p in args.output.iterdir()})
     (args.output/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print('DOS text Gaiji',args.artifact,len(controls),'PASS' if not diffs else f'{len(diffs)} differences',flush=True)

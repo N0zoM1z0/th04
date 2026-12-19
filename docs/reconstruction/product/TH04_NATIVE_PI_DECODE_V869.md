@@ -1,5 +1,9 @@
 # TH04-local packed PI decoder
 
+The C implementation described here was replaced on 2026-12-19 by master.lib's
+own assembly, byte-identical to the original; its runtime probe was retired.
+See [master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md).
+
 2026-09-28 native product-build batch. `src/shared/formats/pi_decode.cpp`
 owns `GRAPH_PI_LOAD_PACK` for TH04. It parses the PI header, reads the
 adaptive color/position stream, allocates a paragraph-backed image block,

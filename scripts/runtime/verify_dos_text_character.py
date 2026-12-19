@@ -164,7 +164,7 @@ def main():
                   "checked", flush=True)
         assert not stream.read(1)
     sources = ("src/shared/hardware/text_putca.asm", "src/main/hardware/text_putsa.asm",
-               "src/shared/hardware/gaiji_text.cpp", "scripts/runtime/verify_dos_text_character.py")
+               "src/shared/hardware/text_state.asm", "scripts/runtime/verify_dos_text_character.py")
     receipt = dict(passed=not differences and not any(c["differences"] for c in code.values()),
                    diagnostic=args.diagnostic, artifact=args.artifact, oracle_artifact="th04-main",
                    string_segment=0x6500, string_offset=0, nul_padding=2,

@@ -5,6 +5,7 @@
 locals
 RETSIZE equ 2
 DATASIZE equ 2
+LDATA = @DataSize
 JMOV macro reg,lab
     mov reg,1234h
     org $-2
@@ -97,5 +98,6 @@ TooManyOpenFiles   = -4
 AccessDenied       = -5
 InvalidHandle      = -6
 InsufficientMemory = -8
+InvalidFormat      = -11
 InvalidData        = -13
 GeneralFailure     = -31
