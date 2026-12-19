@@ -14,7 +14,7 @@ from lib.pc98 import parse_mz
 
 ROOT = Path(__file__).resolve().parents[2]
 PROVIDERS = {
-    "VSYNC_START": ("src/shared/hardware/vsync_irq.asm", {
+    "VSYNC_START": ("src/shared/hardware/vsync.asm", {
         0x0A: b"\x50\x1e\xb8", 0x18: b"\x9c\x2e\xff\x1e",
     }),
     "BGM_TIMER_START": ("src/shared/sound/bgm_timer.asm", {
@@ -63,16 +63,21 @@ def direct_call_segments(body: bytes, entry: int, relocation_sites: set[int],
 def vector_targets(code: bytes, start: int, call_cs: int,
                    signatures: dict[int, bytes]) -> list[dict]:
     result = []
-    # PUSH CS / POP DS / MOV DX,offset / MOV AX,25xxh / INT 21h.
-    for match in re.finditer(rb"\x0e\x1f\xba(..)\xb8(.)\x25\xcd\x21", code, re.S):
-        vector = match[2][0]
+    # PUSH CS / POP DS / MOV DX,offset / MOV AX,25xxh / INT 21h, or
+    # master.lib's MOV AL|AX,vector / PUSH AX / PUSH CS / MOV AX,offset /
+    # PUSH AX before calling dos_setvect().
+    installs = [(m[1], m[2][0]) for m in
+                re.finditer(rb"\x0e\x1f\xba(..)\xb8(.)\x25\xcd\x21", code, re.S)]
+    installs += [(m[3], (m[1] or m[2])[0]) for m in
+                 re.finditer(rb"(?:\xb0(.)|\xb8(.)\x00)\x50\x0e\xb8(..)\x50", code, re.S)]
+    for stored, vector in installs:
         if vector not in signatures:
             raise ValueError(f"unexpected installed vector: {vector:02X}")
         signature = signatures[vector]
         offsets = [m.start() for m in re.finditer(re.escape(signature), code)]
         if len(offsets) != 1:
             raise ValueError(f"handler has no unique signature: INT {vector:02X}")
-        stored_offset = int.from_bytes(match[1], "little")
+        stored_offset = int.from_bytes(stored, "little")
         expected = start + offsets[0]
         actual = call_cs * 16 + stored_offset
         result.append(dict(vector=vector, call_cs=call_cs, stored_offset=stored_offset,
@@ -118,6 +123,12 @@ def main() -> int:
         relocation_sites.add(int.from_bytes(image[pos:pos + 2], "little")
                              + 16 * int.from_bytes(image[pos + 2:pos + 4], "little"))
     map_text = maps[0].read_text()
+    # Each program links only the renderers its original contains; audit the
+    # ones its MAP has.
+    renderer_sources &= {m[1].replace("\\", "/") for m in re.finditer(
+        r"(?m)^\s*[0-9A-F]{4}:[0-9A-F]{4}\s+[0-9A-F]{4}\s+C=CODE\b.*\bM=(\S+)", map_text)}
+    if not renderer_sources:
+        raise ValueError("no self-modifying renderer in the native MAP")
     code_ranges = []
     for line in map_text.splitlines():
         m = re.match(r"\s*([0-9A-F]{4}):([0-9A-F]{4})\s+([0-9A-F]{4})\s+C=CODE\b", line)

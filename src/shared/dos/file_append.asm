@@ -1,5 +1,6 @@
 ; Open or create the MASTER single file for append.
-; Near Pascal ABI: one near filename pointer, callee removes two bytes.
+; Pascal ABI: one filename pointer, removed by the callee. ZUN.COM passes a
+; near pointer; MAIN, OP and MAINE use master.lib's far version.
 
 .8086
 
@@ -35,21 +36,17 @@ endif
     cmp bx, -1
     jne short append_exit
 
-ifdef TH04_LARGE_PRODUCT
-    push ds
-    lds dx, dword ptr [bp+FILENAME_OFF]
-    mov ax, 3D02h
-    int 21h
-    pop ds
-    sbb dx, dx
-    xor ax, dx
-    sub ax, dx
-else
     mov ax, 3D02h
     push ax
+ifdef TH04_LARGE_PRODUCT
+    ; master.lib's _call: the far DOS_AXDX through PUSH CS and a near call.
+    push word ptr [bp+FILENAME_OFF+2]
     push word ptr [bp+FILENAME_OFF]
-    call DOS_AXDX
+    push cs
+else
+    push word ptr [bp+FILENAME_OFF]
 endif
+    call DOS_AXDX
     or ax, dx
     mov file_Handle, ax
     mov cx, ax

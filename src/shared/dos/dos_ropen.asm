@@ -1,6 +1,6 @@
 ; Read-only DOS open helper and its sharing-mode state.
-; DOS_ROPEN and FONTFILE_OPEN use the product's Pascal pointer distance:
-; MAIN is large-model (far filename), while OP/MAINE retain the near ABI.
+; DOS_ROPEN and FONTFILE_OPEN take a near filename in ZUN.COM. MAIN, OP and
+; MAINE use master.lib's far version, which saves DS around the far filename.
 
 .8086
 
@@ -32,11 +32,15 @@ endif
     mov ah, 3Dh
     mov al, byte ptr file_sharingmode
 ifdef TH04_LARGE_PRODUCT
+    push ds
     lds dx, dword ptr ss:[bx+4]
 else
     mov dx, ss:[bx+2]
 endif
     int 21h
+ifdef TH04_LARGE_PRODUCT
+    pop ds
+endif
     jc short open_error
 ifdef TH04_LARGE_PRODUCT
     retf 4

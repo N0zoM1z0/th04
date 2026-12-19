@@ -22,9 +22,9 @@ endm
 _les macro reg,mem
     les reg,mem
 endm
-; Explicit inter-provider far call: do not relax through another code group.
+; master.lib's call of a far routine known to be in the same code segment:
+; PUSH CS and a near call. Declare the target near.
 _call macro dest
-    db 09Ah
-    dw offset dest
-    dw seg dest
+    push cs
+    call near ptr dest
 endm

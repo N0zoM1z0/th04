@@ -2,9 +2,9 @@
 
 #include "src/shared/runtime/api.hpp"
 
-// Alias of VSYNC_START/END's saved PIC mask, owned by vsync_irq.asm.
-// START stores FBh/FFh and END clears it; Count1 remains an unsigned WORD.
-extern volatile unsigned char __cdecl vsync_OwnerMask;
+// master.lib's saved PIC mask from vsync_state.asm: VSYNC_START stores
+// FBh/FFh and VSYNC_END clears it; Count1 remains an unsigned WORD.
+extern volatile unsigned char __cdecl vsync_OldMask;
 
 // Keep these as literal macro expressions: TC4J generates different polling
 // instructions when the same values are function-local enum constants.
@@ -15,7 +15,7 @@ extern volatile unsigned char __cdecl vsync_OwnerMask;
 // path clears Count1 or Count2, unlike frame_delay's clear-before-wait.
 void TH04_PASCAL vsync_wait(void)
 {
-	if(vsync_OwnerMask) {
+	if(vsync_OldMask) {
 		const unsigned int previous = vsync_Count1;
 		while(vsync_Count1 == previous) {
 		}

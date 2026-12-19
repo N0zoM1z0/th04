@@ -1,6 +1,8 @@
 ; Seek and tell helpers for the MASTER single-file state.
-; FILE_SEEK uses the near Pascal ABI: long offset + word origin, RET 6.
-; FILE_TELL returns the logical position in DX:AX.
+; FILE_SEEK takes a long offset and a word origin (Pascal, 6 bytes); it is
+; far in MAIN, OP and MAINE and calls the far FILE_FLUSH through PUSH CS.
+; FILE_TELL returns the logical position in DX:AX; master.lib keeps it in the
+; same module, so every program that seeks links it.
 
 .8086
 
@@ -28,6 +30,9 @@ SEEK_DIR    equ 4
 SEEK_POS_LO equ 6
 SEEK_POS_HI equ 8
 FILE_SEEK proc near
+endif
+ifdef TH04_LARGE_PRODUCT
+    push cs
 endif
     call FILE_FLUSH
     cmp bx, -1
@@ -61,12 +66,20 @@ FILE_SEEK endp
 
 even
 
+ifdef TH04_LARGE_PRODUCT
+FILE_TELL proc far
+else
 FILE_TELL proc near
+endif
     mov ax, file_BufPtr
     xor dx, dx
     add ax, word ptr file_BufferPos
     adc dx, word ptr file_BufferPos+2
+ifdef TH04_LARGE_PRODUCT
+    retf
+else
     ret
+endif
 FILE_TELL endp
 
 _TEXT ends

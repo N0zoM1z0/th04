@@ -163,7 +163,7 @@ def main():
             print(args.artifact, f"{load:04x}", sum(c["load"] == f"{load:04x}" for c in controls),
                   "checked", flush=True)
         assert not stream.read(1)
-    sources = ("src/shared/runtime/text_putca_large.asm", "src/main/hardware/text_putsa.asm",
+    sources = ("src/shared/hardware/text_putca.asm", "src/main/hardware/text_putsa.asm",
                "src/shared/hardware/gaiji_text.cpp", "scripts/runtime/verify_dos_text_character.py")
     receipt = dict(passed=not differences and not any(c["differences"] for c in code.values()),
                    diagnostic=args.diagnostic, artifact=args.artifact, oracle_artifact="th04-main",

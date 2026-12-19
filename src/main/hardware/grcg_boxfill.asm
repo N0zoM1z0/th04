@@ -7,7 +7,8 @@ extrn ClipYT:word
 extrn ClipYH:word
 extrn ClipYT_seg:word
 extrn EDGES:word
-.code SHARED
+; master.lib's _TEXT, where super_zoom() calls it.
+.code _TEXT
 PAGE 98,120
 ; graphics - grcg - boxfill - PC98V
 ;

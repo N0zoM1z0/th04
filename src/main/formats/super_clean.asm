@@ -2,8 +2,9 @@
 include src/shared/runtime/master_large.inc
 .data
 extrn super_patnum:word
+; In SHARED with the product's super_cancel_pat(), which it calls through _call.
 .code SHARED
-extrn SUPER_CANCEL_PAT:far
+extrn SUPER_CANCEL_PAT:near
 ; superimpose & master library module
 ;
 ; Description:

@@ -18,7 +18,10 @@ ROOT = Path(__file__).resolve().parents[2]
 PRIVATE = (ROOT / ".analysis/reconstruction/probes").resolve()
 RUNNER = ROOT / "_reference/ReC98/bin/msdos.exe"
 RUNNER_SHA256 = "f7f6cb0a3e816c5edb13112d327c1bddbf7463fe7bf9a005ca1eb5317751bd02"
-SOURCE = ROOT / "src/shared/hardware/vsync_irq.asm"
+# master.lib's vsync module and the modules it calls or reads.
+SOURCES = ("src/shared/hardware/vsync.asm", "src/shared/hardware/vsync_state.asm",
+           "src/shared/hardware/graph_extmode.asm", "src/shared/hardware/text_state.asm",
+           "src/shared/dos/dos_setvect.asm")
 TEST = r'''#include <dos.h>
 #include <stdio.h>
 #include "src/shared/runtime/api.hpp"
@@ -101,12 +104,16 @@ def main() -> int:
     env.update(WINEPREFIX=str(ROOT / ".analysis/toolchain/wineprefix"), WINEDEBUG="-all",
                MSDOS_PATH=r"C:\TC4\BIN;C:\TASM50\BIN")
 
-    asm = ("wine", "cmd", "/d", "/c",
-           "set PATH=C:\\TASM50\\BIN;C:\\TC4\\BIN;%PATH%&&"
-           "tasm32 /m /mx /kh32768 /t /dGAME=4 /dTH04_LARGE_PRODUCT=1 "
-           "src\\shared\\hardware\\vsync_irq.asm obj\\vsync.obj")
-    if run(list(asm), work, env, output / "assemble.log").returncode:
-        raise RuntimeError("TASM failed; inspect assemble.log")
+    objects = []
+    for index, source in enumerate(SOURCES):
+        obj = f"obj\\vsync{index}.obj"
+        asm = ("wine", "cmd", "/d", "/c",
+               "set PATH=C:\\TASM50\\BIN;C:\\TC4\\BIN;%PATH%&&"
+               "tasm32 /m /mx /kh32768 /t /dGAME=4 /dTH04_LARGE_PRODUCT=1 "
+               + source.replace("/", "\\") + " " + obj)
+        if run(list(asm), work, env, output / f"assemble-{index}.log").returncode:
+            raise RuntimeError(f"TASM failed; inspect assemble-{index}.log")
+        objects.append(obj)
     compile_command = ["wine", str(RUNNER), "-e", "-x", "tcc", "-c", "-I.",
                        "-O", "-b-", "-3", "-Z", "-d", "-DGAME=4", "-DTH04P",
                        "-ml", "-nobj/", "test.cpp"]
@@ -114,7 +121,7 @@ def main() -> int:
         raise RuntimeError("TC4J failed; inspect compile.log")
 
     (work / "obj/link.rsp").write_text(
-        "-c -s -E c0l.obj obj\\vsync.obj obj\\test.obj, "
+        "-c -s -E c0l.obj " + " ".join(objects) + " obj\\test.obj, "
         "bin\\vsynctest.exe, obj\\vsynctest.map, emu.lib mathl.lib cl.lib\n",
         encoding="ascii",
     )
@@ -128,10 +135,10 @@ def main() -> int:
     receipt = {
         "schema_version": 1,
         "observed_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "source_sha256": sha(SOURCE),
+        "source_sha256": {source: sha(ROOT / source) for source in SOURCES},
         "harness_sha256": sha(test),
         "runner_sha256": RUNNER_SHA256,
-        "object_sha256": sha(work / "obj/vsync.obj"),
+        "object_sha256": [sha(work / obj.replace("\\", "/")) for obj in objects],
         "mz_sha256": sha(exe),
         "runtime_log_sha256": sha(output / "runtime.log"),
         "returncode": result.returncode,

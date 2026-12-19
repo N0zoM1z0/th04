@@ -53,18 +53,36 @@ SOURCE_EXCLUSIONS = {
     "src/main/player/reimu_shot_b.cpp",
     "src/shared/core/game_exit.cpp",
     "src/shared/core/game_init_main.cpp",
+    "src/shared/core/game_init_op.cpp",
+    # Only game_init_op() starts the graphics this way; the original MAIN
+    # contains neither function.
+    "src/shared/hardware/graph_start.cpp",
     "src/shared/hardware/input_wait.cpp",
     "src/shared/math/vector.cpp",
 }
-# MAIN's large-model support library already owns the near `_TEXT` GRCG
-# entry points consumed by its `superzom`/`supercln` modules.  The maintained
-# far display-control owner is still used by OP/MAINE, but linking it here
-# shadows masters.lib and creates unavoidable near-call fixup overflows.
+# Assembly that the original MAIN does not contain. Like master.lib's
+# library members, each object links only into the programs whose originals
+# have it.
 ASM_EXCLUSIONS = {
     # MAIN is large-model: its runtime declaration passes a far string.
     # Keep the near implementation for ZUN/small-model consumers and link the
     # MAIN-owned far ABI implementation instead.
     "src/shared/dos/dos_puts2.asm",
+    # master.lib members that only ZUN.COM links; the original MAIN has none.
+    "src/shared/dos/dos_free.asm",
+    "src/shared/dos/dos_maxfree.asm",
+    "src/shared/dos/resdata.asm",
+    "src/shared/runtime/master_version.asm",
+    # OP's key-beep and text-escape members, and graph_show(), which only
+    # graph_start() calls; the original MAIN has none of them.
+    "src/shared/hardware/key_beep.asm",
+    "src/shared/hardware/text_escape.asm",
+    "src/shared/hardware/graph_show.asm",
+    # Unreferenced in MAIN, and absent from the original.
+    "src/main/dos/dos_puts2.asm",
+    "src/shared/hardware/bgimager.asm",
+    "src/shared/hardware/graph_putsa_fx.asm",
+    "src/shared/hardware/grcg_byteboxfill_x.asm",
 }
 # These maintained ASM files are intentionally body-only: the CIRCLE aggregate
 # wrapper supplies their historical segment/extern/structure context.  The

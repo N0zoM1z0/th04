@@ -14,10 +14,11 @@ matched caller holds the original's `segment:offset` of the callee at the
 same position. Routines called only from other library code were found by
 reading those callers or the library's own entry points.
 
-OP and MAINE link a newer master.lib than MAIN. The product's assembly
-rewrites reproduce MAIN's version, so they match MAIN byte for byte but
-differ in OP and MAINE; every routine that OP or MAINE calls is tested
-against that program's own copy.
+Every routine is tested against the copy in the program that calls it. The
+three programs contain the same master.lib code. The product's master.lib
+assembly is now byte-identical to it in all three
+([master.lib assembly](TH04_MASTER_LIB_ASSEMBLY.md)); these tests check the
+C rewrites and the routines' behaviour.
 
 ## Differences found and fixed
 
@@ -80,9 +81,8 @@ A few differences are accepted because nothing can observe them:
 
 ## Not covered
 
-`mem_assign` and `mem_assign_all` have no callers. In MAIN, the product's
-assembly rewrites are byte-identical to the original, and the remaining
-not-found MAIN functions are covered above or are game code reviewed in
+`mem_assign` and `mem_assign_all` have no callers. The not-found MAIN
+functions are covered above or are game code reviewed in
 [the code review](TH04_ORIGINAL_CODE_REVIEW.md). The product has no
 `get_machine()`.
 
