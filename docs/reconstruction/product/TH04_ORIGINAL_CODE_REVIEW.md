@@ -22,8 +22,11 @@ units split differently from the original's; the sections below say how
 each was resolved. With them, the routes and demos match the original
 everywhere, MAINE's verdict slowdown figures included: they count frames
 that overran a VSync, and the product now takes the original's time per
-frame. Data layout is not compared: MAIN's `HUD_*_COLORS` and
-`gCONTINUE_` tables sit next to other data than in the original.
+frame.
+
+The data the found code references and the relocations match too: one byte
+differs, and every relocation of MAIN (1136), OP (804) and MAINE (559) has
+its counterpart in the original ([below](#data-and-relocations)).
 
 ## Method
 
@@ -114,6 +117,36 @@ TC4J:
 `scripts/compare_th04_original_code.py` also accepts byte-identical copies
 without a deciding reference when the product has as many copies as the
 original, such as the seg1/seg3 helpers of MAIN.
+
+## Data and relocations
+
+Function bytes are compared with every fixed-up field masked, so they cannot
+show a far call that TLINK made near, or a different value in a table. The
+script therefore also compares:
+
+- the initialized data that found code references. Each DGROUP reference of
+  a found function, and each near or far pointer inside data mapped that
+  way, ties a product address to an original one; a piece runs to the next
+  such place on both sides, so the two layouts may order their data
+  differently. A field that names an indexed table's base outside its
+  object, like `_bgm_play()`'s `note_dat - 130`, is no place of its own.
+- the relocations, mapped into the original through the found code and data.
+
+This found what the masked comparison could not:
+
+| Program | Difference | Fix |
+| --- | --- | --- |
+| OP | Eight far calls to `snd_se_update()` were near: the product put it into the menus' segment | `SHARED`, as in the original |
+| MAIN, MAINE | `game_init_main()` called `graph_400line()` near; both sat in `SHARED` | master.lib's `graph_400line` in `_TEXT` |
+| MAIN | `vector2_between_plus()` called `iatan2()` near | master.lib's `iatan2` in `_TEXT` |
+| MAIN | `super_wave_put()`'s work arrays were initialized data | `.data?`, as master.lib's `super_wave_put[bss]` |
+
+Now 355 places (4,123 bytes) of OP data, 268 (1,938) of MAINE and 474 (6,300)
+of MAIN match. The one byte left is the `90h` after `vsync_OldMask`: in the
+originals master.lib's `EVEN` filled it with a NOP, and `BYTE_MASK` of the
+next data module follows. TASM 5 does not write the fill at the end of a
+segment, so the product's TLINK pads `00h`; writing the byte by hand would
+be padding without a source, so it stays.
 
 ## Inline assembly and the PC-98 IDE
 

@@ -25,17 +25,5 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_native_planar_kernels.py](../probes/probe_th04_native_planar_kernels.py) | command | Compare complete planar draw calls with independent scalar pixel models. |
 | [probes/probe_th04_native_scroll_and_slowdown.py](../probes/probe_th04_native_scroll_and_slowdown.py) | command | Replay bounded MAIN initialization, backdrop addresses and slowdown policy. |
 | [probes/probe_th04_native_vsync_runtime.py](../probes/probe_th04_native_vsync_runtime.py) | command | Exercise TH04's interrupt-vector lifecycle in a pinned DOS runner. |
-| [probes/replay_th04_maine_cutscene_egc_hybrid_v833.py](../probes/replay_th04_maine_cutscene_egc_hybrid_v833.py) | command | Replay MAINE cutscene EGC setup + masked box copy from maintained hybrid source. |
-| [probes/replay_th04_maine_graph_3_digit_put.py](../probes/replay_th04_maine_graph_3_digit_put.py) | command | Cold-replay maintained natural C++ for MAINE graph_3_digit_put. |
-| [probes/replay_th04_maine_graph_fraction.py](../probes/replay_th04_maine_graph_fraction.py) | command | Cold-replay maintained natural C++ for MAINE graph_fraction_of_million_put. |
-| [probes/replay_th04_maine_score_egc_hybrid_v834.py](../probes/replay_th04_maine_score_egc_hybrid_v834.py) | command | Replay only MAINE SCORE EGC-start from maintained release-backed hybrid source. |
-| [probes/replay_th04_op_bgm_choice_put.py](../probes/replay_th04_op_bgm_choice_put.py) | command | Cold-compile maintained OP bgm_choice_put and relink OP_SETUP_TEXT. |
-| [probes/replay_th04_op_egc_copy_rect_hybrid_v825.py](../probes/replay_th04_op_egc_copy_rect_hybrid_v825.py) | command | Replay TH04 OP egc_copy_rect_1_to_0_16() from a narrowed hybrid source. |
-| [probes/replay_th04_op_egc_start_copy_hybrid_v824.py](../probes/replay_th04_op_egc_start_copy_hybrid_v824.py) | command | Replay the TH04 OP internal egc_start_copy() hybrid source. |
-| [probes/replay_th04_shared_kaja.py](../probes/replay_th04_shared_kaja.py) | command | Cold-relink OP and MAINE with the maintained shared KAJA interrupt TU. |
-| [probes/replay_th04_shared_mmd.py](../probes/replay_th04_shared_mmd.py) | command | Cold-relink OP and MAINE with maintained MMD source plus zero-code alignment. |
-| [probes/replay_th04_shared_pmd.py](../probes/replay_th04_shared_pmd.py) | command | Cold-relink OP and MAINE with the maintained shared PMD resident TU. |
-| [probes/replay_th04_shared_vector_math.py](../probes/replay_th04_shared_vector_math.py) | command | Cold-relink the maintained OP/MAINE polar and vector2_at translation unit. |
 | [probes/replay_th04_zun_graph_clear.py](../probes/replay_th04_zun_graph_clear.py) | command | Cold-replace ZUN's graph clear library member with checked-in TASM source. |
-| [probes/review_th04_op_egcrect_boundaries.py](../probes/review_th04_op_egcrect_boundaries.py) | command | Review OP egcrect physical boundaries without granting source exactness. |
 | [probes/th04_bullet_load_trace.py](../probes/th04_bullet_load_trace.py) | support | Private real-PC-98 full-pool timing fixture; never part of product source. |

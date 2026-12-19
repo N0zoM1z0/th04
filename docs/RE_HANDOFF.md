@@ -38,14 +38,14 @@ Product code was compared with the original in two ways:
   saved file, the verdict's slowdown figures included.
 
 Known remaining differences: the executables are not identical as files.
-Segment and module order, DGROUP data order and relocation counts differ
-(OP has 796 relocations against the original's 804, MAINE 558 against 559),
-and the originals are DIET packed. The OP/MAINE decoded-function replays
-cannot run: their v489 ReC98 snapshot and target round-trip under
-`.analysis/` were deleted earlier.
+Their module and data order differs, and the originals are DIET packed. The
+data that found code references and all relocations match, except the `90h`
+fill after `vsync_OldMask`, which TASM 5 does not write. The OP/MAINE/ZUN
+decoded-function replays were retired with their deleted inputs.
 
-Useful next step: match the link layout and data order, towards whole
-executables identical to the originals.
+Whole executables identical as files were judged not worth their cost on
+2026-12-19: every function, the referenced data, the relocations and the
+behaviour already match.
 
 ## Portable Windows build
 

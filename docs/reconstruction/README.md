@@ -95,6 +95,9 @@ counts, file paths, and proposals do not supersede the current ledgers.
 
 ### OP / MAINE / packed artifacts
 
+The OP/MAINE/ZUN replay probes that many of these notes name were retired
+on 2026-12-19 ([acceptance plane](packed/TH04_DECODED_FUNCTION_ACCEPTANCE_V508.md)).
+
 - [Shared CDG loader source and complete module replay across MAIN, OP, and MAINE](op-maine/TH04_SHARED_CDG_LOAD_V797.md)
 - [Shared CDG renderer source and complete module replay across MAIN, OP, and MAINE](op-maine/TH04_SHARED_CDG_PUT_V799.md)
 - [Shared PC-98 input sensing source across MAIN, OP, and MAINE](op-maine/TH04_SHARED_INPUT_V802.md)

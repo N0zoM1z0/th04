@@ -14,7 +14,11 @@ the Extra Stage, the endings and score registration. They match the unmoved
 build frame for frame. Against the original game, state, save files and
 every MAIN screen are identical. The verdict's slowdown figures differed
 until 2026-12-19; since the product runs the original's code throughout,
-they match too ([code review](TH04_ORIGINAL_CODE_REVIEW.md)).
+they match too ([code review](TH04_ORIGINAL_CODE_REVIEW.md)). These figures
+also react to the observer: the original's last Marisa screen differs between
+captures that recover its symbols from different reference builds, since
+the reference decides which fields the observer logs. Capture the original
+and the product with the same reference build.
 Comparing with the original also found twelve reconstruction errors, now
 fixed; they are listed [below](#reconstruction-errors-found).
 

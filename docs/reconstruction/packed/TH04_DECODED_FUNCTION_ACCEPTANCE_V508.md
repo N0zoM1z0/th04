@@ -1,5 +1,17 @@
 # OP/MAINE/ZUN decoded-function acceptance plane (v508)
 
+The replays this note describes were retired on 2026-12-19. They needed the
+v489 ReC98 snapshot under `.analysis/gpt-web/`, the v228 DIET round trips of
+OP and MAINE and the v218 ZUN payload, all deleted in an earlier cleanup, so
+none could run any more. The 115 replay probes went with them, and the
+replay commands of the 168 owning units were cleared; git history keeps both
+(last in `f5b64f3f`). The ledger and its evidence stay as the record of what
+the replays proved, and `scripts/decoded_function_acceptance.py` still
+validates it in preflight and CI. The product is now compared with the
+original by `scripts/compare_th04_original_code.py`, which finds every OP and
+MAINE function in its original
+([code review](../product/TH04_ORIGINAL_CODE_REVIEW.md)).
+
 This is a reusable **artifact-local decoded** comparison contract, separate
 from `config/units.csv` raw packed-file exactness. The eight initial rows in
 `config/th04_decoded_function_acceptance.csv` cover six existing OP/MAINE
@@ -18,13 +30,9 @@ mismatch, missing evidence, and an exact boundary omitted from this ledger.
 Public mutation tests cover target hash drift, candidate byte drift, truncation,
 mis-scoping, and exact-state confusion.
 
-Run a new cold artifact-local replay with a unique private output directory:
-
-```bash
-python3 scripts/decoded_function_acceptance.py --artifact th04-op
-python3 scripts/decoded_function_acceptance.py --artifact th04-maine
-python3 scripts/decoded_function_acceptance.py --artifact th04-zun
-```
+The cold artifact-local replays ran as
+`python3 scripts/decoded_function_acceptance.py --artifact th04-op`
+(likewise `th04-maine` and `th04-zun`) until their retirement.
 
 Successful wrapper replays now discard only the generated OP/MAINE A/B
 `source` worktrees immediately after each backend has read and checked both

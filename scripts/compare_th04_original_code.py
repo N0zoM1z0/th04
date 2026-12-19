@@ -15,11 +15,21 @@ DGROUP address and near or far code references with the function's original
 address. A function that matches at several places, such as helpers that
 differ only in their data, is found where all its references fit. This
 found the ending picture position, the Extra rank row and the OP sound
-setup text. Differences are leads to check against the original, not errors.
+setup text.
+
+Initialized data is compared through what found code references: each
+DGROUP reference, and each pointer inside data mapped that way, ties a
+product address to an original one, and a piece runs to the next such place
+on both sides, so the comparison does not depend on how either program
+orders its data. Relocations are mapped through the found code and data,
+which shows a far call that TLINK made near in one program only. The
+original OP and MAINE are unpacked with the pinned DIET. Differences are
+leads to check against the original, not errors.
 """
 from __future__ import annotations
 
 import argparse
+from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 import json
 from pathlib import Path
@@ -44,15 +54,181 @@ from roundtrip_diet_target import run_guest  # noqa: E402
 TARGETS = {"main": "main.exe", "op": "op.exe", "maine": "maine.exe"}
 
 
-def original_image(artifact: str, work: Path) -> bytes:
+def original_mz(artifact: str, work: Path):
+    """The original program, unpacked by the pinned DIET where it is packed."""
     target = ROOT / ".analysis/targets/th04" / TARGETS[artifact]
     if artifact == "main":
-        return parse_mz(target.read_bytes()).program_image
+        return parse_mz(target.read_bytes())
     diet, dosbox, config, *_ = check_toolchain(f"th04-{artifact}")
     shutil.copy2(diet, work / "DIET.EXE")
     shutil.copy2(target, work / f"{artifact.upper()}.EXE")
     run_guest(work, dosbox, config, f"diet.exe -ra {artifact}.exe", "RESTORE.LOG")
-    return parse_mz((work / f"{artifact.upper()}.EXE").read_bytes()).program_image
+    return parse_mz((work / f"{artifact.upper()}.EXE").read_bytes())
+
+
+def original_image(artifact: str, work: Path) -> bytes:
+    return original_mz(artifact, work).program_image
+
+
+def code_regions(model, built: bytes, image: bytes) -> list[tuple[int, int, int, str]]:
+    """(product start, end, original start, name) of every code piece found once."""
+    regions = []
+    for key, row in model.place.items():
+        if row.kind != "CODE" or not row.size:
+            continue
+        module = model.modules[key[0]]
+        masked_all = model.covered[key] | {fixup.offset - 1 for fixup in module.fixups
+                                           if fixup.segment == key[1] and fixup.location == 3}
+        cuts = sorted({0, row.size, *(offset for offset, _ in model.symbols[key] if offset < row.size)})
+        for begin, end in zip(cuts, cuts[1:]):
+            masked = {at - begin for at in masked_all if begin <= at < end}
+            if end - begin - len(masked) < 8:
+                continue
+            body = built[row.start + begin:row.start + end]
+            pattern = b"".join(b"." if at in masked else re.escape(body[at:at + 1]) for at in range(len(body)))
+            found = [match.start() for match in re.finditer(b"(?=" + pattern + b")", image, re.S)]
+            if len(found) == 1:
+                name = next((symbol for offset, symbol in model.symbols[key] if offset == begin), f"{module.name}+{begin:X}")
+                regions.append((row.start + begin, row.start + end, found[0], name))
+    return regions
+
+
+def compare_data(model, built: bytes, image: bytes, regions: list[tuple[int, int, int, str]],
+                 sources: tuple[str, ...], relocated: set[int]) -> tuple[dict, list]:
+    """Compare the initialized data that found code references.
+
+    Every DGROUP reference of a found function ties a product address to an
+    original one, and so do the near and far pointers inside data mapped this
+    way, such as string tables: a pointer counts where its piece still
+    matches, and a far one only where the original relocates its segment.
+    A piece of data runs from such an anchor to
+    the next anchor on both sides, which keeps objects apart however the two
+    layouts order them; bytes a fixup covers are masked. Returns the result
+    and the mapped data regions."""
+    dgroup = model.group_frame["DGROUP"]
+    original_base = word(image, 1) * 16
+
+    def is_data(target) -> bool:
+        # A field may name an indexed table's base outside its object, such
+        # as _bgm_play()'s note_dat - 130; that is no place of its own.
+        if target.key is None or model.place[target.key].kind != "DATA" or target.address < target.base:
+            return False
+        holder = model.place[target.key]
+        return holder.start <= target.address < holder.start + holder.size
+
+    def original_target(fixup, target, at: int) -> int | None:
+        if fixup.location == 1 and target.frame == dgroup:
+            return original_base + word(image, at)
+        if fixup.location == 3 and at + 2 in relocated:
+            return word(image, at + 2) * 16 + word(image, at)
+        return None
+
+    votes = defaultdict(Counter)
+    for start, end, original, _ in regions:
+        key = next(key for key, row in model.place.items()
+                   if row.kind == "CODE" and row.start <= start < row.start + row.size)
+        row = model.place[key]
+        for fixup in model.modules[key[0]].fixups:
+            site = row.start + fixup.offset
+            if fixup.segment != key[1] or fixup.self_relative or not start <= site < end:
+                continue
+            target = model.resolve(key[0], fixup)
+            if is_data(target) and fixup.location == 1:
+                value = original_target(fixup, target, original + site - start)
+                if value is not None:
+                    votes[target.address][value] += 1
+
+    def pieces(anchors: dict[int, int]) -> list[tuple[int, int, int, tuple]]:
+        original_anchors = sorted(set(anchors.values()))
+        result = []
+        for key, row in model.place.items():
+            if row.kind != "DATA" or not row.size:
+                continue
+            inside = sorted(address for address in anchors if row.start <= address < row.start + row.size)
+            for index, address in enumerate(inside):
+                original = anchors[address]
+                following = [other for other in original_anchors if other > original]
+                end = min(inside[index + 1] if index + 1 < len(inside) else row.start + row.size,
+                          address + (following[0] - original if following else row.size))
+                result.append((address, end, original, key))
+        return result
+
+    data_votes = defaultdict(Counter)
+    while True:
+        merged = defaultdict(Counter, {address: Counter(counter) for address, counter in votes.items()})
+        for address, counter in data_votes.items():
+            merged[address].update(counter)
+        anchors = {address: counter.most_common(1)[0][0] for address, counter in merged.items() if len(counter) == 1}
+        found = defaultdict(Counter)
+        for start, end, original, key in pieces(anchors):
+            row = model.place[key]
+            # Where the layouts part, a field no longer sits at its place.
+            same = next((at for at in range(start, end) if at - row.start not in model.covered[key]
+                         and (original + at - start >= len(image) or built[at] != image[original + at - start])), end)
+            for fixup in model.modules[key[0]].fixups:
+                site = row.start + fixup.offset
+                if fixup.segment != key[1] or fixup.self_relative or not start <= site < same:
+                    continue
+                target = model.resolve(key[0], fixup)
+                if is_data(target):
+                    value = original_target(fixup, target, original + site - start)
+                    if value is not None:
+                        found[target.address][value] += 1
+        if found == data_votes:
+            break
+        data_votes = found
+
+    result = {"anchors": len(anchors), "bytes": 0, "different": [],
+              "conflicting_anchors": len(merged) - len(anchors)}
+    data_regions = []
+    for address, end, original, key in pieces(anchors):
+        row, module = model.place[key], model.modules[key[0]]
+        data_regions.append((address, end, original, f"{module.name}+{address - row.start:X}"))
+        if key[0] >= model.product or not module.name.replace("\\", "/").startswith(sources):
+            continue
+        ours, theirs = built[address:end], image[original:original + end - address]
+        differ = [at for at in range(len(ours))
+                  if address - row.start + at not in model.covered[key]
+                  and (at >= len(theirs) or ours[at] != theirs[at])]
+        result["bytes"] += len(ours)
+        if differ:
+            symbol = max(((offset, name) for offset, name in model.symbols[key]
+                          if offset <= address - row.start), default=(0, "(segment)"))
+            result["different"].append({"module": module.name, "at": f"{symbol[1]}+{address - row.start - symbol[0]:X}",
+                                        "size": len(ours), "differing_bytes": len(differ), "first": differ[0],
+                                        "product": ours[differ[0]:differ[0] + 16].hex(),
+                                        "original": theirs[differ[0]:differ[0] + 16].hex()})
+    return result, data_regions
+
+
+def compare_relocations(product_mz, original, regions: list[tuple[int, int, int, str]]) -> dict:
+    """Map the product's relocation sites into the original through the found code and data."""
+    ours = sorted(item.linear for item in product_mz.relocations)
+    theirs = {item.linear for item in original.relocations}
+    regions = sorted(regions)
+    starts = [start for start, *_ in regions]
+    import bisect
+    mapped, unmapped = {}, 0
+    for site in ours:
+        at = bisect.bisect_right(starts, site) - 1
+        if at >= 0 and regions[at][0] <= site < regions[at][1]:
+            start, end, original_start, name = regions[at]
+            mapped[original_start + site - start] = name
+        else:
+            unmapped += 1
+    covered = sorted((original_start, original_start + end - start, name)
+                     for start, end, original_start, name in regions)
+    def holder(site: int) -> str | None:
+        for begin, end, name in covered:
+            if begin <= site < end:
+                return name
+        return None
+    extra = [{"original": f"{site:05X}", "in": name} for site, name in sorted(mapped.items()) if site not in theirs]
+    missing = [{"original": f"{site:05X}", "in": holder(site)} for site in sorted(theirs)
+               if site not in mapped and holder(site) is not None]
+    return {"product": len(ours), "original": len(theirs), "mapped": len(mapped), "unmapped_product": unmapped,
+            "original_outside_found_code_and_data": sum(1 for site in theirs if holder(site) is None),
+            "product_only": extra, "original_only": missing}
 
 
 def instructions(code: bytes, covered: set[int]) -> list[tuple[str, str, list, int]]:
@@ -139,12 +315,17 @@ def compare(artifact: str, build: Path, sources: tuple[str, ...]) -> dict:
     libraries = {}
     for name in ("CL", "MATHL", "EMU"):
         libraries.update(read_library((TLINK.parents[1] / f"LIB/{name}.LIB").read_bytes()))
-    model, built, _ = load_product(build, artifact, libraries)
+    model, built, product_exe = load_product(build, artifact, libraries)
     with tempfile.TemporaryDirectory(dir=ROOT / ".analysis") as work:
-        image = original_image(artifact, Path(work))
+        original = original_mz(artifact, Path(work))
+    image = original.program_image
     original_data, original_code, _ = original_symbols(model, built, image)
     result = {"matched": 0, "unmatched": [], "texts_not_in_original": [],
               "references": {"same": 0, "different": [], "unknown": 0}}
+    regions = code_regions(model, built, image)
+    result["data"], data_regions = compare_data(model, built, image, regions, sources,
+                                                {item.linear for item in original.relocations})
+    result["relocations"] = compare_relocations(parse_mz(product_exe), original, regions + data_regions)
     for key, row in model.place.items():
         module = model.modules[key[0]]
         if key[0] >= model.product or not row.size or not module.name.replace("\\", "/").startswith(sources):
@@ -234,6 +415,21 @@ def main() -> int:
                 print(f"  {entry['module']} {entry['function']}: " + "; ".join(entry["values"][:4]))
         for entry in result["texts_not_in_original"]:
             print(f"  text {entry['module']}+{entry['offset']:X}: {entry['text']}")
+        data = result["data"]
+        print(f"  data: {data['anchors']} referenced places, {data['bytes']} bytes compared, "
+              f"{len(data['different'])} pieces differ, {data['conflicting_anchors']} places with conflicting votes")
+        for entry in data["different"][:30]:
+            print(f"  data {entry['module']} {entry['at']}+{entry['first']:X}: "
+                  f"{entry['differing_bytes']} bytes, {entry['product']} / original {entry['original']}")
+        relocations = result["relocations"]
+        print(f"  relocations: {relocations['product']} in the product, {relocations['original']} in the original, "
+              f"{relocations['mapped']} mapped; {len(relocations['product_only'])} only in the product, "
+              f"{len(relocations['original_only'])} only in the original, "
+              f"{relocations['original_outside_found_code_and_data']} original ones outside found code and data")
+        for entry in relocations["product_only"][:20]:
+            print(f"  relocation only in the product at {entry['original']} in {entry['in']}")
+        for entry in relocations["original_only"][:20]:
+            print(f"  relocation only in the original at {entry['original']} in {entry['in']}")
     return 0
 
 
