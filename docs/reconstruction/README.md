@@ -14,6 +14,12 @@ These notes explain bounded target observations, compiler experiments, replay
 receipts, and unresolved producer questions. They support the ledgers; they do
 not define current progress or exactness by themselves.
 
+Probes that needed private inputs deleted from `.analysis/` (the v489 ReC98
+snapshot, the v228 and v218 DIET round trips, old boundary exports) were
+retired on 2026-12-19, among them the OP/MAINE/ZUN decoded-function replays
+([acceptance plane](packed/TH04_DECODED_FUNCTION_ACCEPTANCE_V508.md)). Notes
+that name them record what they showed; git history keeps the scripts.
+
 Versioned notes are historical snapshots unless a current-state document
 explicitly reaffirms a claim.
 Historical .analysis/reconstruction/probes/... paths record where evidence was
@@ -94,9 +100,6 @@ counts, file paths, and proposals do not supersede the current ledgers.
 - [Public trial provenance intake](main/TH04_TRIAL_PROVENANCE_V500.md)
 
 ### OP / MAINE / packed artifacts
-
-The OP/MAINE/ZUN replay probes that many of these notes name were retired
-on 2026-12-19 ([acceptance plane](packed/TH04_DECODED_FUNCTION_ACCEPTANCE_V508.md)).
 
 - [Shared CDG loader source and complete module replay across MAIN, OP, and MAINE](op-maine/TH04_SHARED_CDG_LOAD_V797.md)
 - [Shared CDG renderer source and complete module replay across MAIN, OP, and MAINE](op-maine/TH04_SHARED_CDG_PUT_V799.md)

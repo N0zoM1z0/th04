@@ -13,10 +13,6 @@ extern const unsigned short BOX_MASKS[][4];
 extern unsigned char far *VRAM_PLANE_B;
 
 
-#if defined(TH04P)
 #pragma codeseg CUTSCENE_TEXT GROUP_01
-#else
-#pragma codeseg CUTSCENE_TEXT cutscene_01
-#endif
 #include "src/maine/cutscene/box_1_to_0_masked.inl"
 #pragma codeseg

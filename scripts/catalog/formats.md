@@ -8,13 +8,8 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | Path | Kind | Purpose |
 | --- | --- | --- |
 | [probes/capture_th04_dos_boss_suffix.py](../probes/capture_th04_dos_boss_suffix.py) | command | Capture the ordinary Boss suffix with explicit dialogue and Continue keyboard cues. |
-| [probes/maine_score_function_harness.py](../probes/maine_score_function_harness.py) | support | Shared cold source/OMF/link gate for one MAINE SCORE_TEXT function. |
-| [probes/op_score_function_harness.py](../probes/op_score_function_harness.py) | support | Cold source/OMF/link gate for one OP SCORE_TEXT decoded function. |
 | [probes/probe_th04_bgimage_copy_intrinsic.py](../probes/probe_th04_bgimage_copy_intrinsic.py) | command | Test whether TC4J's __memcpy__ emits the target BGIMAGE REP MOVSD loops. |
 | [probes/probe_th04_maine_regist_frontier_v483.py](../probes/probe_th04_maine_regist_frontier_v483.py) | command | Replay the v483 TH04 MAINE regist_menu() natural-C++ compiler frontier. |
-| [probes/probe_th04_maine_regist_frontier_v831.py](../probes/probe_th04_maine_regist_frontier_v831.py) | command | Revalidate the MAINE regist_menu compiler frontier on the retained v489 baseline. |
-| [probes/probe_th04_maine_regist_resources.py](../probes/probe_th04_maine_regist_resources.py) | command | Attest MAINE score-registration filenames and warning text in the target. |
-| [probes/probe_th04_maine_score_cdg_data.py](../probes/probe_th04_maine_score_cdg_data.py) | command | Attest TH04 MAINE's score keyboard, filename, and CDG bit-mask data. |
 | [probes/probe_th04_maine_score_full_cpp_v486.py](../probes/probe_th04_maine_score_full_cpp_v486.py) | command | Recover the complete TH04 MAINE SCORE_TEXT CODE body as one TC86 C++ TU. |
 | [probes/probe_th04_maine_score_insert_cpp_v479.py](../probes/probe_th04_maine_score_insert_cpp_v479.py) | command | Recover TH04 MAINE SCORE_TEXT score insertion helper as natural TC86 C++. |
 | [probes/probe_th04_maine_score_prefix_cpp_v480.py](../probes/probe_th04_maine_score_prefix_cpp_v480.py) | command | Recover first three TH04 MAINE SCORE_TEXT helpers as one natural TC86 owner. |
@@ -28,10 +23,6 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_score_hiscore_boundaries.py](../probes/probe_th04_score_hiscore_boundaries.py) | command | Target-review selected TH04 OP/MAINE SCORE hiscore boundaries without accepting decompiled C++. |
 | [probes/probe_th04_zun_memchk_dos_puts2.py](../probes/probe_th04_zun_memchk_dos_puts2.py) | command | Prove MEMCHK sub_38E is the maintained shared DOS_PUTS2 source instance. |
 | [probes/replay_th04_bgimage_natural.py](../probes/replay_th04_bgimage_natural.py) | command | Replay maintained OP/MAINE BGIMAGE source as a bounded nonexact control. |
-| [probes/replay_th04_maine_score_insert.py](../probes/replay_th04_maine_score_insert.py) | command | Cold-compile the maintained MAINE score-insertion body and relink SCORE_TEXT. |
-| [probes/replay_th04_maine_score_tail.py](../probes/replay_th04_maine_score_tail.py) | command | Cold-replay maintained MAINE regist_menu and final SCORE EGC helpers. |
-| [probes/replay_th04_maine_scoredat_decode.py](../probes/replay_th04_maine_scoredat_decode.py) | command | Cold-compile and raw-compare MAINE's natural score-data decoder. |
-| [probes/replay_th04_maine_scoredat_encode.py](../probes/replay_th04_maine_scoredat_encode.py) | command | Cold-compile and raw-compare MAINE's target-derived natural score encoder. |
 | [probes/replay_th04_zun_dos_axdx.py](../probes/replay_th04_zun_dos_axdx.py) | command | Cold-replace ZUN's DOS_AXDX library member after local DOS_FREE support. |
 | [probes/replay_th04_zun_dos_free.py](../probes/replay_th04_zun_dos_free.py) | command | Cold-replace ZUN's DOS_FREE library member after local FILE_READ support. |
 | [probes/replay_th04_zun_dos_puts2.py](../probes/replay_th04_zun_dos_puts2.py) | command | Cold-replace ZUN's DOS_PUTS2 library member after local DOS_AXDX support. |

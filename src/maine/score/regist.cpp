@@ -58,10 +58,6 @@ void pascal near name_cursor_put(
     int place, unsigned char rendered_playchar, unsigned char cursor
 );
 
-#if defined(TH04P)
 #pragma codeseg SCORE_TEXT GROUP_01
-#else
-#pragma codeseg SCORE_TEXT score_01
-#endif
 #include "src/maine/score/regist_menu.inl"
 #pragma codeseg
