@@ -8,7 +8,7 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | Path | Kind | Purpose |
 | --- | --- | --- |
 | [audit_compat_dependencies.py](../audit_compat_dependencies.py) | command | Inventory and validate the temporary compat/rec98 migration boundary. |
-| [compare_th04_original_code.py](../compare_th04_original_code.py) | command | Find each product function in the original executable and check its references; list what is not found. |
+| [compare_th04_original_code.py](../compare_th04_original_code.py) | command | Find each product function in the original executable, check its references, the data they reference and every relocation against the original; list differences. |
 | [decoded_function_acceptance.py](../decoded_function_acceptance.py) | command | Validate the decoded TH04 function acceptance ledger. |
 | [mine_shared_blocks.py](../mine_shared_blocks.py) | command | Mine relocation-normalized cross-game byte blocks as routing candidates only. |
 | [probes/audit_th04_native_maine_mz.py](../probes/audit_th04_native_maine_mz.py) | command | Audit a successful native TH04 MZ at two DOS load segments. |
@@ -52,7 +52,6 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_master_object_split.py](../probes/probe_th04_master_object_split.py) | command | Replay the OP/MAINE master.lib OMF-boundary hypothesis on a frozen v214 overlay. |
 | [probes/probe_th04_master_vs_object.py](../probes/probe_th04_master_vs_object.py) | command | Replay the TH04 MASTER.LIB VS.OBJ data-owner hypothesis on v400 topology. |
 | [probes/probe_th04_mz_minalloc_stack_v490.py](../probes/probe_th04_mz_minalloc_stack_v490.py) | command | Show that TH04 DOS-MZ minalloc is derived from file extent and initial stack end. |
-| [probes/probe_th04_native_empty_ring.py](../probes/probe_th04_native_empty_ring.py) | command | Execute native MAIN ring tuning and clipping in an isolated x86 Oracle. |
 | [probes/probe_th04_native_input_timing.py](../probes/probe_th04_native_input_timing.py) | command | Exercise compiled input latches and release/press waits with synthetic I/O. |
 | [probes/probe_th04_native_zun_composite.py](../probes/probe_th04_native_zun_composite.py) | command | Build TH04 ZUN's flat COM payload from maintained source components. |
 | [probes/probe_th04_native_zun_resident.py](../probes/probe_th04_native_zun_resident.py) | command | Cold-link TH04's source-only Tiny-model ZUN resident COM component. |
@@ -88,10 +87,10 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/replay_th04_enemy_helpers_natural.py](../probes/replay_th04_enemy_helpers_natural.py) | command | Compile the three MAIN enemy-script helpers without exact promotion. |
 | [probes/replay_th04_enemy_script_natural.py](../probes/replay_th04_enemy_script_natural.py) | command | Compile the MAIN enemy VM and compare its complete switch topology. |
 | [probes/replay_th04_item_splashes_init_natural.py](../probes/replay_th04_item_splashes_init_natural.py) | command | Compile the maintained natural item_splashes_init() source. |
-| [probes/replay_th04_op_playchar_menu_initial.py](../probes/replay_th04_op_playchar_menu_initial.py) | command | Cold-compile maintained OP playchar_menu_put_initial and relink OP_01_TEXT. |
+| [probes/replay_th04_op_playchar_menu_initial.py](../probes/replay_th04_op_playchar_menu_initial.py) | support | Retired OP playchar_menu_put_initial replay (its v489 snapshot is deleted); kept as a helper module for other probes. |
 | [probes/replay_th04_scroll_driver_natural.py](../probes/replay_th04_scroll_driver_natural.py) | command | Compile the maintained MAI_TEXT scroll driver without ReC98 source. |
 | [probes/replay_th04_scroll_tile_ring_natural.py](../probes/replay_th04_scroll_tile_ring_natural.py) | command | Compile the maintained END_TEXT tile-ring helper from checked-in source. |
-| [probes/replay_th04_shared_delay_measure.py](../probes/replay_th04_shared_delay_measure.py) | command | Cold-relink OP and MAINE with the maintained shared delay-until-measure TU. |
+| [probes/replay_th04_shared_delay_measure.py](../probes/replay_th04_shared_delay_measure.py) | support | Retired shared delay-until-measure replay (its v489 snapshot is deleted); kept as a helper module for other probes. |
 | [probes/replay_th04_zun_cfg_init.py](../probes/replay_th04_zun_cfg_init.py) | command | Diagnostic A/B ZUN.COM replay with maintained cfg_init source. |
 | [probes/replay_th04_zun_compact_master.py](../probes/replay_th04_zun_compact_master.py) | command | Cold-link the TH04 ZUN resident without the external 640-member masters.lib. |
 | [probes/replay_th04_zun_launcher_tails.py](../probes/replay_th04_zun_launcher_tails.py) | command | Cold-link the two short ZUN launcher tail stubs from maintained ASM. |

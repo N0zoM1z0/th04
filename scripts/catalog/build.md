@@ -13,7 +13,7 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [build_th04_zun_pi.py](../build_th04_zun_pi.py) | command | Build ZUN.COM with every embedded program moved, for the position-independence route. |
 | [build_zun_composite.py](../build_zun_composite.py) | command | Build the local-source ZUN container and embedded resident components. |
 | [export_windows_play.py](../export_windows_play.py) | command | Package verified DOS products and launchers while retaining nonproduct image files. |
-| [play_invincible.py](../play_invincible.py) | command | Build/package the separately staged invincible MAIN variant for testing. |
+| [play_invincible.py](../play_invincible.py) | command | Launch (or `--stop`) the private invincible image in a persistent DOSBox-X window; `build.py --invincible-main` builds it. |
 | [probes/probe_th04_native_main_backdrop_header.py](../probes/probe_th04_native_main_backdrop_header.py) | command | Compare the product-owned TH04 MAIN boss-backdrop API with pinned headers. |
 | [probes/probe_th04_native_main_bb_header.py](../probes/probe_th04_native_main_bb_header.py) | command | Compare the product-owned TH04 MAIN BB tile API with pinned headers. |
 | [probes/probe_th04_native_main_bg_header.py](../probes/probe_th04_native_main_bg_header.py) | command | Compare the product-owned TH04 MAIN background API with pinned headers. |
@@ -39,7 +39,7 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_native_main_input_header.py](../probes/probe_th04_native_main_input_header.py) | command | Compare the product-owned TH04 MAIN input API header with ReC98. |
 | [probes/probe_th04_native_main_inputvar_header.py](../probes/probe_th04_native_main_inputvar_header.py) | command | Compare the product-owned TH04 MAIN inputvar API with ReC98. |
 | [probes/probe_th04_native_main_item.py](../probes/probe_th04_native_main_item.py) | command | Compare the product-owned TH04 MAIN item API with pinned headers. |
-| [probes/probe_th04_native_main_link.py](../probes/probe_th04_native_main_link.py) | command | Link the maintained TH04 MAIN physical roots and report the frontier. |
+| [probes/probe_th04_native_main_link.py](../probes/probe_th04_native_main_link.py) | command | Compile and link the TH04 MAIN product; used by `build.py`. |
 | [probes/probe_th04_native_main_manifest.py](../probes/probe_th04_native_main_manifest.py) | command | Audit the ordered TH04 MAIN native-link frontier without linking it. |
 | [probes/probe_th04_native_main_midboss.py](../probes/probe_th04_native_main_midboss.py) | command | Compare the product-owned TH04 MAIN midboss API with pinned headers. |
 | [probes/probe_th04_native_main_mpn_header.py](../probes/probe_th04_native_main_mpn_header.py) | command | Compare the product-owned TH04 MAIN MPN format API with pinned headers. |
@@ -75,8 +75,8 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/probe_th04_native_main_std_header.py](../probes/probe_th04_native_main_std_header.py) | command | Compare the product-owned TH04 MAIN stage-format API with the pinned header. |
 | [probes/probe_th04_native_main_tile.py](../probes/probe_th04_native_main_tile.py) | command | Compare the product-owned TH04 MAIN tile API with pinned headers. |
 | [probes/probe_th04_native_main_vector_header.py](../probes/probe_th04_native_main_vector_header.py) | command | Compare the product-owned TH04 MAIN vector API with the pinned header. |
-| [probes/probe_th04_native_maine_link.py](../probes/probe_th04_native_maine_link.py) | command | Compile TH04-owned OP or MAINE sources and report the native link frontier. |
-| [probes/probe_th04_native_op_link.py](../probes/probe_th04_native_op_link.py) | command | Build the TH04-only OP source graph with the native product link probe. |
+| [probes/probe_th04_native_maine_link.py](../probes/probe_th04_native_maine_link.py) | command | Compile and link the TH04 OP or MAINE product; used by `build.py`. |
+| [probes/probe_th04_native_op_link.py](../probes/probe_th04_native_op_link.py) | command | Build the OP product through the OP/MAINE link probe; used by `build.py`. |
 | [probes/probe_th04_native_source_compile.py](../probes/probe_th04_native_source_compile.py) | command | Compile the current TH04 OP, MAINE, and shared C/C++ source without ReC98 headers. |
 | [probes/probe_th04_native_zun_parts.py](../probes/probe_th04_native_zun_parts.py) | command | Build ZUN's maintained COM parts without historical target/snapshot inputs. |
 | [product_input_fingerprint.py](../product_input_fingerprint.py) | support | Compute validated product/cache input identities. |

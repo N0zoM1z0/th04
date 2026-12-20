@@ -218,6 +218,10 @@ def run_execution_probes(config: dict[str, object]) -> dict[str, object]:
         )
     except (OSError, OMFError, FormatError, RuntimeError, subprocess.SubprocessError) as error:
         probes.update({"pass": False, "error": str(error)})
+    finally:
+        # The per-process workspace holds only this run's probe files.
+        if work.parent == drive_c and work.is_dir() and not work.is_symlink():
+            shutil.rmtree(work)
     return probes
 
 

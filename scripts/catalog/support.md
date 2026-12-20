@@ -19,6 +19,7 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [lib/omf.py](../lib/omf.py) | support | Strict, dependency-free Intel OMF record validation. |
 | [lib/omf_link.py](../lib/omf_link.py) | support | Read the link-relevant parts of OMF objects and libraries. |
 | [lib/pc98.py](../lib/pc98.py) | support | Small, dependency-free PC-98 target and DOS MZ helpers. |
+| [lib/product_link.py](../lib/product_link.py) | support | Choose a DOS product's link objects; master.lib modules link only when referenced, like library members. |
 | [lib/reconstruction.py](../lib/reconstruction.py) | support | Shared strict and diagnostic views for reconstruction candidates. |
 | [lib/targets.py](../lib/targets.py) | support | Read hash-pinned private target artifacts without weakening provenance checks. |
 | [lib/th04_sprites.py](../lib/th04_sprites.py) | support | Generate the four TH04 MAIN sprite owners for a bounded link diagnostic. |

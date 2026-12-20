@@ -10,7 +10,7 @@ The CSV ledgers remain authoritative when prose and generated reports disagree.
 - [Portable 64-bit](PORTABLE.md) — download, setup, controls and Windows/Linux builds.
 - [PC-98 hardware reuse](PC98_HARDWARE_REUSE.md) — fixes, measured performance, replay tools and claim limits.
 - [DOS build/testing](DOS_BUILD.md) — Windows fast builds and ordinary/invincible launchers.
-- [Semantic/native status and TODO](PORTING_STATUS.md) — current native work, components versus published GUI.
+- [Portable port status and TODO](PORTING_STATUS.md) — status of the x64 port, whose source is on `port/modern-64`.
 - [Script catalog](../scripts/README.md) — all tools grouped by task.
 - [Private artifact retention](ANALYSIS_RETENTION.md) — protected tools/cache/input and archive recovery.
 
@@ -20,7 +20,7 @@ The CSV ledgers remain authoritative when prose and generated reports disagree.
 - [Roadmap](RE_ROADMAP.md) — ordered non-MAIN reconstruction and control-plane work.
 - [Progress](PROGRESS.md) — generated all-artifact function routing and MAIN exact-byte totals.
 - [Boundary review](BOUNDARY_REVIEW.md) — generated all-artifact work queue.
-- [Decoded function acceptance](reconstruction/packed/TH04_DECODED_FUNCTION_ACCEPTANCE_V508.md) — OP/MAINE/ZUN cold replay and packed-file claim boundary.
+- [Decoded function acceptance](reconstruction/packed/TH04_DECODED_FUNCTION_ACCEPTANCE_V508.md) — record of the retired OP/MAINE/ZUN decoded-function replays and the packed-file claim boundary.
 - [Reconstruction evidence index](reconstruction/README.md) — focused notes
   grouped by artifact and technical surface.
 

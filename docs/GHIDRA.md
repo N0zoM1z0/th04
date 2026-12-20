@@ -17,7 +17,10 @@ The bootstrap downloads the exact asset URLs recorded in
 `config/analysis_toolchain.toml`; that manifest is the copy/paste source of
 truth on a new machine.
 
-The resulting local layout is deliberately explicit:
+On this host Ghidra and the JDK come from the shared Factory runtime
+([shared tools](SHARED_TOOLS.md)): `.tools/ghidra` and `.tools/jdk` are local
+selectors linking into Factory, chosen by `.tools/shared-runtimes.json`. The
+standalone bootstrapper below is the fallback; its layout is:
 
 ```text
 .tools/                              ignored acquisition and installations
@@ -81,7 +84,8 @@ aside, inspect the cause, and rerun. Validate at any time with:
 python3 scripts/attest_analysis_toolchain.py
 ```
 
-The attestor checks both archives; the complete 5,218-file Ghidra tree; the
+The bootstrapper checks both archives; the attestor checks the complete
+5,218-file Ghidra tree; the
 complete JDK tree including 249 regular files and 205 safe internal symlinks;
 the stable symlink targets; `application.properties`; `analyzeHeadless`;
 `Base-src.zip`; the exact `MzLoader.java` member; `java`, `lib/modules`, and
@@ -198,10 +202,10 @@ adds an unexpected loaded alias for a header byte, and changes the export
 nonce in isolated temporary copies. Each must fail its intended dimension.
 The test never changes the target or saved database.
 
-When private targets, tools, and the default project exist,
-`python3 scripts/ci.py` performs this live nonce-bound check before running the
-mutation suite. On a fresh public checkout those private checks are skipped;
-there is no machine-specific project-tree hash to copy between hosts.
+Run `python3 scripts/ghidra.py ARTIFACT check` and
+`scripts/smoke_ghidra_oracle.py` explicitly; default `scripts/ci.py` runs
+neither. There is no machine-specific project-tree hash to copy between
+hosts.
 
 Real-corpus calibration also covers both major branches:
 

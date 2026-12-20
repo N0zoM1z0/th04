@@ -149,7 +149,7 @@ The manifest identifies the source commit and binary digest.
 
 ## Development notes
 
-The [current handoff](RE_HANDOFF.md) records release checks and remaining work.
+The handoff on branch `port/modern-64` (`docs/RE_HANDOFF.md`) records the port's release checks and remaining work.
 Focused notes cover [audio fidelity](reconstruction/product/TH04_PORTABLE_AUDIO_FIDELITY.md),
 [rendering](reconstruction/product/TH04_PORTABLE_RENDER_PERFORMANCE.md), and
 [UI/save/invincibility](reconstruction/product/TH04_PORTABLE_UI_AND_INVINCIBILITY.md).

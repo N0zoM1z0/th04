@@ -9,8 +9,8 @@ append batch diaries or duplicate the current work queue here.
 
 - [PC-98 hardware reuse](PC98_HARDWARE_REUSE.md) — fixes, measured performance, replay tools and claim limits.
 - [DOS build/testing](DOS_BUILD.md) — Windows fast builds and ordinary/invincible launchers.
-- [Semantic/native status and TODO](PORTING_STATUS.md) — current products, comparison priorities and scoped host validation.
-- [Original/reconstructed DOS differential handoff](reconstruction/product/TH04_REPLAY_DIFFERENTIAL.md) — demo/input/RNG boundaries and next-agent capture work.
+- [Portable port status and TODO](PORTING_STATUS.md) — the x64 port's status as of 2026-10-27; live status on `port/modern-64`.
+- [Original/reconstructed DOS differential handoff](reconstruction/product/TH04_REPLAY_DIFFERENTIAL.md) — demo/input/RNG boundaries and capture tools; the product's demos and routes now match the original.
 - [Script catalog](../scripts/README.md) — all tools grouped by task.
 - [Private artifact retention](ANALYSIS_RETENTION.md) — necessary inputs, active environments and disposable output.
 
@@ -22,8 +22,9 @@ Use these sources in order:
 2. `config/units.csv` for accepted byte-owner state;
 3. `config/th04_main_authored_functions.csv` for reviewed MAIN functions;
 4. `config/th04_function_boundaries.csv` for the all-artifact candidate queue;
-5. `config/th04_decoded_function_acceptance.csv` for non-MAIN decoded-function
-   acceptance and diagnostics, separate from packed-file raw exactness;
+5. `config/th04_decoded_function_acceptance.csv` for what the retired
+   OP/MAINE/ZUN decoded-function replays proved (validated, no longer
+   replayed), separate from packed-file raw exactness;
 6. `config/evidence.csv` for replayable observations;
 7. `config/knowledge.csv` for reusable facts, hazards, recipes, and negative
    results;

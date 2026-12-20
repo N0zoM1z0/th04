@@ -13,7 +13,9 @@ Normal attestation checks the installed compiler, assembler, linker, headers,
 libraries, configuration and runner. Installation media is not a runtime
 requirement. The bootstrapper explicitly checks its locked media hashes before
 extracting or executing it; `--identity-only --surface tc40j-media` and
-`--surface tasm50-archive` still enforce those identities when requested.
+`--surface tasm50-archive` still enforce those identities when requested,
+while the downloaded media are still present (for example right after
+bootstrap).
 Discard installer downloads and staging copies after a successful installation.
 Keep the active game-specific Wine prefix and the installed locked inputs.
 
@@ -64,9 +66,16 @@ sudo apt install git python3 unar wine wine64 p7zip-full mtools curl wget \
   ca-certificates tar unzip
 ```
 
-Clone the pinned reference repositories with the one-line command in the main
-README before bootstrapping.  In particular, `_reference/ReC98/bin/msdos.exe`
-must exist and match its pinned hash.
+Clone the pinned ReC98 reference before bootstrapping:
+
+```bash
+git clone https://github.com/nmlgc/ReC98.git _reference/ReC98
+git -C _reference/ReC98 checkout --detach b6ba5b0a529edbb31efdf8c0e939263804f8ee47
+```
+
+In particular, `_reference/ReC98/bin/msdos.exe` must exist and match its
+pinned hash. On this host Wine itself comes from the shared Factory runtime
+([shared tools](SHARED_TOOLS.md)).
 
 ## Fresh automatic installation
 
@@ -185,8 +194,10 @@ diagnostic producer probe: it privately extracts Borland TCALC, runs
 generated OMF. A standalone probe result has no exactness credit.
 
 For a source-driven producer whose command-line TCC output is known to differ,
-`scripts/compile_tc4j_pc98_ide.py` may be used **only as a prebuild inside the
-normal exact-unit replay**. The replay manifest must declare `repo_source`; the
+`scripts/compile_tc4j_pc98_ide.py` compiles it. It runs as a prebuild inside the
+exact-unit replay and in the product MAIN build, for
+`src/main/boss/mugetsu_main033.cpp`; neither use grants exactness by itself.
+In the replay the manifest must declare `repo_source`; the
 replay driver freezes that checked-in source and every declared driver/runtime/
 toolchain input in `repo_input_snapshot`, materializes the frozen source into the
 cold build tree, and then invokes the PC-98 IDE compiler serially. The prebuild
@@ -329,6 +340,6 @@ Wine prefix for compiler/assembler/linker execution probes. A shared
 `C:\TH04PROBE` directory is unsafe when multiple agents run CI concurrently:
 one process can delete or overwrite another process's probe OBJ between rounds,
 creating a false replay-nondeterminism failure. The unique workspace changes no
-compiler flags or probe inputs; it only isolates temporary outputs. Optional
-host `wine64` identity remains diagnostic, while required tool surfaces and the
-pinned `/usr/bin/wine-stable` launcher remain hard-attested.
+compiler flags or probe inputs; it only isolates temporary outputs, and the
+probe removes it when it finishes. Both host Wine identities (`wine-launcher`,
+`wine64`) are informational; the required tool surfaces are hard-attested.

@@ -6,7 +6,9 @@ Keep the host workspace undisturbed. Authorized Windows tests use inactive
 private desktops, process-local hooks and explicit mute; do not switch the
 active desktop or send global keyboard input.
 
-## Current handoff (2026-10-27)
+## Portable status as of 2026-10-27
+
+The port's source and live status are on `port/modern-64`.
 
 Latest: [Ending/registration and seamless invincibility](reconstruction/product/TH04_PORTABLE_UI_AND_INVINCIBILITY.md) optimizes glyph rows and page conversion, verifies real save flow, and suppresses hits before both death-entry latches. Both BATs enable audio.
 

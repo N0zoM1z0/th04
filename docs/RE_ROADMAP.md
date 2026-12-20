@@ -1,26 +1,21 @@
 # TH04 build roadmap
 
-Native development has resumed; see [handoff](RE_HANDOFF.md) and
-[semantic/native status](PORTING_STATUS.md) for current work and TODO. Historical
-exact cases remain deferred. General semantic expansion resumes only for a
-concrete native blocker.
+`main` is the DOS reconstruction: every MAIN, OP and MAINE game function is
+byte-identical to its original, and the bundled demos and recorded routes
+match the original ([handoff](RE_HANDOFF.md)). Portable work is on
+`port/modern-64` ([status](PORTING_STATUS.md)). ReC98 implementations may be
+extracted and adapted for local TH04 source and ABI ownership.
 
-Current goal: independently build and run the Japanese PC-98 game from the
-checked-in source. Built executables need not be byte-identical to originals.
-MAIN's carpet and checkerboard exactness cases are deferred indefinitely;
-leave their ledgers nonexact. ReC98 implementations may be extracted and
-adapted for local TH04 source and ABI ownership.
-
-Use [RE_HANDOFF.md](RE_HANDOFF.md) for live build commands and blockers.
-`python3 scripts/status.py` reports historical function acceptance, currently
-OP 93/93, MAIN 493/495, MAINE 72/72, ZUN 3/3. This is separate from playable
-product completion.
+`python3 scripts/status.py` and [PROGRESS.md](PROGRESS.md) report the ledger
+counts.
 
 ## Completion requirements
 
 - Every product compiles/links from checked-in TH04 source and generated local
   inputs with the pinned Borland tools; no ReC98 source/header build dependency
-  or historical master.lib is needed.
+  or historical master.lib is needed. The build still runs the tools through
+  ReC98's `bin/msdos.exe` and reads MAIN's sprite BMPs from ReC98's
+  `th02`/`th04` sprite folders.
 - ZUN, OP, MAIN and MAINE work together in a disposable original-data image.
 - Menu/setup, gameplay input and rendering, stages/bosses, sound, game-over,
   endings/staff roll and score/config persistence have recorded runtime checks.

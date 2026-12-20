@@ -124,8 +124,12 @@ object changes without discarding either observation.
 
 ## Layer 5: runtime differential
 
-Once a deterministic harness exists, compare original and candidate with the
-same initial disk state and input timeline:
+Compare original and candidate with the same initial disk state and input
+timeline. The current harnesses are the route and demo captures
+(`scripts/probes/capture_th04_pi_route.py`, `capture_th04_dos_demos.py` and
+their `compare_*` partners, see [runtime](RUNTIME.md)), which compare logged
+state fields, pool hashes, screens and saved files. A complete runtime
+differential compares:
 
 - checkpointed conventional/EMS memory ranges;
 - interrupt, I/O port, file access, and allocation event traces;
@@ -187,8 +191,9 @@ file exactness. The six OP/MAINE BGIMAGE functions are an existing special
 case. `config/th04_decoded_function_acceptance.csv` records that separate
 acceptance plane. Its cold replays were retired on 2026-12-19 with their
 deleted inputs ([note](reconstruction/packed/TH04_DECODED_FUNCTION_ACCEPTANCE_V508.md));
-`scripts/decoded_function_acceptance.py` keeps validating the ledger. Neither a decoded-exact row nor the
-wrapper's successful exit promotes `units.csv` packed-file exactness.
+`scripts/decoded_function_acceptance.py` keeps validating the ledger. Neither a
+decoded-exact row nor the validator's successful exit promotes `units.csv`
+packed-file exactness.
 
 ## Comparator self-tests
 
@@ -198,8 +203,8 @@ header, relocation-table, relocated-word, program-byte, overlay, and COM-byte
 mutations into one representative of each available format/game.  Each
 mutation must fail raw exactness and trip its intended dimension.  This proves
 comparator behavior over the originals, not compiler/build reproduction.
-Public CI also uses synthetic MZ/COM fixtures so regression tests need no game
-data.
+The unit tests under `tests/` use synthetic MZ/COM fixtures and need no game
+data; default `scripts/ci.py` does not run them.
 
 `scripts/smoke_ghidra_oracle.py` independently mutates a fresh private database
 export's loaded byte, relocation result, source mapping, cross-category alias,
@@ -208,7 +213,7 @@ and run nonce. Every case must fail its intended dimension. The real-corpus load
 TH04 `MAIN.EXE` with 1,136 relocations. These controls validate the Oracle and
 loader contract without promoting any inferred boundary or reconstruction.
 
-Public synthetic controls additionally reject a forged exact ledger, an OMF
+The synthetic tests additionally reject a forged exact ledger, an OMF
 stream made by concatenating two valid modules, invalid MZ last-page/allocation
 fields, and an out-of-minimum-allocation initial stack. The same stricter MZ
 parser continues to accept all 20 private TH01-TH05 target artifacts.

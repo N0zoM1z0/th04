@@ -4,8 +4,8 @@
 The original MAIN's master.lib SUPER_PUT (MAIN 0000:2F54, also in OP and
 MAINE) does not clip: it computes y*80 + x/8 in 16 bits and adds 80 per row,
 so sprites off the screen wrap into the next row or write behind row 399. It
-draws through the GRCG; the product writes the four planes directly. Both
-are run under Unicorn on random positions, widths and heights, including
+draws through the GRCG. The product, which once wrote the four planes
+directly, now links that same master.lib code. Both are run under Unicorn on random positions, widths and heights, including
 off-screen ones, and the four 32 KiB planes must be identical.
 """
 from __future__ import annotations

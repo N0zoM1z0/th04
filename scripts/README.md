@@ -36,10 +36,11 @@ or that an old replay currently passes. Consult its subject note and ledgers.
 - [Libraries, fixtures and tool-side support](catalog/support.md)
 
 Physical ownership remains `windows/`, `boundary_review/`, `ghidra/`,
-`runtime/fixtures/`, `lib/` and `probes/`. Categorized indexes are under
-`catalog/`. Historical probe paths and imports are retained because manifests,
-attested replay commands and evidence rows identify them; bulk moves would
-change replay inputs. New generic utilities may use a subsystem folder after
+`runtime/` (with `runtime/fixtures/`), `lib/` and `probes/`. Categorized
+indexes are under `catalog/`. Remaining probes keep their paths, since
+manifests and replay commands name them; bulk moves would change replay
+inputs. Evidence rows may name probes removed in the 2026-12-19 cleanup;
+Git history keeps them. New generic utilities may use a subsystem folder after
 its imports/root calculation and replay callers are reviewed.
 
 

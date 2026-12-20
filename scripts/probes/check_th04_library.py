@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Run the original game's library routines and the product's replacements
-on the same inputs in a CPU and compare what they do.
+"""Run the original game's library routines and the product's on the same
+inputs in a CPU and compare what they do.
 
-The product rewrites master.lib and similar routines in C or its own
-assembly. Each test puts the same logical state into both programs, using the
+The product once rewrote master.lib and similar routines in C or its own
+assembly; it now links master.lib's own code, and the tests keep checking the
+routines' behaviour. Each test puts the same logical state into both programs, using the
 product's symbols and the original's addresses, and calls both with the same
 arguments; installed interrupt handlers are called directly. Return
 registers, port I/O and BIOS/DOS calls, graphics VRAM (GRCG and both pages),
 text VRAM, files, the heap layout and the state variables must be identical.
 Differences nothing can observe are filtered in the test that meets them,
-with the reason. OP and MAINE link a newer master.lib than MAIN; `again()`
+with the reason. The three programs contain the same master.lib; `again()`
 reruns a test against another program's copy.
 See docs/reconstruction/product/TH04_LIBRARY_DIFFERENTIAL.md.
 """

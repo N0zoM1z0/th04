@@ -18,7 +18,7 @@ Against the original game, the same routes give identical state, save files
 and MAIN screens. The cold replay of all 265 MAIN exact units passes
 (`ev-th04-main-exact-replay-full-pi`).
 
-Product code was compared with the original in two ways:
+Product code is compared with the original in these ways:
 
 - Every game function of MAIN, OP and MAINE is found in its original with
   fixed-up fields masked, and every reference names the same original
@@ -38,7 +38,8 @@ Product code was compared with the original in two ways:
   saved file, the verdict's slowdown figures included.
 
 Known remaining differences: the executables are not identical as files.
-Their module and data order differs, and the originals are DIET packed. The
+Their module and data order differs, and the original OP, MAINE and ZUN.COM
+are DIET packed. The
 data that found code references and all relocations match, except the `90h`
 fill after `vsync_OldMask`, which TASM 5 does not write. The OP/MAINE/ZUN
 decoded-function replays were retired with their deleted inputs.
@@ -76,5 +77,5 @@ Ghidra projects, exact ledgers and complete comparison drivers. See
 Default `python3 scripts/ci.py` is private-input-free and does not compile,
 launch analyzers or regenerate documentation. Run affected exact/tool checks
 separately. Build heavy jobs serially, headless and muted; preserve
-game-specific writable state. Root `main` and `port/modern-64` are separate
-worktrees.
+game-specific writable state. `port/modern-64` is a separate branch; merge
+`main` into it to keep the port in sync (last done on 2026-12-19).

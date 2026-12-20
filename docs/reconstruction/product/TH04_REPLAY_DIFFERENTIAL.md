@@ -62,8 +62,8 @@ Useful failed approaches:
 
 ## Current replay tools
 
-Use `scripts/capture_th04_dos_demos.py` and
-`scripts/compare_th04_dos_demos.py` for fresh bounded original/source captures.
+Use `scripts/probes/capture_th04_dos_demos.py` and
+`scripts/probes/compare_th04_dos_demos.py` for fresh bounded original/source captures.
 `scripts/probes/verify_pc98_input_bytes.py` tests the original byte sampler;
 its functional inputs are separate from physical V86 timing. The native
 frontend and component sources live on `port/modern-64` under `port64/`.

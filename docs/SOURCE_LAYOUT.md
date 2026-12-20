@@ -24,7 +24,7 @@ translation unit changes its replay input surface. Update every manifest and
 ledger reference, then rerun the affected focused comparison and complete cold
 aggregate before accepting such a change.
 
-Product source may include repository-owned TH04 headers directly. Remaining
-ReC98 declarations go through `compat/rec98/` until they are recovered under an
-artifact or proved shared. Do not add progress-state directories such as
+Product source may include repository-owned TH04 headers directly. No ReC98
+forwarders remain; a new upstream dependency would go through `compat/rec98/`
+until it is recovered under an artifact or proved shared. Do not add progress-state directories such as
 `exact/`, `partials/`, or `modules/`.

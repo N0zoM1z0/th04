@@ -5,9 +5,9 @@ Each function of the product's own modules is searched in the original image
 with every linker-fixed field masked. For a function that is not found, the
 instructions of the best-aligned original region are compared, and differing
 immediates or displacements are reported. Every NUL-terminated text of the
-product's initialized data must also occur in the original. The product's
-replacements for master.lib functions do not match by design; restrict the
-report with `--source src/main` or similar.
+product's initialized data must also occur in the original. `--source`
+selects the modules to report by name prefix: the default is the game code,
+`--source src th04/ M5A.CPP` adds the shared code and master.lib.
 
 For each function found, every fixed-up field must also name the same
 symbol in the original: data references are compared with the recovered

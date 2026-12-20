@@ -97,7 +97,7 @@ storage and moved layouts played next to the original game.
   The portrait-border offsets carried across menu branches select VRAM.
   The resident pointer displacement follows its mapped symbol in the
   relinks. [EGC setup](../src/op/hardware/egc_start_copy.inl#L11),
-  [portrait offsets](../src/op/menu/selection.cpp#L64).
+  [portrait offsets](../src/op/menu/selection.cpp#L68).
 - **MAIN.** The carpet code looks up its tables through symbols.
   `HUD_SCORE_PUT` resolves `_hiscore` symbolically and reaches `_score` by
   decrementing through the end of the adjacent array. Pinned TASM/TLINK
@@ -114,7 +114,7 @@ storage and moved layouts played next to the original game.
   [upstream score routine](https://github.com/nmlgc/ReC98/blob/b6ba5b0a529edbb31efdf8c0e939263804f8ee47/th04/main/scoreupd.asm#L68),
   [random ring](reconstruction/main/TH04_MAIN_RANDRING_SEMANTICS_V1244.md).
 - **ZUN.** The composite builder derives the directory from the component
-  sizes. `build_th04_zun_pi.py` moves the selector and all four embedded
+  sizes. [`build_th04_zun_pi.py`](../scripts/build_th04_zun_pi.py) moves the selector and all four embedded
   programs and checks their references. The outer stub reads the COMCSTM
   header through named fields at the offsets the header format fixes.
   [Composite builder](../scripts/build_zun_composite.py#L22),
