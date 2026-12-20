@@ -23,7 +23,7 @@ def rows() -> list[dict[str, str]]:
 
 def count_table(all_rows: list[dict[str, str]]) -> str:
     lines = [
-        "| Artifact | Observations | Author candidates | Exact | Blocked | Unreviewed | ASM attestation | Excluded |",
+        "| Artifact | Observations | Author candidates | Exact¹ | Blocked | Unreviewed | ASM attestation | Excluded |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for artifact in ARTIFACTS:
@@ -112,6 +112,10 @@ This closes the inventory/classification pass; it does **not** promote the
 remaining candidate boundaries or source to exact.
 
 {count_table(all_rows)}
+
+¹ MAIN counts functions inside exact units of `config/units.csv`; OP, MAINE
+and ZUN count the decoded-exact functions of
+`config/th04_decoded_function_acceptance.csv`, not packed-file bytes.
 
 The remaining reconstruction queue is **{nonexact:,} nonexact authored candidates**:
 {authored_states['unreviewed']:,} are unreviewed; {authored_states['blocked']:,} known

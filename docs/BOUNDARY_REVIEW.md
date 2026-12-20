@@ -11,13 +11,17 @@ in the reviewed target-derived assembly inputs has an explicit ledger outcome.
 This closes the inventory/classification pass; it does **not** promote the
 remaining candidate boundaries or source to exact.
 
-| Artifact | Observations | Author candidates | Exact | Blocked | Unreviewed | ASM attestation | Excluded |
+| Artifact | Observations | Author candidates | Exact¹ | Blocked | Unreviewed | ASM attestation | Excluded |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `th04-op` | 492 | 93 | 93 | 0 | 0 | 16 | 383 |
 | `th04-main` | 1,040 | 495 | 495 | 0 | 0 | 73 | 472 |
 | `th04-maine` | 442 | 72 | 72 | 0 | 0 | 15 | 355 |
 | `th04-zun` | 146 | 3 | 3 | 0 | 0 | 12 | 131 |
 | **Total** | **2,120** | **663** | **663** | **0** | **0** | **116** | **1,341** |
+
+¹ MAIN counts functions inside exact units of `config/units.csv`; OP, MAINE
+and ZUN count the decoded-exact functions of
+`config/th04_decoded_function_acceptance.csv`, not packed-file bytes.
 
 The remaining reconstruction queue is **0 nonexact authored candidates**:
 0 are unreviewed; 0 known
