@@ -37,24 +37,24 @@ used one profile.  Probe individual ABI/code-generation claims.
    three independent cold builds.
 6. **Per-owner work ongoing:** freeze artifact-specific flags, ordered objects,
    libraries, linker responses, map topology, and output digests for each TH04
-   claim. MAIN has accepted file-backed units; OP/MAINE have repeatable decoded
-   aggregate replays and bounded source-compiled original-ASM modules; ZUN has
-   a source-driven decoded composite diagnostic with a resident source gap.
-7. **Baseline complete, extension ongoing:** the OP/MAINE/ZUN decoded function
-   ledger and cold wrapper gate the accepted owners. Each new translation unit
-   needs its own source-compiling replay and exact evidence. A decoded
-   packed-function match is separate from a raw-file exact unit.
+   claim. MAIN has 265 accepted exact units
+   (`scripts/replay_th04_main_exact_units.py`). OP, MAINE and ZUN are
+   source-present and built from source by `scripts/build.py`.
+7. **Complete:** `config/th04_decoded_function_acceptance.csv` keeps what the
+   retired OP/MAINE/ZUN decoded-function replays proved, and
+   `decoded_function_acceptance.py` validates it. The product is compared
+   with the original by `compare_th04_original_code.py` and
+   `scripts/probes/check_th04_library.py`. A decoded packed-function match is
+   separate from a raw-file exact unit.
 
 ReC98 source remains an untrusted calibration fixture and is never copied into
-`src/` wholesale.  Only outputs built locally from an attested environment can
+`src/` wholesale; the master.lib modules under `src/shared/` are per-module
+ports, each verified against the originals.  Only outputs built locally from an attested environment can
 become local evidence, and every required Oracle must still pass.
 
-Repository source reaches unlocalized ReC98 compile-time declarations only
-through `compat/rec98/`. Exact replay copies that forwarding directory into
-each isolated source materialization and records every forwarding file's path,
-size, and SHA-256. The forwarders copy no declarations and grant no acceptance
-credit; they expose a dependency that must eventually be replaced by attested
-local ABI/platform headers.
+Product source no longer reaches ReC98 declarations: `compat/rec98/` has no
+forwarders and no include site uses it (`scripts/audit_compat_dependencies.py`).
+The directory and its audit remain to reject new direct ReC98 includes.
 
 ## TH01 cold-build calibration result
 
@@ -92,8 +92,8 @@ The strict gate rejects all four TH04 candidates:
 | `MAINE.EXE` | 62,009 bytes outside relocation sites; size 38,003→62,414 | 0→559 | broad content/layout candidate |
 | `ZUN.COM` | target MZ versus candidate flat COM | n/a | container/target mismatch |
 
-These are the original pinned ReC98 calibration observations, not current
-OP/MAINE hybrid-replay residuals, percentages, or source-quality judgments.
+These are the original pinned ReC98 calibration observations, not
+percentages or source-quality judgments.
 For contrast, TH02's three rejected MZ program images retain equal
 sizes and relocation counts and differ outside relocation sites by only 2, 17,
 and 1 bytes.  That makes narrow compiler/source probes efficient there, while

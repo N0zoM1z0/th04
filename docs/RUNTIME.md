@@ -5,8 +5,10 @@ necessary when a bounded claim depends on timing, input, self-modifying code,
 VRAM/palette state, sound state, or another behavior that static and compiler
 Oracles cannot settle. Runtime similarity never waives a byte mismatch.
 
-The repository currently defines a **headless host smoke baseline**, not a
-deterministic TH04 Runtime Oracle:
+Two runtime paths exist. The route and demo differentials
+([below](#route-and-demo-differentials)) compare the product with the
+original game. `scripts/smoke_runtime.py` runs a **headless host smoke
+baseline**, not a deterministic TH04 Runtime Oracle:
 
 - primary: DOSBox-X 2024.03.01 from Ubuntu 24.04;
 - mode: SDL dummy video and audio, no GUI/menu, isolated XDG state;
@@ -32,8 +34,6 @@ image identity, and required startup markers. The actual profile is
 The package is convenient and has native PC-98 support:
 
 ```bash
-source ~/clash.sh
-proxy_on
 sudo apt update
 sudo apt install dosbox-x
 ```
@@ -114,3 +114,22 @@ attestation. Installing it now would not improve static exact matching. Add it
 when the first concrete runtime claim needs cross-emulator falsification; at
 that point, pin the exact source revision and build rather than accepting an
 arbitrary host binary.
+
+## Route and demo differentials
+
+The behavioural comparison with the original runs on a privately built
+observer DOSBox-X (`scripts/probes/build_th04_demo_emulator.py --observer
+demo|route`, receipts under `.analysis/runtime/emulators/*-observer/`):
+
+- `scripts/probes/capture_th04_pi_route.py` plays a fixed route through MAIN
+  and MAINE and logs state fields, pool hashes, screens and saved files;
+  `compare_th04_pi_route.py` compares two captures.
+- `scripts/probes/capture_th04_dos_demos.py` records the bundled demos from
+  OP; `compare_th04_dos_demos.py` compares consumed input, score and RNG at
+  every gameplay boundary.
+
+Capture the original (`--original`) and the product with the same
+`--build-dir` reference build: the reference decides which fields the
+observer logs, and that shifts the timing-sensitive verdict slowdown figures.
+Commands and scenarios are in [DOS build](DOS_BUILD.md#runtime-controls) and
+[position independence](reconstruction/product/TH04_DOS_POSITION_INDEPENDENCE.md).

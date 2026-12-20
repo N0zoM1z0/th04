@@ -25,11 +25,6 @@ GRCG_SETCOLOR_DIRECT macro reg
     endm
 endm
 
-; The native product targets a 386+ emulator. Fixed-size, nonrolling sprites
-; can draw all rows without per-row CALL/RET or loop bookkeeping. Each macro
-; retains the original mask arithmetic and ordered byte/word VRAM writes.
-; The historical producer does not emit these paths.
-
 CIRCLE_TEXT segment word public 'CODE' use16
 CIRCLE_TEXT ends
 main_01 group CIRCLE_TEXT

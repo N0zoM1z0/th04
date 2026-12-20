@@ -6,12 +6,11 @@
 > Older broad validation instructions apply only when their impact is relevant.
 
 
-Prioritize function recovery and migration with focused compiler or component
-checks. Defer long game campaigns until the remaining source work is ready.
-Original Japanese DOS versus reconstructed DOS, then native x64 state/effect
-parity, remain the behavioral comparison goals. See [current handoff](RE_HANDOFF.md), [comparison handoff](reconstruction/product/TH04_REPLAY_DIFFERENTIAL.md)
-and [porting TODO](PORTING_STATUS.md). Native builds need not match original
-executable bytes. Do not reopen MAIN's carpet or checkerboard exactness cases.
+Function recovery is complete for MAIN, OP and MAINE: keep every function
+byte-identical to the original and compare behaviour on the recorded routes
+and demos. See [current handoff](RE_HANDOFF.md) and
+[comparison handoff](reconstruction/product/TH04_REPLAY_DIFFERENTIAL.md);
+the portable port's TODO is in [PORTING_STATUS.md](PORTING_STATUS.md).
 Resume semantic changes for a reproduced differential or concrete portable
 owner. Adapt necessary ReC98 shared implementation into
 local TH04 source; preserve functional ABI and hardware behavior.
@@ -39,8 +38,11 @@ copy; provenance remains `candidate-local-attested`.
   groups and 64 KiB bounds. Successful TLINK output alone does not verify them.
 - Run only one Borland/Wine build at a time. Worktrees and generated code/data
   belong below ignored `.analysis/`; never change pinned executable bytes.
-- `python3 scripts/build.py` builds the four products without historical
-  master.lib and publishes them only after every requested build succeeds.
+- `python3 scripts/build.py` builds the four products from checked-in source,
+  linking master.lib's own assembly modules from `src/shared/` like library
+  members (`scripts/lib/product_link.py`), and publishes them only after every
+  requested build succeeds. It holds a global lock, so only one product build
+  runs at a time.
   Build success and runtime acceptance remain separate.
 - Use `--only main` and the verified C++ cache for bounded MAIN ASM iterations.
   Finish a source migration with a fresh build before calling it complete.
@@ -87,4 +89,4 @@ archive old output just because a document mentions it. Follow
 [the retention policy](ANALYSIS_RETENTION.md).
 
 Update the concise handoff when facts, blockers or next steps change. Use
-natural Markdown for useful knowledge. Commit messages use `gpt-6.1-sol: ...`.
+natural Markdown for useful knowledge. Commit messages are plain imperative subjects without prefixes or trailers.

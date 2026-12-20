@@ -15,6 +15,10 @@ historical exactness gap to be closed first.
 
 ## Completed contracts and evidence
 
+The PI, PAR, BFNT, heap and LCG contracts were written for the product's own
+implementations; since 2026-12-19 the DOS product links master.lib's own
+code for them, and the contracts remain a reference for the port.
+
 | Area | Clarified behavior | Focused evidence |
 | --- | --- | --- |
 | PI | Command units, packed pixels/history, DOS allocation, returned-pointer lifetime | [PI](reconstruction/product/TH04_NATIVE_PI_DECODE_V869.md) |
@@ -61,9 +65,9 @@ controls (v1346). The longer stock-song probe found a concrete octave-underflow
 port blocker; v1348 recovers shared FM/SSG byte rotation with three-host
 arithmetic and full boundary-request controls. The full supplied-song aggregate closed in v1350 under its own
 producer identity; device transport is separately implemented and fake-API
-tested in v1353. Physical audio output remains unverified. See native `docs/port64/evidence/pmd-musical-fm.md`,
-`docs/port64/evidence/pmd-fm3.md`,
-`docs/port64/evidence/op-startup.md` and [port status](PORTING_STATUS.md).
+tested in v1353. Physical audio output remains unverified. The evidence notes
+(`docs/port64/evidence/pmd-musical-fm.md`, `pmd-fm3.md`, `op-startup.md`) are on
+branch `port/modern-64`; see also [port status](PORTING_STATUS.md).
 
 - Resolve only ambiguities blocking remaining native PPS/external ADPCM,
   startup, host timing or complete-route owners. Registration, lifecycle,

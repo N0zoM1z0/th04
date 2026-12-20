@@ -7,7 +7,7 @@ Historical paths are retained. Read the source/subject note and use fresh output
 
 | Path | Kind | Purpose |
 | --- | --- | --- |
-| [ci.py](../ci.py) | command | Run public control-plane tests and private target checks when available. |
+| [ci.py](../ci.py) | command | Fast checks over the whole tree: syntax, ledgers, build source paths, private files, whitespace; needs no private inputs. |
 | [preflight.py](../preflight.py) | command | Run the fail-closed checks required before target-dependent work. |
 | [progress.py](../progress.py) | command | Generate the conservative TH04 reconstruction progress snapshot. |
 | [status.py](../status.py) | command | Derive reconstruction status from machine-readable ledgers. |

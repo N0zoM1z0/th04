@@ -1,9 +1,11 @@
 # DOS build and Windows testing
 
 This is the standalone **16-bit PC-98** product, called "native" in historical
-`TH04_NATIVE_*` notes. It is distinct from the host x64 `port64/` product.
-The standalone game need not reproduce whole original executable bytes;
-historical exact reconstruction retains its separate acceptance contract.
+`TH04_NATIVE_*` notes. It is distinct from the host x64 port, which lives on
+branch `port/modern-64`. Every game function and every linked master.lib
+module is byte-identical to the original (`scripts/compare_th04_original_code.py`);
+the executables are not identical as files. The exact-unit ledger keeps its
+separate acceptance contract.
 
 ## Build and launch
 
@@ -16,7 +18,7 @@ python3 scripts/ci.py
 ```
 
 `build.py` publishes the requested products after all builds/audits succeed.
-Run only one Borland/Wine build at a time. `--only main` selects one product;
+`build.py` holds a global lock and refuses a concurrent build. `--only main` selects one product;
 `--main-cpp-cache`, `--op-cache`, `--maine-cache` reuse verified input closures.
 A successful incremental build is not a cold target/aggregate exact replay.
 
@@ -48,36 +50,22 @@ player source change. OP/MAINE/ZUN agree between the two variants. Export
 preserves the saved image's nonproduct files, configuration and scores.
 Use English Windows input for Z/X gameplay keys.
 
-The newer Continue fixture uses `.analysis/build/dos-continue-alias-v1439/`:
-ordinary MAIN 200279/778641ab aliases the Continue count to score byte 0. It pairs
-8,000 original updates through natural Game Over/Continue on full scalar/RNG,
-pool and state checks, retaining 263 post-reset input differences. This is a
-MAIN-only comparison with original supporting products, not a new installed
-Windows package or a complete four-product route. See the differential note
-for producer receipts and picture/regression scope.
+## Product identities
 
-## Retained product identities
+The cold build of 2026-12-19:
 
-Current inventories: `.analysis/build/th04-{normal,invincible}/build.json`.
-
-| Normal product | Bytes | SHA-256 prefix | Relocations |
+| Product | Bytes | SHA-256 prefix | Relocations |
 | --- | ---: | --- | ---: |
-| MAIN.EXE | 199,455 | `cb4c5b667f9a2d5a` | 1,181 |
-| OP.EXE | 79,372 | `ef37e6e890c4bfcbb` | 817 |
-| MAINE.EXE | 72,246 | `7bfd7fd594377d03` | 663 |
-| ZUN.COM | 7,723 | `d6043dce` | See build receipt |
+| MAIN.EXE | 181,967 | `b96f88d286bc4b30` | 1,136 |
+| OP.EXE | 73,586 | `26099c93381877d0` | 804 |
+| MAINE.EXE | 65,830 | `644f52d6c071d2b3` | 559 |
+| ZUN.COM | 7,723 | `d6043dce43f1d321` | — |
 
-Invincible MAIN is also 199,455 bytes (`0d99bc5a…`). These are product
-identities, not hashes of the pinned original targets. Verify complete digests
-from the build/package receipts before a replay; addresses must come from the
-corresponding MAP, never an older note.
-
-The newer ordinary differential package `.analysis/build/th04-demo-carpet-v1369/`
-has cold MAIN199455 bytes (`07d4d640…`), with the initialized midboss toggle and
-corrected carpet columns. It retains unchanged older OP/MAINE/ZUN and passes
-all four complete demo input/score/RNG comparisons. It does not replace the
-installed Windows packages; remaining raw graphics differences are indexed in
-[the differential handoff](reconstruction/product/TH04_REPLAY_DIFFERENTIAL.md).
+These are product identities, not hashes of the pinned original targets. A
+build's `build.json` and receipts hold the complete digests; take addresses
+from the corresponding MAP, never from an older note. The bundled demos and
+the recorded routes of this product match the original
+([handoff](RE_HANDOFF.md)).
 
 ## Runtime controls
 

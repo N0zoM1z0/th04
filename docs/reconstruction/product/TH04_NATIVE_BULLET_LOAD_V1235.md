@@ -1,5 +1,9 @@
 # Native bullet drawing and dense-pool controls
 
+Since 2026-12-19 the DOS product draws pellets and tiny sprites with the
+original's code; the unrolled paths this note measures are gone
+([code review](TH04_ORIGINAL_CODE_REVIEW.md#deviations-removed)).
+
 The user reports the preceding planar batch improves the title, Ending and
 Yuuka crosses, with no remaining gameplay bugs and little slowdown in Extra.
 Those are Windows playtest observations, not automated route acceptance.

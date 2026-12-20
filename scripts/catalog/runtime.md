@@ -20,7 +20,7 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/capture_th04_dos_sparse_fonts.py](../probes/capture_th04_dos_sparse_fonts.py) | command | Capture sparse original or own-MZ/MAP source MAIN font/video/RAM samples and optional declared-stage actor streams. |
 | [probes/capture_th04_pi_route.py](../probes/capture_th04_pi_route.py) | command | Capture one fixed route through MAIN and MAINE in DOSBox-X, for the original or a product build. |
 | [probes/check_th04_carpet_image_table.py](../probes/check_th04_carpet_image_table.py) | command | Check the complete initialized Stage4 carpet table against pinned MAIN instructions and data. |
-| [probes/check_th04_library.py](../probes/check_th04_library.py) | command | Run the original library routines and the product replacements on the same inputs in a CPU and compare everything they do. |
+| [probes/check_th04_library.py](../probes/check_th04_library.py) | command | Run the original library routines and the product's on the same inputs in a CPU and compare everything they do. |
 | [probes/check_th04_midboss4_initial_state.py](../probes/check_th04_midboss4_initial_state.py) | command | Check the Stage4 midboss toggle initializer and DATA ownership against pinned MAIN. |
 | [probes/check_th04_super_put.py](../probes/check_th04_super_put.py) | command | Run the original and the product super_put() on the same sprites in a CPU. |
 | [probes/compare_th04_bounded_ordinary.py](../probes/compare_th04_bounded_ordinary.py) | command | Compare actual after-update ordinary prefixes with complete actor/RNG/terminal identity gates. |
@@ -109,6 +109,8 @@ Historical paths are retained. Read the source/subject note and use fresh output
 | [probes/th04_original_pic_gdb.py](../probes/th04_original_pic_gdb.py) | support | Observe original MAIN PIC controllers, CPU dispatch guards and separate BIOS/EOI boundaries without guest accessors or clock fitting. |
 | [probes/th04_primary_cpu_fault.gdb](../probes/th04_primary_cpu_fault.gdb) | fixture | Run the primary-emulator fault observer with configured symbols/event inputs. |
 | [probes/th04_product_surface.py](../probes/th04_product_surface.py) | support | Attest a same-run four-product source cohort and derive OP counter hooks from its own MAP and bytes. |
+| [probes/th04_demo_observer.inl](../probes/th04_demo_observer.inl) | support | Read-only DOSBox-X observer for the bundled-demo capture. |
+| [probes/th04_emulator_fault_observer.inl](../probes/th04_emulator_fault_observer.inl) | support | DOSBox-X CPU exception observer; records faults without guest writes. |
 | [probes/th04_route_observer.inl](../probes/th04_route_observer.inl) | support | DOSBox-X observer for the route capture: fixed input and per-frame game state. |
 | [probes/th04_sampler_scalars_gdb.py](../probes/th04_sampler_scalars_gdb.py) | support | Record original post-load AH values with a lazy rotating hardware watchpoint chain in the existing sampler slot. |
 | [probes/th04_score_video_checkpoints_gdb.py](../probes/th04_score_video_checkpoints_gdb.py) | support | Observe original complete video, font and DGROUP at the actual score-return instruction boundary. |

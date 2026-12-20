@@ -1,5 +1,9 @@
 # TH04 native far-call ABI trap and repair
 
+Since 2026-12-19 `graph_start()` is master.lib's own code
+(`src/shared/hardware/graph_start.asm`); the C++ version this note describes
+is gone ([master.lib](TH04_MASTER_LIB_ASSEMBLY.md)).
+
 2026-09-27. This note concerns the **unpacked MAINE product-build lane**.
 The executable under test is a private historical-library calibration link,
 not a TH04-only product or runtime-accepted replacement. No target-byte
